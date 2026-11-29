@@ -178,9 +178,10 @@ async function loadSampleBytes() {
  * Phase sounds from the recorded bowl (Pixabay "Tibetan Bowl", 54.8 s). The
  * recording has three parts, each used where it fits:
  *   1.7–9.8 s   soft rubbed hum      → out-breath
- *   12.95–23 s  one clean strike     → in-breath (and, lighter, the holds)
+ *   12.95–23 s  one clean strike     → in-breath
  *   25.5–54.5 s singing passage      → the finish
- * Levels bring the strike to about −6 dBFS, the hum softer underneath.
+ * Levels (after removing the metallic overtones) bring the strike to about −7 dBFS,
+ * the hum softer underneath.
  */
 export const BOWL_SEGMENTS = {
   hum: { from: 1.7, to: 9.8 },
@@ -189,6 +190,26 @@ export const BOWL_SEGMENTS = {
 };
 
 export function makeSampleSounds(ctx, out, buffer) {
+  // Remove the bowl's metallic ring. The recording's deep note is 202 Hz (kept);
+  // above it ring overtones at ~585 Hz (split 583/588 Hz → a fast metallic
+  // shimmer), ~1105 Hz and ~1745 Hz. Narrow cuts take those out, then a gentle
+  // low-pass rounds off what is left.
+  const METALLIC_PARTIALS_HZ = [585, 1105, 1745];
+  const cuts = METALLIC_PARTIALS_HZ.map((frequency) => {
+    const f = ctx.createBiquadFilter();
+    f.type = "peaking";
+    f.frequency.value = frequency;
+    f.Q.value = 5;
+    f.gain.value = -28;
+    return f;
+  });
+  const warm = ctx.createBiquadFilter();
+  warm.type = "lowpass";
+  warm.frequency.value = 1400;
+  warm.Q.value = 0.5;
+  const warm1 = cuts[0];
+  cuts.reduce((prev, next) => prev.connect(next)).connect(warm).connect(out);
+
   function play(when, segment, { rate = 1, level = 1, fadeIn = 0.02, fadeOut = 1.5, length } = {}) {
     const from = Math.min(segment.from, buffer.duration);
     const span = Math.max(0.1, Math.min(length ?? segment.to - segment.from, buffer.duration - from));
@@ -201,17 +222,20 @@ export function makeSampleSounds(ctx, out, buffer) {
     gain.gain.linearRampToValueAtTime(level, when + fadeIn);
     gain.gain.setValueAtTime(level, when + Math.max(fadeIn, seconds - fadeOut));
     gain.gain.linearRampToValueAtTime(0.0001, when + seconds);
-    src.connect(gain).connect(out);
+    src.connect(gain).connect(warm1);
     src.start(when, from, span);
     src.stop(when + seconds + 0.05);
   }
   const { hum, strike, finale } = BOWL_SEGMENTS;
   return {
-    in: (when) => play(when, strike, { level: 1.9, fadeOut: 2.5 }),
-    hold: (when) => play(when, strike, { rate: 1.5, level: 0.55, length: 4.5, fadeOut: 1.2 }),
-    out: (when) => play(when, hum, { level: 4.0, fadeIn: 0.4, fadeOut: 2.0 }),
-    rest: (when) => play(when, strike, { rate: 1.26, level: 0.34, length: 4, fadeOut: 1.2 }),
-    done: (when) => play(when, finale, { level: 0.87, fadeIn: 0.3, fadeOut: 4 })
+    // Only the recording at its natural pitch — pitched-up copies sounded metallic.
+    // The holds are silent: the in-breath strike keeps ringing through them
+    // (vibration, when on, still marks each hold).
+    in: (when) => play(when, strike, { level: 3.8, fadeOut: 2.5 }),
+    hold: () => {},
+    out: (when) => play(when, hum, { level: 7.6, fadeIn: 0.4, fadeOut: 2.0 }),
+    rest: () => {},
+    done: (when) => play(when, finale, { level: 1.7, fadeIn: 0.3, fadeOut: 4 })
   };
 }
 
