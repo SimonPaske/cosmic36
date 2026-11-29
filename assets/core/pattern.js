@@ -132,6 +132,9 @@ export function putBucket(store, key, bucket) {
  *                          becomes Day 1 as soon as they write or mark
  *   status "waiting"     — no pattern yet (or a restart is scheduled); notes
  *                          go to the pre-pattern bucket until nextStartAbs
+ *
+ * `nextStartAbs` is the next start window (cycle Day 1 or 18) after today, or,
+ * while waiting, the day the pattern will begin.
  */
 export function resolveToday(store, dobStr, mode) {
   const meta = computeCycleMeta(dobStr, mode);
@@ -159,7 +162,7 @@ export function resolveToday(store, dobStr, mode) {
       autoStart: !!start.auto,
       bucketKey: patternKey(dobStr, mode, instanceStart),
       dayKey: String(patternDay),
-      nextStartAbs: instanceStart + CYCLE_DAYS
+      nextStartAbs: nextStartAbsFrom(todayAbs + 1)
     };
   }
 
@@ -173,7 +176,7 @@ export function resolveToday(store, dobStr, mode) {
       autoStart: true,
       bucketKey: patternKey(dobStr, mode, todayAbs),
       dayKey: "1",
-      nextStartAbs: todayAbs + CYCLE_DAYS
+      nextStartAbs: nextStartAbsFrom(todayAbs + 1)
     };
   }
 

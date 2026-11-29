@@ -165,7 +165,7 @@ export function renderMain(state, store) {
   } else if (waiting) {
     patternMsg = `Day 1: ${nextStartLong}. Notes you write before then are kept as “before pattern” notes.`;
   } else {
-    patternMsg = `Pattern ${state.cycleIndex} • started ${state.cycleStartYMD} • next pattern ${nextStartYMD} (in ${nextStartIn}d).`;
+    patternMsg = `Pattern ${state.cycleIndex} • started ${state.cycleStartYMD} • next pattern start: cycle Day ${nextStartCosmic} — ${nextStartYMD} (in ${nextStartIn}d).`;
   }
 
   if (patternLine) {
