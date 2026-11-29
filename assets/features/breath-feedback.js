@@ -153,10 +153,55 @@ export function makeOutput(ctx) {
   return { input, master };
 }
 
+// ---- Recorded singing bowl (assets/sounds/tibetan-bowl.mp3) -----------------
+// One recording, played at different pitches so each phase is distinct.
+// If the file is missing or can't be decoded, the synthesized sounds are used.
+
+export const BOWL_SAMPLE_URL = "./assets/sounds/tibetan-bowl.mp3";
+
+let sampleBytes = null; // cached ArrayBuffer (decoded per AudioContext)
+
+/** Fetch the recording in the background (call at start-up; harmless if missing). */
+export function preloadBowlSample() {
+  loadSampleBytes().catch(() => {});
+}
+
+async function loadSampleBytes() {
+  if (sampleBytes) return sampleBytes.slice(0);
+  const res = await fetch(BOWL_SAMPLE_URL);
+  if (!res.ok) throw new Error(`bowl sample ${res.status}`);
+  sampleBytes = await res.arrayBuffer();
+  return sampleBytes.slice(0);
+}
+
+/** Phase sounds from the recorded bowl. */
+export function makeSampleSounds(ctx, out, buffer) {
+  function play(when, { rate = 1, level = 0.8, offset = 0 } = {}) {
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    src.buffer = buffer;
+    src.playbackRate.value = rate;
+    gain.gain.value = level;
+    src.connect(gain).connect(out);
+    src.start(when + offset);
+  }
+  return {
+    in: (when) => play(when, { rate: 1, level: 0.85 }),
+    hold: (when) => play(when, { rate: 1.5, level: 0.28 }),
+    out: (when) => play(when, { rate: 0.75, level: 0.7 }),
+    rest: (when) => play(when, { rate: 1.26, level: 0.2 }),
+    done: (when) => {
+      play(when, { rate: 0.75, level: 0.8 });
+      play(when, { rate: 1, level: 0.6, offset: 1.2 });
+    }
+  };
+}
+
 export function createBreathFeedback() {
   let ctx = null;
   let output = null;
   let sounds = null;
+  let ready = Promise.resolve();
 
   function audio() {
     if (ctx) return ctx;
@@ -164,7 +209,20 @@ export function createBreathFeedback() {
     if (!Ctx) return null;
     ctx = new Ctx();
     output = makeOutput(ctx);
-    sounds = makeSounds(ctx, output.input);
+    sounds = makeSounds(ctx, output.input); // synthesized until the recording is ready
+    const forCtx = ctx;
+    const forOutput = output;
+    // Cues wait for this (only the first time), so the first strike is the recording too.
+    ready = Promise.race([
+      loadSampleBytes()
+        .then((bytes) => forCtx.decodeAudioData(bytes))
+        .then((buffer) => {
+          // The recording already has its own room sound: skip the reverb.
+          if (ctx === forCtx) sounds = makeSampleSounds(forCtx, forOutput.master, buffer);
+        })
+        .catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 1500))
+    ]);
     return ctx;
   }
 
@@ -176,7 +234,12 @@ export function createBreathFeedback() {
     },
     cue(phase, { haptics, sound }) {
       if (haptics && hapticsSupported() && HAPTICS[phase]) navigator.vibrate(HAPTICS[phase]());
-      if (sound && audio() && sounds[phase]) sounds[phase](ctx.currentTime + 0.02);
+      if (sound && audio()) {
+        const forCtx = ctx;
+        ready.then(() => {
+          if (ctx === forCtx && sounds?.[phase]) sounds[phase](forCtx.currentTime + 0.02);
+        });
+      }
     },
     stop() {
       if (hapticsSupported()) navigator.vibrate(0);

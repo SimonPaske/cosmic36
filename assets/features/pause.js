@@ -5,7 +5,7 @@ import { getDayType } from "../core/cycle.js";
 import { t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
-import { createBreathFeedback, hapticsSupported } from "./breath-feedback.js";
+import { createBreathFeedback, hapticsSupported, preloadBowlSample } from "./breath-feedback.js";
 
 const PHASES = ["in", "hold", "out", "rest"];
 const PHASE_SECONDS = 4;
@@ -32,6 +32,7 @@ export function initPause(state, { saveSettings } = {}) {
   let timer = null;
   let elapsed = 0;
   let lastPhase = "";
+  if (state?.breathSound !== false) preloadBowlSample();
   const feedback = createBreathFeedback();
   const hapticsBox = $("breathHaptics");
   const soundBox = $("breathSound");
