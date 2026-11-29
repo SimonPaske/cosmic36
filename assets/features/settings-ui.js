@@ -40,6 +40,7 @@ export function initSettingsUI(state, store, { render }) {
   const showWelcomeBtn = $("showWelcomeBtn");
   const voiceLanguageSelect = $("voiceLanguageSelect");
   const backupAudioToggle = $("backupAudioToggle");
+  const qualitySelect = $("transcriptionQualitySelect");
   let openWelcome = null;
 
   function persistSettings() {
@@ -111,6 +112,14 @@ export function initSettingsUI(state, store, { render }) {
     voiceLanguageSelect.value = state.voiceLanguage || "app";
     voiceLanguageSelect.addEventListener("change", () => {
       state.voiceLanguage = voiceLanguageSelect.value || "app";
+      persistSettings();
+    });
+  }
+
+  if (qualitySelect) {
+    qualitySelect.value = state.transcriptionQuality || "auto";
+    qualitySelect.addEventListener("change", () => {
+      state.transcriptionQuality = qualitySelect.value || "auto";
       persistSettings();
     });
   }

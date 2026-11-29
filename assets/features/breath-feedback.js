@@ -40,67 +40,133 @@ export function hapticsSupported() {
   return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
 }
 
+// ---- Sound: Tibetan gong + singing bowls (Web Audio synthesis) ---------------
+
+/** A soft hall reverb from generated noise (no audio files needed). */
+function makeReverb(ctx, seconds = 4.5) {
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2);
+  }
+  const convolver = ctx.createConvolver();
+  convolver.buffer = impulse;
+  return convolver;
+}
+
+/**
+ * Instruments wired to `out`. Each returns immediately and schedules its own
+ * envelopes at `when` (seconds, ctx time). Kept separate from playback so it
+ * can also be rendered offline.
+ */
+export function makeSounds(ctx, out) {
+  function partial(freq, amp, { when, attack, decay, beat = 0 }) {
+    // Two slightly detuned sines per partial give the slow shimmer ("wah") of metal.
+    [[0, 1], [beat, beat ? 0.6 : 0]].forEach(([detune, level]) => {
+      if (!level) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq + detune;
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(amp * level, when + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + attack + decay);
+      osc.connect(gain).connect(out);
+      osc.start(when);
+      osc.stop(when + attack + decay + 0.1);
+    });
+  }
+
+  function mallet(when, { cutoff = 380, level = 0.22, length = 0.14 } = {}) {
+    const frames = Math.floor(ctx.sampleRate * length);
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 2);
+    const src = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    src.buffer = buffer;
+    filter.type = "lowpass";
+    filter.frequency.value = cutoff;
+    gain.gain.value = level;
+    src.connect(filter).connect(gain).connect(out);
+    src.start(when);
+  }
+
+  /** Deep gong: inharmonic partials, a slight bloom after the strike, long tail. */
+  function gong(when, { fundamental = 73.4, level = 0.11, length = 9 } = {}) {
+    const ratios = [1, 1.5, 2.0, 2.68, 3.37, 4.12, 5.21, 6.6];
+    const amps = [1, 0.55, 0.45, 0.35, 0.28, 0.2, 0.14, 0.09];
+    ratios.forEach((r, i) => {
+      partial(fundamental * r, level * amps[i], {
+        when,
+        attack: i < 3 ? 0.35 : 0.03, // low partials swell in ("bloom")
+        decay: length * (1 - i * 0.09),
+        beat: 0.35 + i * 0.18
+      });
+    });
+    mallet(when, { cutoff: 300, level: level * 2 });
+  }
+
+  /** Singing bowl: bowl overtone ratios, ~1 Hz beating; struck or rubbed (slow swell). */
+  function bowl(when, { fundamental = 432, level = 0.06, length = 6, rubbed = false } = {}) {
+    const ratios = [1, 2.71, 5.15, 8.17];
+    const amps = [1, 0.5, 0.22, 0.1];
+    ratios.forEach((r, i) => {
+      partial(fundamental * r, level * amps[i], {
+        when,
+        attack: rubbed ? 2.2 - i * 0.3 : 0.006,
+        decay: length * (1 - i * 0.18),
+        beat: 0.9 + i * 0.6
+      });
+    });
+    if (!rubbed) mallet(when, { cutoff: 1800, level: level * 0.35, length: 0.05 });
+  }
+
+  return {
+    in: (when) => gong(when),
+    hold: (when) => bowl(when, { fundamental: 432, level: 0.05, length: 5 }),
+    out: (when) => bowl(when, { fundamental: 216, level: 0.07, length: 6.5, rubbed: true }),
+    rest: (when) => bowl(when, { fundamental: 324, level: 0.03, length: 4 }),
+    done: (when) => {
+      gong(when, { fundamental: 55, level: 0.13, length: 12 });
+      bowl(when + 0.7, { fundamental: 432, level: 0.05, length: 8 });
+      bowl(when + 1.5, { fundamental: 648, level: 0.035, length: 7 });
+    }
+  };
+}
+
+/** Dry + reverb mix into a gentle limiter. Returns the input node and master gain. */
+export function makeOutput(ctx) {
+  const input = ctx.createGain();
+  const master = ctx.createGain();
+  const reverb = makeReverb(ctx);
+  const wet = ctx.createGain();
+  const limiter = ctx.createDynamicsCompressor();
+  wet.gain.value = 0.55;
+  limiter.threshold.value = -14;
+  limiter.ratio.value = 6;
+  input.connect(master);
+  input.connect(reverb).connect(wet).connect(master);
+  master.connect(limiter).connect(ctx.destination);
+  return { input, master };
+}
+
 export function createBreathFeedback() {
   let ctx = null;
-  let master = null;
+  let output = null;
+  let sounds = null;
 
   function audio() {
     if (ctx) return ctx;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     ctx = new Ctx();
-    master = ctx.createGain();
-    master.gain.value = 0.9;
-    master.connect(ctx.destination);
+    output = makeOutput(ctx);
+    sounds = makeSounds(ctx, output.input);
     return ctx;
   }
-
-  function glide(from, to, seconds, peak = 0.06) {
-    const c = audio();
-    if (!c) return;
-    const t0 = c.currentTime;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(from, t0);
-    osc.frequency.linearRampToValueAtTime(to, t0 + seconds);
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(peak, t0 + 0.6);
-    gain.gain.setValueAtTime(peak, t0 + seconds - 0.8);
-    gain.gain.linearRampToValueAtTime(0.0001, t0 + seconds);
-    osc.connect(gain).connect(master);
-    osc.start(t0);
-    osc.stop(t0 + seconds + 0.05);
-  }
-
-  function bell(freq, peak = 0.05, seconds = 1.6) {
-    const c = audio();
-    if (!c) return;
-    const t0 = c.currentTime;
-    [1, 2.01].forEach((mult, i) => {
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq * mult;
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(peak / (i + 1), t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
-      osc.connect(gain).connect(master);
-      osc.start(t0);
-      osc.stop(t0 + seconds + 0.05);
-    });
-  }
-
-  const SOUNDS = {
-    in: () => glide(220, 330, 3.9),
-    hold: () => bell(660),
-    out: () => glide(330, 220, 3.9),
-    rest: () => bell(440, 0.04),
-    done: () => {
-      bell(523);
-      setTimeout(() => bell(784), 350);
-    }
-  };
 
   return {
     /** Call from the click that opens the pause (browsers need a gesture to start audio). */
@@ -110,15 +176,21 @@ export function createBreathFeedback() {
     },
     cue(phase, { haptics, sound }) {
       if (haptics && hapticsSupported() && HAPTICS[phase]) navigator.vibrate(HAPTICS[phase]());
-      if (sound && SOUNDS[phase]) SOUNDS[phase]();
+      if (sound && audio() && sounds[phase]) sounds[phase](ctx.currentTime + 0.02);
     },
     stop() {
       if (hapticsSupported()) navigator.vibrate(0);
-      if (ctx) {
-        ctx.close().catch(() => {});
-        ctx = null;
-        master = null;
-      }
+      if (!ctx) return;
+      // Let the sound fade instead of cutting it off.
+      const closing = ctx;
+      const now = closing.currentTime;
+      output.master.gain.cancelScheduledValues(now);
+      output.master.gain.setValueAtTime(output.master.gain.value, now);
+      output.master.gain.linearRampToValueAtTime(0.0001, now + 1.5);
+      setTimeout(() => closing.close().catch(() => {}), 1700);
+      ctx = null;
+      output = null;
+      sounds = null;
     }
   };
 }

@@ -3,7 +3,7 @@
 // bucket keeps metadata in bucket.voice[day] = [{ id, at, duration, mime, transcript? }].
 
 import { putMemo, getMemo, deleteMemo } from "../core/audio-store.js";
-import { transcribeBlob, onTranscriberProgress } from "../core/transcriber.js";
+import { MODEL_SIZES_MB, isModelDownloaded, resolveModel, transcribeBlob, onTranscriberProgress } from "../core/transcriber.js";
 import { formatTime, getLanguage, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
@@ -151,6 +151,8 @@ export function renderMemos(state, api) {
       actions.append(button(busy || t("memo.transcribe"), "memoTranscribe", () => api.transcribe(meta), { disabled: !!busy }));
     } else {
       actions.append(button(meta.added ? t("memo.added") : t("memo.addToNote"), "memoAdd", () => api.addTranscript(meta), { disabled: !!meta.added }));
+      if (!busy) actions.append(button(t("memo.again"), "memoAgain", () => api.transcribe(meta, { again: true })));
+      else actions.append(button(busy, "memoTranscribe", () => {}, { disabled: true }));
     }
     actions.append(button(t("memo.delete"), "memoDelete", () => api.remove(meta)));
 
@@ -184,17 +186,28 @@ export function initMemos(state, { persist, saveSettings, afterChange }) {
   let tick = null;
 
   const api = {
-    async transcribe(meta) {
+    async transcribe(meta, { again = false } = {}) {
       const memo = await getMemo(meta.id).catch(() => null);
       if (!memo?.blob) {
         showToast(t("memo.missing"), "warn");
         return;
       }
+      const lang = voiceLanguage(state);
+      const model = resolveModel(state.transcriptionQuality, lang);
+      if (model === "high" && !isModelDownloaded("high")) {
+        const ok = await showConfirm({
+          title: t("memo.hq.title"),
+          message: t("memo.hq.message", { mb: MODEL_SIZES_MB.high }),
+          confirmText: t("memo.hq.ok"),
+          cancelText: t("common.cancel")
+        });
+        if (!ok) return;
+      }
       transcribing.set(meta.id, t("memo.preparing", { pct: 0 }));
       render();
       try {
-        const lang = voiceLanguage(state);
         const text = await transcribeBlob(memo.blob, lang, {
+          model,
           onStatus: () => {
             transcribing.set(meta.id, t("memo.transcribing"));
             render();
@@ -202,8 +215,10 @@ export function initMemos(state, { persist, saveSettings, afterChange }) {
         });
         if (!text) showToast(t("memo.noWords"), "warn");
         else {
+          if (again) meta.added = false;
           meta.transcript = text;
           meta.transcriptLang = lang;
+          meta.transcriptModel = model;
           persist();
         }
       } catch (error) {

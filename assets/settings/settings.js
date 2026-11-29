@@ -22,6 +22,7 @@ export function loadSettings() {
     welcomeDone: false,
     pendingDeclaration: "",
     voiceLanguage: "app",
+    transcriptionQuality: "auto",
     backupAudio: false,
     breathHaptics: true,
     breathSound: true
@@ -52,6 +53,7 @@ export function saveSettings(state) {
     welcomeDone: !!state.welcomeDone,
     pendingDeclaration: state.pendingDeclaration || "",
     voiceLanguage: state.voiceLanguage || "app",
+    transcriptionQuality: state.transcriptionQuality || "auto",
     backupAudio: !!state.backupAudio,
     breathHaptics: state.breathHaptics !== false,
     breathSound: state.breathSound !== false

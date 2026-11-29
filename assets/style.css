@@ -2279,9 +2279,9 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 }
 
 .energyDot.on {
-    background: color-mix(in oklab, var(--anchorSolid) 75%, var(--panel2));
-    border-color: var(--anchorSolid);
-    color: #fff;
+    background: color-mix(in oklab, var(--text) 16%, var(--panel2));
+    border-color: color-mix(in oklab, var(--text) 45%, transparent);
+    color: var(--text);
 }
 
 .bodyWord {
@@ -2296,8 +2296,13 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 }
 
 .bodyWord.on {
-    background: color-mix(in oklab, rgba(129, 140, 248, 0.35), var(--panel2));
-    border-color: rgba(129, 140, 248, 0.85);
+    background: color-mix(in oklab, var(--text) 16%, var(--panel2));
+    border-color: color-mix(in oklab, var(--text) 45%, transparent);
+}
+
+.checkinHelp {
+    margin: 0;
+    color: var(--muted);
 }
 
 /* ================================================================
@@ -2571,11 +2576,11 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 }
 
 .energyHalf.send {
-    fill: color-mix(in oklab, var(--anchorTint) 70%, transparent);
+    fill: color-mix(in oklab, var(--text) 5%, transparent);
 }
 
 .energyHalf.receive {
-    fill: color-mix(in oklab, rgba(129, 140, 248, 0.16) 80%, transparent);
+    fill: color-mix(in oklab, var(--text) 10%, transparent);
 }
 
 .energyHalfLabel {

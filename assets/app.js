@@ -60,6 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     welcomeDone: !!settings.welcomeDone || !!settings.dobStr,
     pendingDeclaration: settings.pendingDeclaration || "",
     voiceLanguage: settings.voiceLanguage || "app",
+    transcriptionQuality: settings.transcriptionQuality || "auto",
     backupAudio: !!settings.backupAudio,
     breathHaptics: settings.breathHaptics !== false,
     breathSound: settings.breathSound !== false,

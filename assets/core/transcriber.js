@@ -58,12 +58,41 @@ export async function decodeTo16kMono(blob) {
   }
 }
 
+export const MODEL_SIZES_MB = { standard: 80, high: 620 };
+const DOWNLOADED_KEY = "cosmic36_speech_models_v1";
+
+/** Which model to use: "auto" picks high accuracy for Lithuanian, standard otherwise. */
+export function resolveModel(quality, language) {
+  if (quality === "standard" || quality === "high") return quality;
+  return language === "lt" ? "high" : "standard";
+}
+
+export function isModelDownloaded(model) {
+  try {
+    return !!JSON.parse(localStorage.getItem(DOWNLOADED_KEY) || "{}")[model];
+  } catch {
+    return false;
+  }
+}
+
+function markDownloaded(model) {
+  try {
+    const all = JSON.parse(localStorage.getItem(DOWNLOADED_KEY) || "{}");
+    all[model] = true;
+    localStorage.setItem(DOWNLOADED_KEY, JSON.stringify(all));
+  } catch {
+    // storage blocked: we'll just ask again next time
+  }
+}
+
 /** Transcribe a recorded blob in the given language code (en, es, de, fr, ru, lt). */
-export async function transcribeBlob(blob, language, { onStatus } = {}) {
+export async function transcribeBlob(blob, language, { onStatus, model = "standard" } = {}) {
   const audio = await decodeTo16kMono(blob);
   const id = nextId++;
-  return new Promise((resolve, reject) => {
+  const text = await new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, onStatus });
-    getWorker().postMessage({ type: "transcribe", id, audio, language }, [audio.buffer]);
+    getWorker().postMessage({ type: "transcribe", id, audio, language, model }, [audio.buffer]);
   });
+  markDownloaded(model);
+  return text;
 }

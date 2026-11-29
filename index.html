@@ -307,6 +307,9 @@
         </div>
        </section>
        <section data-i18n-attr="aria-label:checkin.title" aria-label="Check-in" class="checkin" hidden="" id="checkinRow">
+        <p data-i18n="checkin.help" class="tiny checkinHelp">
+         A private check-in: how is your energy, and what does your body say? It doesn't mark the day. Over 36 days, the energy line shows whether you feel different while sending and receiving.
+        </p>
         <div class="checkinGroup">
          <span data-i18n="checkin.energy" class="checkinLabel" id="energyLabel">Energy</span>
          <div aria-labelledby="energyLabel" class="energyDots" id="energyDots" role="radiogroup">
@@ -630,8 +633,16 @@
       </label>
       <select id="voiceLanguageSelect">
       </select>
+      <label data-i18n="memo.qualityLabel" for="transcriptionQualitySelect">
+       Transcription quality
+      </label>
+      <select id="transcriptionQualitySelect">
+       <option data-i18n="memo.quality.auto" value="auto">Auto</option>
+       <option data-i18n="memo.quality.standard" value="standard">Standard</option>
+       <option data-i18n="memo.quality.high" value="high">High accuracy</option>
+      </select>
       <div data-i18n="memo.langHelp" class="tiny">
-       Used to turn your voice memos into text. Transcription runs on this device; the speech model (about 80 MB) downloads once.
+       Used to turn your voice memos into text. Transcription runs on this device — your audio never leaves it. The speech model downloads once.
       </div>
      </div>
     </section>
