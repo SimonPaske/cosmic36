@@ -13,6 +13,7 @@ import { initNotes } from "./features/notes.js";
 import { initNotifications } from "./features/notifications.js";
 import { initPatternInfo } from "./features/pattern-info.js";
 import { initBackup } from "./features/backup.js";
+import { initRestartOffer, renderRestartOffer } from "./features/restart-offer.js";
 import { $ } from "./ui/dom.js";
 import { showNotice } from "./ui/confirm.js";
 
@@ -122,6 +123,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderProgress() {
     renderProgressBar(state, store, { onSelectDay: handleSelectDay });
+    // Runs on every save too, so the offer disappears as soon as they write.
+    renderRestartOffer(state, store);
   }
 
   function renderAll() {
@@ -140,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
   reviewApi = initReview(state, store, { render: renderAll, openSettingsDialog: settingsApi.openSettingsDialog });
   notificationsApi = initNotifications(state);
   initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
+  initRestartOffer(state, store, { render: renderAll });
   initPatternInfo();
   initBackup(state);
   handleVisibility();

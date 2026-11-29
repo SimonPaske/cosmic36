@@ -47,16 +47,29 @@ export function emptyBucket() {
   };
 }
 
+const isFilled = (v) => typeof v === "string" && !!v.trim();
+const DAY_FIELDS = ["notes", "intention", "reflection"];
+
 export function bucketHasContent(bucket) {
   if (!bucket) return false;
-  const hasText = (map) => Object.values(map || {}).some((v) => typeof v === "string" && v.trim());
+  const hasText = (map) => Object.values(map || {}).some(isFilled);
   return (
-    hasText(bucket.notes) ||
-    hasText(bucket.intention) ||
-    hasText(bucket.reflection) ||
+    DAY_FIELDS.some((field) => hasText(bucket[field])) ||
     hasText(bucket.close) ||
     Object.values(bucket.done || {}).some(Boolean)
   );
+}
+
+/** True if one day of a bucket has any text or a mark. */
+export function dayHasContent(bucket, dayKey) {
+  if (!bucket) return false;
+  return DAY_FIELDS.some((field) => isFilled(bucket[field]?.[dayKey])) || !!bucket.done?.[dayKey];
+}
+
+function daysWithContent(bucket) {
+  const keys = new Set();
+  for (const field of [...DAY_FIELDS, "done"]) Object.keys(bucket?.[field] || {}).forEach((k) => keys.add(k));
+  return [...keys].filter((k) => dayHasContent(bucket, k)).map(Number);
 }
 
 export function cosmicDayForAbs(abs) {
@@ -207,6 +220,39 @@ export function listPatterns(store, dobStr, mode) {
 /** Display number of the pattern starting at `instanceStart` (counts stored earlier patterns). */
 export function patternNumber(store, dobStr, mode, instanceStart) {
   return listPatterns(store, dobStr, mode).filter((p) => p.startAbs < instanceStart).length + 1;
+}
+
+/**
+ * Most recent abs day before `beforeAbs` with any text or mark, across all
+ * patterns and pre-pattern notes for this DOB/mode. Null if there is none.
+ */
+export function lastActivityAbs(store, dobStr, mode, beforeAbs) {
+  let last = null;
+  const consider = (abs) => {
+    if (abs < beforeAbs && (last == null || abs > last)) last = abs;
+  };
+  for (const { key, startAbs } of listPatterns(store, dobStr, mode)) {
+    const bucket = store[key];
+    daysWithContent(bucket).forEach((day) => consider(startAbs + day - 1));
+    if (Object.values(bucket?.close || {}).some(isFilled)) consider(startAbs + CYCLE_DAYS - 1);
+  }
+  daysWithContent(store[preKey(dobStr, mode)]).forEach(consider);
+  return last;
+}
+
+/**
+ * Should a returning user be offered "make today Day 1"? Only on a start
+ * window that isn't already their Day 1, before they've written anything
+ * today, and after `minIdleDays` or more days with no entries.
+ * `today` is a resolveToday() result; `today.bucket` may override the stored
+ * bucket (unsaved in-memory edits).
+ */
+export function restartOfferFor(store, dobStr, mode, today, { minIdleDays = 3 } = {}) {
+  if (!today || today.status !== "active" || today.patternDay === 1 || !isStartAbs(today.todayAbs)) return null;
+  if (dayHasContent(today.bucket ?? store[today.bucketKey], today.dayKey)) return null;
+  const last = lastActivityAbs(store, dobStr, mode, today.todayAbs);
+  if (last != null && today.todayAbs - last <= minIdleDays) return null;
+  return { cosmicDay: today.cosmicDay, currentDay: today.patternDay };
 }
 
 function fillMissing(target, src) {

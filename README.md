@@ -63,6 +63,7 @@ Your own 36-day pattern starts automatically **the first time you write (or mark
 - If you first write on any other day, the note is saved as a **before pattern** note, and the app shows when your pattern begins.
 - If you remove everything you wrote on the day your pattern started (while it is still that day), the start is undone.
 - **Settings → Start a new pattern** restarts it on the next start day (today, if today is Day 1 or 18).
+- Coming back on a Day 1 or 18 after 3+ days without writing? The app asks whether to **start a fresh pattern today (Day 1)** or **continue** your current count. Ignoring it, tapping Continue, or just writing keeps your count.
 - The real cycle day is still shown as a "Cycle day" chip.
 
 ### The ⓘ info icon

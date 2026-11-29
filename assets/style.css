@@ -2082,3 +2082,37 @@ dialog::backdrop {
     display: block;
     margin: 8px 0 0;
 }
+
+/* Returning on a start day after a break: "start fresh or continue" */
+.restartOffer {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(40, 40, 40, 0.85);
+    border: 1px solid color-mix(in oklab, var(--ok) 55%, transparent);
+    border-left: 4px solid var(--ok);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.restartOffer[hidden] {
+    display: none;
+}
+
+.restartOffer .restartOfferText {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.restartOfferActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.restartOffer .btn.restartOfferStart {
+    background: color-mix(in oklab, var(--ok) 28%, transparent);
+    border-color: color-mix(in oklab, var(--ok) 70%, transparent);
+}
