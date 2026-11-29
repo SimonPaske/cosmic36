@@ -239,10 +239,46 @@ export function makeSampleSounds(ctx, out, buffer) {
   };
 }
 
+// ---- Healing tones (solfeggio): 285 Hz in-breath, 528 Hz out-breath, 963 Hz finish
+
+export const HEALING_TONES_HZ = { in: 285, out: 528, done: 963 };
+
+/**
+ * Pure, soft tones layered over the bowl. Each is a sine with a faint twin
+ * 0.3 Hz apart (a slow, living pulse) and no overtones, so nothing metallic.
+ * Higher tones sound louder to the ear, so they are set progressively softer.
+ */
+export function makeHealingTones(ctx, out) {
+  function tone(when, frequency, { level, length, fadeIn = 1.2, fadeOut = 1.6 }) {
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.linearRampToValueAtTime(level, when + fadeIn);
+    gain.gain.setValueAtTime(level, when + Math.max(fadeIn, length - fadeOut));
+    gain.gain.linearRampToValueAtTime(0.0001, when + length);
+    gain.connect(out);
+    [[frequency, 1], [frequency + 0.3, 0.45]].forEach(([f, share]) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      g.gain.value = share;
+      osc.connect(g).connect(gain);
+      osc.start(when);
+      osc.stop(when + length + 0.05);
+    });
+  }
+  return {
+    in: (when) => tone(when, HEALING_TONES_HZ.in, { level: 0.11, length: 4.6 }),
+    out: (when) => tone(when, HEALING_TONES_HZ.out, { level: 0.075, length: 4.6 }),
+    done: (when) => tone(when, HEALING_TONES_HZ.done, { level: 0.045, length: 12, fadeIn: 2, fadeOut: 5 })
+  };
+}
+
 export function createBreathFeedback() {
   let ctx = null;
   let output = null;
   let sounds = null;
+  let tones = null;
   let ready = Promise.resolve();
 
   function audio() {
@@ -252,6 +288,7 @@ export function createBreathFeedback() {
     ctx = new Ctx();
     output = makeOutput(ctx);
     sounds = makeSounds(ctx, output.input); // synthesized until the recording is ready
+    tones = makeHealingTones(ctx, output.master);
     const forCtx = ctx;
     const forOutput = output;
     // Cues wait for this (only the first time), so the first strike is the recording too.
@@ -279,7 +316,10 @@ export function createBreathFeedback() {
       if (sound && audio()) {
         const forCtx = ctx;
         ready.then(() => {
-          if (ctx === forCtx && sounds?.[phase]) sounds[phase](forCtx.currentTime + 0.02);
+          if (ctx !== forCtx) return;
+          const when = forCtx.currentTime + 0.02;
+          sounds?.[phase]?.(when);
+          tones?.[phase]?.(when);
         });
       }
     },
@@ -296,6 +336,7 @@ export function createBreathFeedback() {
       ctx = null;
       output = null;
       sounds = null;
+      tones = null;
     }
   };
 }
