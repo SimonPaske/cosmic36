@@ -181,21 +181,17 @@ If you choose “Complete” and you don’t see extra sections, ensure:
 
 In **Settings → Guidance density**:
 
-### Minimal
+- **Minimal:** guidance line, hint and the **quote of the day**.
+- **Supportive:** the same, for reflective, meaning-centred days.
+- **Silent:** hides guidance, hint and quote, so you see only the day number and your note.
 
-- Shows: **Guidance + Hint**
-- Hides: **Spiritual insight**
-  Best for clean, practical direction.
+### Quote of the day
 
-### Supportive
+There is one quote for every calendar date (366, including 29 February). The same date always shows the same quote, in your chosen language. The yearly themes run from beginnings in January to carrying forward in December.
 
-- Shows: **Guidance + Hint + Spiritual insight**
-  Best for reflective + meaning-centered days.
+## Language
 
-### Silent
-
-- Hides: **Guidance + Hint + Spiritual insight**
-  Best when you want only the day number and your note.
+**Settings → Language** switches the whole app (buttons, guidance, prompts, templates, quotes, help text, reminders and exports) between **English, Español, Deutsch, Français, Русский and Lietuvių**. **Auto** follows your device language. Your notes are never translated or changed. The privacy and terms pages are in English only.
 
 ---
 
