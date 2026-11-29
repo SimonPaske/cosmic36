@@ -174,26 +174,44 @@ async function loadSampleBytes() {
   return sampleBytes.slice(0);
 }
 
-/** Phase sounds from the recorded bowl. */
+/**
+ * Phase sounds from the recorded bowl (Pixabay "Tibetan Bowl", 54.8 s). The
+ * recording has three parts, each used where it fits:
+ *   1.7–9.8 s   soft rubbed hum      → out-breath
+ *   12.95–23 s  one clean strike     → in-breath (and, lighter, the holds)
+ *   25.5–54.5 s singing passage      → the finish
+ * Levels bring the strike to about −6 dBFS, the hum softer underneath.
+ */
+export const BOWL_SEGMENTS = {
+  hum: { from: 1.7, to: 9.8 },
+  strike: { from: 12.95, to: 23.0 },
+  finale: { from: 25.5, to: 54.5 }
+};
+
 export function makeSampleSounds(ctx, out, buffer) {
-  function play(when, { rate = 1, level = 0.8, offset = 0 } = {}) {
+  function play(when, segment, { rate = 1, level = 1, fadeIn = 0.02, fadeOut = 1.5, length } = {}) {
+    const from = Math.min(segment.from, buffer.duration);
+    const span = Math.max(0.1, Math.min(length ?? segment.to - segment.from, buffer.duration - from));
+    const seconds = span / rate; // real time
     const src = ctx.createBufferSource();
     const gain = ctx.createGain();
     src.buffer = buffer;
     src.playbackRate.value = rate;
-    gain.gain.value = level;
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.linearRampToValueAtTime(level, when + fadeIn);
+    gain.gain.setValueAtTime(level, when + Math.max(fadeIn, seconds - fadeOut));
+    gain.gain.linearRampToValueAtTime(0.0001, when + seconds);
     src.connect(gain).connect(out);
-    src.start(when + offset);
+    src.start(when, from, span);
+    src.stop(when + seconds + 0.05);
   }
+  const { hum, strike, finale } = BOWL_SEGMENTS;
   return {
-    in: (when) => play(when, { rate: 1, level: 0.85 }),
-    hold: (when) => play(when, { rate: 1.5, level: 0.28 }),
-    out: (when) => play(when, { rate: 0.75, level: 0.7 }),
-    rest: (when) => play(when, { rate: 1.26, level: 0.2 }),
-    done: (when) => {
-      play(when, { rate: 0.75, level: 0.8 });
-      play(when, { rate: 1, level: 0.6, offset: 1.2 });
-    }
+    in: (when) => play(when, strike, { level: 1.9, fadeOut: 2.5 }),
+    hold: (when) => play(when, strike, { rate: 1.5, level: 0.55, length: 4.5, fadeOut: 1.2 }),
+    out: (when) => play(when, hum, { level: 4.0, fadeIn: 0.4, fadeOut: 2.0 }),
+    rest: (when) => play(when, strike, { rate: 1.26, level: 0.34, length: 4, fadeOut: 1.2 }),
+    done: (when) => play(when, finale, { level: 0.87, fadeIn: 0.3, fadeOut: 4 })
   };
 }
 
