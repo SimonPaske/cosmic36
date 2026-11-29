@@ -1,5 +1,5 @@
 import { CYCLE_DAYS, ANCHORS, ECHOES } from "./constants.js";
-import { dayNumber, parseDob, addDaysToDayNumber } from "./time.js";
+import { dayNumber, parseDob, addDaysToDayNumber, formatYMD } from "./time.js";
 import { saveStore } from "./store.js";
 
 export function getDayType(day) {
@@ -101,7 +101,7 @@ export function computeCycleMeta(dobStr, mode) {
     daysLived,
     dayInCycle,
     cycleIndex,
-    cycleStartYMD: cycleStart.toISOString().slice(0, 10),
+    cycleStartYMD: formatYMD(cycleStart, "local"),
     hoursLived: Math.floor((now.getTime() - dob.getTime()) / 3600000)
   };
 }
