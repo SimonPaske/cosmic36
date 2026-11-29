@@ -2,6 +2,7 @@ import { CYCLE_DAYS } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
 import { isEntryKey } from "../core/pattern.js";
 import { formatNumber, t } from "../i18n/index.js";
+import { renderCircle } from "./circle.js";
 import { $ } from "../ui/dom.js";
 
 let progressBarEl = null;
@@ -25,12 +26,18 @@ function ensureProgressBarMount() {
 
 export function renderProgressBar(state, store, { onSelectDay } = {}) {
   ensureProgressBarMount();
+  const view = state.progressView || "overview";
   if (progressSectionEl && historySectionEl) {
-    const showHistory = state.progressView === "history";
-    progressSectionEl.hidden = showHistory;
-    historySectionEl.hidden = !showHistory;
+    progressSectionEl.hidden = view === "history";
+    historySectionEl.hidden = view !== "history";
   }
   if (!progressBarEl) return;
+  const circleEl = $("progressCircle");
+  progressBarEl.hidden = view === "circle";
+  if (circleEl) {
+    circleEl.hidden = view !== "circle";
+    if (view === "circle") renderCircle(circleEl, state, { onSelectDay });
+  }
 
   // Before a pattern starts the grid shows 36 upcoming days with nothing filled.
   const waiting = state.dayInCycle == null;
@@ -252,4 +259,46 @@ function renderHistory(state, store, { onSelectDay } = {}) {
 
   historyRowEl.innerHTML = "";
   historyRowEl.appendChild(frag);
+  renderEnergyLine(state);
+}
+
+/** 36-point energy line (1–5) with the two halves shaded: sending, then receiving. */
+export function renderEnergyLine(state) {
+  const box = $("energyLine");
+  if (!box) return;
+  const energy = state.dayInCycle != null ? state.cycle?.energy || {} : {};
+  const points = Object.entries(energy)
+    .map(([day, value]) => [Number(day), Number(value)])
+    .filter(([day, value]) => day >= 1 && day <= 36 && value >= 1 && value <= 5)
+    .sort((a, b) => a[0] - b[0]);
+  box.hidden = points.length === 0;
+  if (box.hidden) return;
+
+  const W = 360, H = 96, top = 18, bottom = 82;
+  const x = (day) => (day - 0.5) * (W / 36);
+  const y = (value) => bottom - ((value - 1) / 4) * (bottom - top);
+  // Break the line where days are missing, so gaps stay visible.
+  const segments = [];
+  points.forEach(([day, value], i) => {
+    const point = `${x(day).toFixed(1)},${y(value).toFixed(1)}`;
+    if (i > 0 && day === points[i - 1][0] + 1) segments[segments.length - 1].push(point);
+    else segments.push([point]);
+  });
+  const avg = (from, to) => {
+    const vals = points.filter(([d]) => d >= from && d <= to).map(([, v]) => v);
+    return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "—";
+  };
+  box.innerHTML = `
+    <div class="energyHead">
+      <span>${t("energy.title")}</span>
+      <span class="tiny">${t("energy.avg", { send: avg(1, 18), receive: avg(19, 36) })}</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("energy.aria", { send: avg(1, 18), receive: avg(19, 36) })}">
+      <rect class="energyHalf send" x="0" y="0" width="${W / 2}" height="${H}"></rect>
+      <rect class="energyHalf receive" x="${W / 2}" y="0" width="${W / 2}" height="${H}"></rect>
+      <text class="energyHalfLabel" x="6" y="12">${t("energy.send")}</text>
+      <text class="energyHalfLabel" x="${W / 2 + 6}" y="12">${t("energy.receive")}</text>
+      ${segments.map((seg) => (seg.length > 1 ? `<polyline class="energyPath" points="${seg.join(" ")}"></polyline>` : "")).join("")}
+      ${points.map(([day, value]) => `<circle class="energyPoint" cx="${x(day).toFixed(1)}" cy="${y(value).toFixed(1)}" r="3"></circle>`).join("")}
+    </svg>`;
 }

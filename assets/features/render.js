@@ -80,6 +80,7 @@ export function renderMain(state, store) {
     if (subLine) subLine.textContent = t("header.subLine");
     if (extrasWrap) extrasWrap.hidden = true;
     state.cycle = null;
+    delete document.documentElement.dataset.dayType;
     return false;
   }
 
@@ -134,6 +135,7 @@ export function renderMain(state, store) {
     if (bigDay) bigDay.innerHTML = `${t("day.label", { day })} <small>/ 36</small>`;
   }
   setCardType(dayType);
+  document.documentElement.dataset.dayType = waiting ? "waiting" : dayType;
 
   if (detailsClose) detailsClose.hidden = day !== 36;
 

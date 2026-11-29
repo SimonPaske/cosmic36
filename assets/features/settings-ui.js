@@ -14,7 +14,7 @@ import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
 import { showToast } from "../ui/toast.js";
 import { showConfirm, showNotice } from "../ui/confirm.js";
-import { applyLayout, applyExperience } from "./layout.js";
+import { applyLayout, applyExperience, applyAppearance } from "./layout.js";
 
 export function initSettingsUI(state, store, { render }) {
   const settingsDialog = $("settingsDialog");
@@ -34,6 +34,10 @@ export function initSettingsUI(state, store, { render }) {
   const reminderTime = $("reminderTime");
   const asideSettingsBtn = $("asideSettingsBtn");
   const languageSelect = $("languageSelect");
+  const themeSelect = $("themeSelect");
+  const atmosphereToggle = $("atmosphereToggle");
+  const showWelcomeBtn = $("showWelcomeBtn");
+  let openWelcome = null;
 
   function persistSettings() {
     saveSettings(state);
@@ -73,6 +77,31 @@ export function initSettingsUI(state, store, { render }) {
       applyLayout(state);
       if (render) render();
       showToast(state.layout === "desktop" ? t("layout.desktop") : t("layout.mobile"));
+    });
+  }
+
+  if (themeSelect) {
+    themeSelect.value = state.theme || "auto";
+    themeSelect.addEventListener("change", () => {
+      state.theme = themeSelect.value || "auto";
+      persistSettings();
+      applyAppearance(state);
+    });
+  }
+
+  if (atmosphereToggle) {
+    atmosphereToggle.checked = state.atmosphere !== false;
+    atmosphereToggle.addEventListener("change", () => {
+      state.atmosphere = atmosphereToggle.checked;
+      persistSettings();
+      applyAppearance(state);
+    });
+  }
+
+  if (showWelcomeBtn) {
+    showWelcomeBtn.addEventListener("click", () => {
+      closeDialog(settingsDialog, openSettings);
+      if (openWelcome) openWelcome();
     });
   }
 
@@ -253,11 +282,18 @@ export function initSettingsUI(state, store, { render }) {
 
   const reopenSettings = sessionStorage.getItem("cosmic36_reopen_settings");
   if (reopenSettings) sessionStorage.removeItem("cosmic36_reopen_settings");
-  if (!state.dobStr || reopenSettings) openDialog(settingsDialog, openSettings);
+  // First run shows the welcome instead (see welcome.js); Settings opens if it was skipped.
+  if ((!state.dobStr && state.welcomeDone) || reopenSettings) openDialog(settingsDialog, openSettings);
   if (reopenSettings) {
     const current = LANGUAGES.find((l) => l.code === getLanguage());
     if (current) showToast(t("toast.languageChanged", { name: current.name }));
   }
 
-  return { openSettingsDialog, syncSettingsUI };
+  return {
+    openSettingsDialog,
+    syncSettingsUI,
+    setOpenWelcome(fn) {
+      openWelcome = fn;
+    }
+  };
 }

@@ -74,3 +74,10 @@ export function closeDialog(dialogEl, openerBtn) {
     body.dataset.modalCount = String(count);
   }
 }
+
+/** Re-scan focusable elements (after showing/hiding parts of an open dialog). */
+export function refreshFocusTrap(dialogEl) {
+  if (!dialogEl) return;
+  if (dialogEl._trapHandler) dialogEl.removeEventListener("keydown", dialogEl._trapHandler);
+  dialogEl._trapHandler = trapFocus(dialogEl);
+}

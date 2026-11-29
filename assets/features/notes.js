@@ -355,4 +355,6 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
       { passive: true }
     );
   }
+
+  return { persistCycle };
 }

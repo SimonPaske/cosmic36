@@ -32,21 +32,48 @@
     --shadowStrong: 0 14px 40px rgba(0, 0, 0, 0.18);
 
     --maxw: 520px;
+
+    /* Surfaces that were fixed-dark; the light theme overrides them */
+    --chipBg: rgba(40, 40, 40, 0.85);
+    --chipFg: #fff;
+    --chipBorder: rgba(255, 255, 255, 0.75);
+    --tipBg: rgba(35, 35, 38, 0.95);
+    --tipFg: #fff;
+    --tipBorder: rgba(255, 255, 255, 0.35);
+    --tipBody: rgba(255, 255, 255, 0.92);
+    --infoBtnBg: rgba(0, 0, 0, 0.18);
+    --infoBtnBorder: rgba(255, 255, 255, 0.55);
+    --infoBtnFg: #fff;
+    --todayRing: rgba(255, 255, 255, 0.92);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --panel: color-mix(in oklab, Canvas 88%, CanvasText 12%);
-        --panel2: color-mix(in oklab, Canvas 94%, CanvasText 6%);
-        --glass: color-mix(in oklab, Canvas 78%, transparent);
+html[data-theme="light"] {
+    color-scheme: light;
+    --chipBg: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+    --chipFg: CanvasText;
+    --chipBorder: color-mix(in oklab, CanvasText 28%, transparent);
+    --tipBg: Canvas;
+    --tipFg: CanvasText;
+    --tipBorder: color-mix(in oklab, CanvasText 18%, transparent);
+    --tipBody: color-mix(in oklab, CanvasText 86%, transparent);
+    --infoBtnBg: transparent;
+    --infoBtnBorder: color-mix(in oklab, CanvasText 35%, transparent);
+    --infoBtnFg: CanvasText;
+    --todayRing: color-mix(in oklab, CanvasText 80%, transparent);
+}
 
-        --lightDayTint: rgba(16, 185, 129, 0.16);
-        --anchorTint: rgba(234, 88, 12, 0.30);
-        --echoTint: rgba(249, 115, 22, 0.20);
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --panel: color-mix(in oklab, Canvas 88%, CanvasText 12%);
+    --panel2: color-mix(in oklab, Canvas 94%, CanvasText 6%);
+    --glass: color-mix(in oklab, Canvas 78%, transparent);
 
-        --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
-        --shadowStrong: 0 16px 48px rgba(0, 0, 0, 0.55);
-    }
+    --lightDayTint: rgba(16, 185, 129, 0.16);
+    --anchorTint: rgba(234, 88, 12, 0.30);
+    --echoTint: rgba(249, 115, 22, 0.20);
+
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    --shadowStrong: 0 16px 48px rgba(0, 0, 0, 0.55);
 }
 
 html[data-layout="desktop"] {
@@ -128,11 +155,9 @@ button:active {
     mix-blend-mode: multiply;
 }
 
-@media (prefers-color-scheme: dark) {
-    .aura {
-        opacity: 0.55;
-        mix-blend-mode: screen;
-    }
+html[data-theme="dark"] .aura {
+    opacity: 0.55;
+    mix-blend-mode: screen;
 }
 
 .container {
@@ -693,7 +718,7 @@ button:active {
 
 /* Current day = crisp white outline */
 .dayBtn.today {
-    outline: 2px solid rgba(255, 255, 255, 0.92);
+    outline: 2px solid var(--todayRing);
     outline-offset: 1px;
 }
 
@@ -799,7 +824,7 @@ button:active {
 
 /* Current day = white outline */
 .dayBtn.today {
-    outline: 2px solid rgba(255, 255, 255, 0.92);
+    outline: 2px solid var(--todayRing);
     outline-offset: 1px;
 }
 
@@ -1181,10 +1206,8 @@ dialog::backdrop {
     background: rgba(0, 0, 0, 0.30);
 }
 
-@media (prefers-color-scheme: dark) {
-    dialog::backdrop {
-        background: rgba(0, 0, 0, 0.58);
-    }
+html[data-theme="dark"] dialog::backdrop {
+    background: rgba(0, 0, 0, 0.58);
 }
 
 .dialogBody {
@@ -1405,9 +1428,9 @@ dialog::backdrop {
 .patternChip {
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(40, 40, 40, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    color: #fff;
+    background: var(--chipBg);
+    border: 1px solid var(--chipBorder);
+    color: var(--chipFg);
     font-weight: 900;
     font-size: 13px;
     letter-spacing: 0.2px;
@@ -1424,9 +1447,9 @@ dialog::backdrop {
     width: 28px;
     height: 28px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    background: rgba(0, 0, 0, 0.18);
-    color: #fff;
+    border: 1px solid var(--infoBtnBorder);
+    background: var(--infoBtnBg);
+    color: var(--infoBtnFg);
     font-weight: 900;
     line-height: 1;
     display: inline-flex;
@@ -1443,9 +1466,9 @@ dialog::backdrop {
 .tooltip {
     position: fixed;
     z-index: 9999;
-    background: rgba(35, 35, 38, 0.95);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: var(--tipBg);
+    color: var(--tipFg);
+    border: 1px solid var(--tipBorder);
     border-radius: 14px;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(10px);
@@ -1488,7 +1511,7 @@ dialog::backdrop {
 .tooltipBody {
     font-size: 13px;
     line-height: 1.35;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--tipBody);
 }
 
 .tooltipBody ul {
@@ -1623,7 +1646,7 @@ dialog::backdrop {
 
 /* Today = strong clarity */
 .dayBtn.today {
-    outline: 2px solid white;
+    outline: 2px solid var(--todayRing);
     outline-offset: 2px;
 }
 
@@ -1736,7 +1759,7 @@ dialog::backdrop {
 
 /* Current day outline */
 .dayBtn.today {
-    outline: 2px solid rgba(255, 255, 255, 0.92);
+    outline: 2px solid var(--todayRing);
     outline-offset: 1px;
 }
 
@@ -2088,7 +2111,7 @@ dialog::backdrop {
     margin-top: 12px;
     padding: 12px 14px;
     border-radius: 16px;
-    background: rgba(40, 40, 40, 0.85);
+    background: var(--chipBg);
     border: 1px solid color-mix(in oklab, var(--ok) 55%, transparent);
     border-left: 4px solid var(--ok);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
@@ -2100,7 +2123,7 @@ dialog::backdrop {
 
 .restartOffer .restartOfferText {
     margin: 0 0 10px;
-    color: #fff;
+    color: var(--chipFg);
     font-size: 13px;
     font-weight: 800;
     line-height: 1.4;
@@ -2115,4 +2138,573 @@ dialog::backdrop {
 .restartOffer .btn.restartOfferStart {
     background: color-mix(in oklab, var(--ok) 28%, transparent);
     border-color: color-mix(in oklab, var(--ok) 70%, transparent);
+}
+
+/* ================================================================
+   Day atmosphere — the background aura follows the day type
+   ================================================================ */
+.aura {
+    transition: background 0.8s ease, opacity 0.8s ease;
+}
+
+html[data-atmosphere="on"][data-day-type="anchor"] .aura {
+    background:
+        radial-gradient(1000px 620px at 50% -12%, color-mix(in oklab, rgba(234, 88, 12, 0.34), transparent 25%), transparent 62%),
+        radial-gradient(700px 420px at 90% 110%, color-mix(in oklab, rgba(249, 115, 22, 0.16), transparent 30%), transparent 60%);
+}
+
+html[data-atmosphere="on"][data-day-type="echo"] .aura {
+    background:
+        radial-gradient(1000px 620px at 50% -12%, color-mix(in oklab, rgba(129, 140, 248, 0.30), transparent 25%), transparent 62%),
+        radial-gradient(700px 420px at 10% 110%, color-mix(in oklab, rgba(148, 163, 184, 0.22), transparent 30%), transparent 60%);
+}
+
+html[data-atmosphere="on"][data-day-type="light"] .aura {
+    background:
+        radial-gradient(1000px 620px at 50% -12%, color-mix(in oklab, rgba(16, 185, 129, 0.26), transparent 25%), transparent 62%),
+        radial-gradient(700px 420px at 90% 110%, color-mix(in oklab, rgba(59, 130, 246, 0.12), transparent 30%), transparent 60%);
+}
+
+html[data-atmosphere="on"][data-day-type="waiting"] .aura {
+    background: radial-gradient(1000px 620px at 50% -12%, color-mix(in oklab, rgba(148, 163, 184, 0.22), transparent 25%), transparent 62%);
+}
+
+/* ================================================================
+   Echo mirror + pending declaration
+   ================================================================ */
+.echoMirror {
+    margin: 4px 0 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: color-mix(in oklab, rgba(129, 140, 248, 0.14), var(--panel2));
+    border: 1px solid color-mix(in oklab, rgba(129, 140, 248, 0.45), var(--border));
+    border-left: 4px solid rgba(129, 140, 248, 0.85);
+}
+
+.echoMirror[hidden] {
+    display: none;
+}
+
+.echoMirrorTitle {
+    font-size: 12px;
+    font-weight: 950;
+    letter-spacing: 0.2px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.echoMirrorText {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-line;
+    font-style: italic;
+}
+
+.echoMirrorText[hidden] {
+    display: none;
+}
+
+.echoMirrorAsk {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.linkBtn {
+    border: 0;
+    background: none;
+    padding: 4px 0 0;
+    font-size: 12px;
+    font-weight: 900;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.pendingDecl {
+    background: color-mix(in oklab, rgba(34, 197, 94, 0.12), var(--panel2));
+    border-color: color-mix(in oklab, var(--ok) 45%, var(--border));
+    border-left-color: var(--ok);
+}
+
+.pendingDecl .echoMirrorText {
+    margin-bottom: 10px;
+}
+
+/* ================================================================
+   Check-in: energy dots + body words
+   ================================================================ */
+.checkin {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 4px;
+}
+
+.checkin[hidden] {
+    display: none;
+}
+
+.checkinGroup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.checkinLabel {
+    font-size: 12px;
+    font-weight: 950;
+    color: var(--muted);
+    min-width: 56px;
+}
+
+.energyDots,
+.bodyWords {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.energyDot {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.energyDot.on {
+    background: color-mix(in oklab, var(--anchorSolid) 75%, var(--panel2));
+    border-color: var(--anchorSolid);
+    color: #fff;
+}
+
+.bodyWord {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 850;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.bodyWord.on {
+    background: color-mix(in oklab, rgba(129, 140, 248, 0.35), var(--panel2));
+    border-color: rgba(129, 140, 248, 0.85);
+}
+
+/* ================================================================
+   Pause button, mic button, live transcript
+   ================================================================ */
+.pauseBtn.isAnchor {
+    border-color: var(--anchorSolid);
+    background: color-mix(in oklab, var(--anchorTint), var(--panel2));
+}
+
+.micBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.micBtn[hidden] {
+    display: none;
+}
+
+.micIcon {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--muted);
+}
+
+.micBtn.isListening {
+    border-color: var(--danger);
+    background: color-mix(in oklab, rgba(239, 68, 68, 0.16), var(--panel2));
+}
+
+.micBtn.isListening .micIcon {
+    background: var(--danger);
+    animation: micPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+    50% {
+        transform: scale(1.5);
+        opacity: 0.55;
+    }
+}
+
+.micLive {
+    margin: 6px 2px 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.micLive[hidden] {
+    display: none;
+}
+
+/* ================================================================
+   Breathing pause dialog
+   ================================================================ */
+.pauseDialog {
+    width: min(420px, calc(100vw - 32px));
+    text-align: center;
+    padding: 22px 18px 18px;
+}
+
+.pauseTitle {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.breathStage {
+    height: 220px;
+    display: grid;
+    place-items: center;
+}
+
+.breathCircle {
+    width: 190px;
+    height: 190px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 50% 40%, color-mix(in oklab, rgba(129, 140, 248, 0.55), transparent 10%), color-mix(in oklab, rgba(16, 185, 129, 0.30), transparent 20%));
+    box-shadow: 0 0 60px color-mix(in oklab, rgba(129, 140, 248, 0.45), transparent 20%);
+    transform: scale(0.5);
+    transition: transform 4s ease-in-out;
+}
+
+.breathCircle[data-phase="in"],
+.breathCircle[data-phase="hold"] {
+    transform: scale(1);
+}
+
+.breathCircle[data-phase="out"],
+.breathCircle[data-phase="rest"],
+.breathCircle[data-phase="start"] {
+    transform: scale(0.5);
+}
+
+.breathCircle[data-phase="done"] {
+    transform: scale(0.75);
+}
+
+.breathText {
+    margin: 4px 0 2px;
+    font-size: 20px;
+    font-weight: 950;
+}
+
+.breathCount {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ================================================================
+   36-day circle
+   ================================================================ */
+.progressCircle {
+    display: grid;
+    place-items: center;
+    padding: 4px 0 8px;
+}
+
+.progressCircle[hidden],
+.progressBar[hidden] {
+    display: none;
+}
+
+.circleSvg {
+    width: min(100%, 340px);
+    height: auto;
+    overflow: visible;
+}
+
+.circleSvg.isWaiting .circleDay:not(.upcomingStart) {
+    opacity: 0.45;
+}
+
+.circleHalf {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.circleHalf.send {
+    stroke: color-mix(in oklab, var(--anchorSolid) 45%, transparent);
+}
+
+.circleHalf.receive {
+    stroke: color-mix(in oklab, rgba(129, 140, 248, 0.9) 45%, transparent);
+}
+
+.circleRing {
+    fill: none;
+    stroke: var(--border);
+}
+
+.circlePair {
+    stroke: color-mix(in oklab, var(--text) 14%, transparent);
+    stroke-width: 1;
+}
+
+.circlePair.isActive {
+    stroke: var(--echoSolid);
+    stroke-width: 2;
+}
+
+.circleCenter {
+    fill: var(--panel);
+    stroke: var(--border);
+}
+
+.circleCenterDay {
+    fill: var(--text);
+    font-size: 17px;
+    font-weight: 1000;
+}
+
+.circleCenterPhase {
+    fill: var(--muted);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.circleDay {
+    cursor: pointer;
+}
+
+.circleDay:focus {
+    outline: none;
+}
+
+.circleDay:focus-visible .circleDot {
+    stroke: var(--text);
+    stroke-width: 2.5;
+}
+
+.circleDot {
+    fill: var(--panel2);
+    stroke: color-mix(in oklab, var(--lightSolid) 60%, transparent);
+    stroke-width: 1.5;
+}
+
+.circleDay.anchor .circleDot {
+    stroke: var(--anchorSolid);
+}
+
+.circleDay.echo .circleDot {
+    stroke: var(--echoSolid);
+}
+
+.circleDay.done .circleDot {
+    fill: color-mix(in oklab, var(--ok) 55%, var(--panel2));
+}
+
+.circleDay.future {
+    opacity: 0.6;
+}
+
+.circleDay.today .circleDot {
+    stroke: var(--todayRing);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--echoSolid) 80%, transparent));
+}
+
+.circleDay.upcomingStart .circleDot {
+    stroke: var(--ok);
+    stroke-width: 2;
+    stroke-dasharray: 3 2.5;
+}
+
+.circleNum {
+    fill: var(--text);
+    font-size: 9.5px;
+    font-weight: 900;
+    pointer-events: none;
+}
+
+.circleNote {
+    fill: var(--text);
+    opacity: 0.75;
+}
+
+/* ================================================================
+   Energy line (history view)
+   ================================================================ */
+.energyLine {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+}
+
+.energyLine[hidden] {
+    display: none;
+}
+
+.energyHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 950;
+    margin-bottom: 6px;
+}
+
+.energyLine svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.energyHalf.send {
+    fill: color-mix(in oklab, var(--anchorTint) 70%, transparent);
+}
+
+.energyHalf.receive {
+    fill: color-mix(in oklab, rgba(129, 140, 248, 0.16) 80%, transparent);
+}
+
+.energyHalfLabel {
+    fill: var(--muted);
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.energyPath {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.energyPoint {
+    fill: var(--text);
+}
+
+/* ================================================================
+   First-time welcome
+   ================================================================ */
+.welcomeDialog {
+    width: min(460px, calc(100vw - 24px));
+    padding: 22px 20px 18px;
+}
+
+.welcomeStep[hidden] {
+    display: none;
+}
+
+.welcomeKicker {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 950;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.welcomeTitle {
+    margin: 0 0 10px;
+    font-size: 24px;
+    font-weight: 1000;
+    letter-spacing: -0.3px;
+}
+
+.welcomeText {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.welcomeLabel {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 12px;
+    font-weight: 950;
+}
+
+.welcomeDialog select,
+.welcomeDialog input[type="date"],
+.welcomeDialog textarea {
+    width: 100%;
+}
+
+.welcomeResult {
+    margin: 12px 0 0;
+    font-size: 14px;
+    font-weight: 900;
+    min-height: 1.4em;
+}
+
+.welcomeFoot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    gap: 12px;
+}
+
+.welcomeDots {
+    display: flex;
+    gap: 6px;
+}
+
+.welcomeDots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+}
+
+.welcomeDots span.on {
+    background: var(--text);
+}
+
+.welcomeActions {
+    display: flex;
+    gap: 8px;
+}
+
+.welcomeActions [hidden] {
+    display: none;
+}
+
+.welcomePrimary {
+    background: color-mix(in oklab, var(--ok) 28%, var(--panel2));
+    border-color: color-mix(in oklab, var(--ok) 70%, transparent);
+}
+
+.welcomePrimary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ================================================================
+   Reduced motion
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .breathCircle {
+        transform: scale(0.8) !important;
+    }
 }

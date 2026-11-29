@@ -114,7 +114,7 @@ export function countEntries(store) {
 function mergeCycle(a, b) {
   const [newer, older] = (a.updatedAt || 0) >= (b.updatedAt || 0) ? [a, b] : [b, a];
   const out = { ...older, ...newer };
-  for (const field of ["notes", "intention", "reflection", "close"]) {
+  for (const field of ["notes", "intention", "reflection", "close", "energy", "body"]) {
     const merged = { ...(older[field] || {}) };
     for (const [k, v] of Object.entries(newer[field] || {})) {
       if (typeof v !== "string" || v.trim() || !merged[k]) merged[k] = v;

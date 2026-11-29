@@ -26,3 +26,25 @@ export function applyExperience(state) {
     else el.removeAttribute("open");
   });
 }
+
+const darkQuery = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+let followingSystem = false;
+
+/** Theme (auto/light/dark → resolved data-theme) and day atmosphere on/off. */
+export function applyAppearance(state) {
+  const root = document.documentElement;
+  const pref = state.theme || "auto";
+  const resolved = pref === "light" || pref === "dark" ? pref : (darkQuery?.matches ? "dark" : "light");
+  root.dataset.theme = resolved;
+  root.dataset.atmosphere = state.atmosphere === false ? "off" : "on";
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute("content", resolved === "dark" ? "#0b0b0f" : "#ffffff");
+    meta.removeAttribute("media");
+  });
+  if (darkQuery && !followingSystem) {
+    followingSystem = true;
+    darkQuery.addEventListener?.("change", () => {
+      if ((state.theme || "auto") === "auto") applyAppearance(state);
+    });
+  }
+}

@@ -3,6 +3,15 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <script>
+   // Resolve the theme before first paint so there is no light/dark flash.
+   (function () {
+     var theme = "auto";
+     try { theme = (JSON.parse(localStorage.getItem("cosmic36_settings_v7") || "{}").theme) || "auto"; } catch (e) {}
+     if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+     document.documentElement.dataset.theme = theme;
+   })();
+  </script>
   <title data-i18n="html.cosmic36MdashToday">
    Cosmic 36 &mdash; Today
   </title>
@@ -90,6 +99,8 @@
      </div>
      <div data-i18n-attr="aria-label:attr.progressBar.arialabel" aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
      </div>
+     <div class="progressCircle" hidden="" id="progressCircle">
+     </div>
      <div aria-hidden="true" class="progressLegend">
       <span class="legendItem">
        <span class="legendDot anchor">
@@ -174,6 +185,8 @@
        </div>
       </div>
      </div>
+     <div class="energyLine" hidden="" id="energyLine">
+     </div>
      <div class="historyRow" id="historyRow" role="list">
      </div>
      <div data-i18n="html.tapAPastDayTo" class="tiny">
@@ -232,10 +245,37 @@
        </section>
        <hr class="sep"/>
        <section data-i18n-attr="aria-label:attr.dailyNote.arialabel" aria-label="Daily note">
+        <aside class="echoMirror pendingDecl" hidden="" id="pendingDecl">
+         <div data-i18n="welcome.pending.title" class="echoMirrorTitle">
+          Your sentence from the welcome
+         </div>
+         <p class="echoMirrorText" id="pendingDeclText">
+         </p>
+         <div class="restartOfferActions">
+          <button data-i18n="welcome.pending.use" class="btn restartOfferStart" id="pendingDeclUse" type="button">
+           Use as today's declaration
+          </button>
+          <button data-i18n="welcome.pending.dismiss" class="btn" id="pendingDeclDismiss" type="button">
+           Dismiss
+          </button>
+         </div>
+        </aside>
+        <aside aria-live="polite" class="echoMirror" hidden="" id="echoMirror">
+         <div class="echoMirrorTitle" id="echoMirrorTitle">
+         </div>
+         <p class="echoMirrorText" id="echoMirrorText">
+         </p>
+         <button class="linkBtn" hidden="" id="echoMirrorMore" type="button">
+         </button>
+         <p class="echoMirrorAsk" id="echoMirrorAsk">
+         </p>
+        </aside>
         <label class="noteLabel" for="noteBox" id="notePrompt">
          Mindful note
         </label>
         <textarea data-i18n-attr="placeholder:attr.noteBox.placeholder" id="noteBox" placeholder="What did I do? What did I notice? What will I carry forward?" rows="6"></textarea>
+        <p aria-live="polite" class="micLive" hidden="" id="micLive">
+        </p>
         <div class="noteFooter">
          <div aria-live="polite" class="live" id="saveStatus">
           <span aria-hidden="true" class="mark">
@@ -245,6 +285,13 @@
           </span>
          </div>
          <div class="controls">
+          <button aria-pressed="false" class="btn micBtn" hidden="" id="micBtn" type="button">
+           <span aria-hidden="true" class="micIcon"></span>
+           <span id="micLabel">Voice</span>
+          </button>
+          <button data-i18n="pause.button" class="btn pauseBtn" id="pauseBtn" type="button">
+           Pause · 1 min
+          </button>
           <button aria-expanded="false" class="btn" id="expandBtn" type="button">
            Expand
           </button>
@@ -254,6 +301,18 @@
           <button data-i18n="html.clearNoteBtn" class="btn" id="clearNoteBtn" type="button">
            Clear
           </button>
+         </div>
+        </div>
+       </section>
+       <section data-i18n-attr="aria-label:checkin.title" aria-label="Check-in" class="checkin" hidden="" id="checkinRow">
+        <div class="checkinGroup">
+         <span data-i18n="checkin.energy" class="checkinLabel" id="energyLabel">Energy</span>
+         <div aria-labelledby="energyLabel" class="energyDots" id="energyDots" role="radiogroup">
+         </div>
+        </div>
+        <div class="checkinGroup">
+         <span data-i18n="checkin.body" class="checkinLabel" id="bodyLabel">Body</span>
+         <div aria-labelledby="bodyLabel" class="bodyWords" id="bodyWords" role="radiogroup">
          </div>
         </div>
        </section>
@@ -425,6 +484,30 @@
       </div>
      </div>
     </section>
+    <section data-i18n-attr="aria-label:appearance.group" aria-label="Appearance" class="settingsGroup">
+     <div data-i18n="appearance.group" class="settingsGroupTitle">
+      Appearance
+     </div>
+     <div class="field">
+      <label data-i18n="appearance.theme" for="themeSelect">
+       Theme
+      </label>
+      <select id="themeSelect">
+       <option data-i18n="appearance.theme.auto" value="auto">Auto (device)</option>
+       <option data-i18n="appearance.theme.light" value="light">Light</option>
+       <option data-i18n="appearance.theme.dark" value="dark">Dark</option>
+      </select>
+     </div>
+     <div class="field">
+      <label class="check">
+       <input id="atmosphereToggle" type="checkbox"/>
+       <span data-i18n="appearance.atmosphere">Day atmosphere</span>
+      </label>
+      <div data-i18n="appearance.atmosphereHelp" class="tiny">
+       A soft background colour that follows the day: warm on anchor days, cool on echo days.
+      </div>
+     </div>
+    </section>
     <section data-i18n-attr="aria-label:attr.identity.arialabel" aria-label="Identity" class="settingsGroup">
      <div data-i18n="html.identity" class="settingsGroupTitle">
       Identity
@@ -494,6 +577,9 @@
       </option>
       <option data-i18n="html.streakRecentHistory" value="history">
        Streak + recent history
+      </option>
+      <option data-i18n="circle.option" value="circle">
+       36-day circle
       </option>
      </select>
      <div data-i18n="html.chooseHowYourProgressIs" class="tiny">
@@ -689,6 +775,11 @@
       </div>
      </div>
      <div class="field">
+      <button data-i18n="welcome.showAgain" class="btn" id="showWelcomeBtn" type="button">
+       Show welcome again
+      </button>
+     </div>
+     <div class="field">
       <button data-i18n="html.clearCycleBtn" class="btn dangerBtn" id="clearCycleBtn" type="button">
        Clear current pattern data
       </button>
@@ -697,6 +788,53 @@
       </div>
      </div>
     </section>
+   </div>
+  </dialog>
+  <!-- PAUSE (breathing) -->
+  <dialog aria-labelledby="pauseTitle" class="pauseDialog" id="pauseDialog">
+   <h2 data-i18n="pause.title" class="pauseTitle" id="pauseTitle">
+    One-minute pause
+   </h2>
+   <div aria-hidden="true" class="breathStage">
+    <div class="breathCircle" id="breathCircle">
+    </div>
+   </div>
+   <p aria-live="polite" class="breathText" id="breathText">
+   </p>
+   <p class="breathCount" id="breathCount">
+   </p>
+   <button data-i18n="pause.skip" class="btn" id="pauseSkip" type="button">
+    Skip
+   </button>
+  </dialog>
+  <!-- WELCOME (first run) -->
+  <dialog aria-labelledby="welcomeTitle" class="welcomeDialog" id="welcomeDialog">
+   <div class="welcomeStep" data-step="1">
+    <p data-i18n="welcome.kicker" class="welcomeKicker">Cosmic 36</p>
+    <h2 data-i18n="welcome.s1.title" class="welcomeTitle" id="welcomeTitle">A 36-day rhythm</h2>
+    <p data-i18n="welcome.s1.text1" class="welcomeText">Hold one intention for 36 days. Declare it, repeat it, and notice what comes back.</p>
+    <p data-i18n="welcome.s1.text2" class="welcomeText">Days 1–18 are for sending. Days 19–36 are for receiving. Echo days mirror your anchor days.</p>
+    <label data-i18n="html.languageLabel" class="welcomeLabel" for="welcomeLanguage">App language</label>
+    <select id="welcomeLanguage"></select>
+   </div>
+   <div class="welcomeStep" data-step="2" hidden="">
+    <h2 data-i18n="welcome.s2.title" class="welcomeTitle">When your Day 1 begins</h2>
+    <p data-i18n="welcome.s2.text" class="welcomeText">Your date of birth sets the cycle. Your own pattern can start on cycle Day 1 or Day 18.</p>
+    <label data-i18n="html.dateOfBirth" class="welcomeLabel" for="welcomeDob">Date of birth</label>
+    <input id="welcomeDob" type="date"/>
+    <p aria-live="polite" class="welcomeResult" id="welcomeStartInfo"></p>
+   </div>
+   <div class="welcomeStep" data-step="3" hidden="">
+    <h2 data-i18n="welcome.s3.title" class="welcomeTitle">Your first sentence</h2>
+    <p data-i18n="welcome.s3.text" class="welcomeText">What do you want to hold for 36 days? One clear sentence. You can skip this.</p>
+    <textarea data-i18n-attr="placeholder:welcome.s3.placeholder" id="welcomeDeclaration" placeholder="I choose…" rows="3"></textarea>
+   </div>
+   <div class="welcomeFoot">
+    <div aria-hidden="true" class="welcomeDots" id="welcomeDots"><span></span><span></span><span></span></div>
+    <div class="welcomeActions">
+     <button data-i18n="welcome.back" class="btn" hidden="" id="welcomeBack" type="button">Back</button>
+     <button data-i18n="welcome.next" class="btn welcomePrimary" id="welcomeNext" type="button">Next</button>
+    </div>
    </div>
   </dialog>
   <!-- DELETE BACKUP -->

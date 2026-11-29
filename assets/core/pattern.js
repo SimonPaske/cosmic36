@@ -44,6 +44,8 @@ export function emptyBucket() {
     notes: {},
     intention: {},
     reflection: {},
+    energy: {},
+    body: {},
     close: { lesson: "", carry: "", release: "" }
   };
 }
@@ -51,25 +53,34 @@ export function emptyBucket() {
 const isFilled = (v) => typeof v === "string" && !!v.trim();
 const DAY_FIELDS = ["notes", "intention", "reflection"];
 
+// Check-in values: energy is 1..5, body is a word key.
+const isCheckIn = (field, v) => (field === "energy" ? Number(v) >= 1 : isFilled(v));
+const CHECKIN_FIELDS = ["energy", "body"];
+
 export function bucketHasContent(bucket) {
   if (!bucket) return false;
   const hasText = (map) => Object.values(map || {}).some(isFilled);
   return (
     DAY_FIELDS.some((field) => hasText(bucket[field])) ||
     hasText(bucket.close) ||
-    Object.values(bucket.done || {}).some(Boolean)
+    Object.values(bucket.done || {}).some(Boolean) ||
+    CHECKIN_FIELDS.some((field) => Object.values(bucket[field] || {}).some((v) => isCheckIn(field, v)))
   );
 }
 
-/** True if one day of a bucket has any text or a mark. */
+/** True if one day of a bucket has any text, a mark or a check-in. */
 export function dayHasContent(bucket, dayKey) {
   if (!bucket) return false;
-  return DAY_FIELDS.some((field) => isFilled(bucket[field]?.[dayKey])) || !!bucket.done?.[dayKey];
+  return (
+    DAY_FIELDS.some((field) => isFilled(bucket[field]?.[dayKey])) ||
+    !!bucket.done?.[dayKey] ||
+    CHECKIN_FIELDS.some((field) => isCheckIn(field, bucket[field]?.[dayKey]))
+  );
 }
 
 function daysWithContent(bucket) {
   const keys = new Set();
-  for (const field of [...DAY_FIELDS, "done"]) Object.keys(bucket?.[field] || {}).forEach((k) => keys.add(k));
+  for (const field of [...DAY_FIELDS, "done", ...CHECKIN_FIELDS]) Object.keys(bucket?.[field] || {}).forEach((k) => keys.add(k));
   return [...keys].filter((k) => dayHasContent(bucket, k)).map(Number);
 }
 

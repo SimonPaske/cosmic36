@@ -4,7 +4,12 @@ import { STORE_KEY, PREMIGRATION_KEY } from "./core/constants.js";
 import { migrateLegacyCycles } from "./core/pattern.js";
 import { showToast } from "./ui/toast.js";
 import { loadSettings, saveSettings } from "./settings/settings.js";
-import { applyLayout, applyExperience } from "./features/layout.js";
+import { applyLayout, applyExperience, applyAppearance } from "./features/layout.js";
+import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
+import { initPause, renderPauseButton } from "./features/pause.js";
+import { initCheckin, renderCheckin } from "./features/checkin.js";
+import { initVoice } from "./features/voice.js";
+import { initWelcome, renderPendingDeclaration } from "./features/welcome.js";
 import { renderMain } from "./features/render.js";
 import { renderProgressBar } from "./features/progress.js";
 import { renderAside } from "./features/aside.js";
@@ -50,6 +55,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     usageMs: Number.isFinite(settings.usageMs) ? settings.usageMs : 0,
     autoBackupEnabled: !!settings.autoBackupEnabled,
     language: settings.language || "auto",
+    theme: settings.theme || "auto",
+    atmosphere: settings.atmosphere !== false,
+    welcomeDone: !!settings.welcomeDone || !!settings.dobStr,
+    pendingDeclaration: settings.pendingDeclaration || "",
+    voiceNoticeSeen: !!settings.voiceNoticeSeen,
     dayInCycle: null,
     cycleIndex: null,
     cycleStartYMD: "",
@@ -129,14 +139,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderProgress() {
     renderProgressBar(state, store, { onSelectDay: handleSelectDay });
-    // Runs on every save too, so the offer disappears as soon as they write.
+    // Runs on every save too, so these update as soon as they write.
     renderRestartOffer(state, store);
+    renderPendingDeclaration(state);
   }
 
   function renderAll() {
     applyLayout(state);
     applyExperience(state);
+    applyAppearance(state);
     renderMain(state, store);
+    renderEchoMirror(state);
+    renderCheckin(state);
+    renderPauseButton(state);
     renderProgress();
     renderAside(state);
     if (notificationsApi) {
@@ -148,7 +163,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const settingsApi = initSettingsUI(state, store, { render: renderAll });
   reviewApi = initReview(state, store, { render: renderAll, openSettingsDialog: settingsApi.openSettingsDialog });
   notificationsApi = initNotifications(state);
-  initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
+  const notesApi = initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
+  initEchoMirror(state);
+  initPause();
+  initCheckin(state, { persist: notesApi.persistCycle, afterChange: renderProgress });
+  initVoice(state, { saveSettings });
   initRestartOffer(state, store, { render: renderAll });
   initPatternInfo();
   initBackup(state);
@@ -159,4 +178,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   renderAll();
+
+  const welcomeApi = initWelcome(state, {
+    saveSettings,
+    render: renderAll,
+    openSettingsDialog: settingsApi.openSettingsDialog
+  });
+  settingsApi.setOpenWelcome(welcomeApi.openWelcome);
 });

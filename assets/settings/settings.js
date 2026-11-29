@@ -16,7 +16,12 @@ export function loadSettings() {
     progressView: "overview",
     usageMs: 0,
     autoBackupEnabled: false,
-    language: "auto"
+    language: "auto",
+    theme: "auto",
+    atmosphere: true,
+    welcomeDone: false,
+    pendingDeclaration: "",
+    voiceNoticeSeen: false
   };
 
   const settings = loadJSON(SETTINGS_KEY, fallback);
@@ -38,7 +43,12 @@ export function saveSettings(state) {
     progressView: state.progressView,
     usageMs: state.usageMs,
     autoBackupEnabled: state.autoBackupEnabled,
-    language: state.language || "auto"
+    language: state.language || "auto",
+    theme: state.theme || "auto",
+    atmosphere: state.atmosphere !== false,
+    welcomeDone: !!state.welcomeDone,
+    pendingDeclaration: state.pendingDeclaration || "",
+    voiceNoticeSeen: !!state.voiceNoticeSeen
   };
 
   saveJSON(SETTINGS_KEY, clean);
