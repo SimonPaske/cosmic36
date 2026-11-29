@@ -6,6 +6,7 @@ import { showConfirm } from "../ui/confirm.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
 import { formatDateTime, t } from "../i18n/index.js";
+import { exportAudio, importAudio, mergeAudioLists } from "../core/audio-store.js";
 
 const GIS_SRC = "https://accounts.google.com/gsi/client";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -72,14 +73,18 @@ function setBackupMeta(next) {
   saveJSON(BACKUP_META_KEY, { ...getBackupMeta(), ...next });
 }
 
-function buildBackupPayload() {
-  return {
+async function buildBackupPayload() {
+  const settings = loadJSON(SETTINGS_KEY, {});
+  const payload = {
     version: 1,
     app: "Cosmic 36",
     createdAt: new Date().toISOString(),
-    settings: loadJSON(SETTINGS_KEY, {}),
+    settings,
     store: loadJSON(STORE_KEY, {})
   };
+  // Voice memo audio only when the user chose to back it up (it can be large).
+  if (settings.backupAudio) payload.audio = await exportAudio();
+  return payload;
 }
 
 const isPlainObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
@@ -106,6 +111,7 @@ export function countEntries(store) {
     countMap(cycle.intention);
     countMap(cycle.reflection);
     countMap(cycle.close);
+    if (isPlainObject(cycle.voice)) Object.values(cycle.voice).forEach((list) => (count += Array.isArray(list) ? list.length : 0));
   });
   return count;
 }
@@ -122,6 +128,16 @@ function mergeCycle(a, b) {
     out[field] = merged;
   }
   out.done = { ...(older.done || {}), ...(newer.done || {}) };
+  // Voice memo lists: union by id per day (newer metadata wins, e.g. transcripts).
+  const voice = {};
+  for (const src of [older.voice || {}, newer.voice || {}]) {
+    for (const [day, list] of Object.entries(src)) {
+      const byId = new Map((voice[day] || []).map((m) => [m.id, m]));
+      (Array.isArray(list) ? list : []).forEach((m) => m?.id && byId.set(m.id, { ...byId.get(m.id), ...m }));
+      voice[day] = [...byId.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
+    }
+  }
+  out.voice = voice;
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
   return out;
 }
@@ -158,7 +174,9 @@ function applyBackupAndReload(payload, { message = t("backup.restoredReloading")
   saveJSON(STORE_KEY, payload.store);
   setBackupMeta({ lastRestoreAt: new Date().toISOString(), lastEntryCount: countEntries(payload.store), ...meta });
   showToast(message, "success");
-  window.setTimeout(() => window.location.reload(), 600);
+  // Recordings in the backup are added (never replacing or deleting local ones).
+  const audioDone = Array.isArray(payload.audio) ? importAudio(payload.audio).catch((e) => console.error(e)) : Promise.resolve();
+  audioDone.then(() => window.setTimeout(() => window.location.reload(), 600));
 }
 
 function formatTimestamp(value) {
@@ -557,7 +575,7 @@ export function initBackup(state) {
   async function runBackup({ auto }) {
     const opts = { interactive: !auto };
     const meta = getBackupMeta();
-    const payload = buildBackupPayload();
+    const payload = await buildBackupPayload();
     const entries = countEntries(payload.store);
     const { latest, snapshots } = await listRemote(opts);
 
@@ -576,6 +594,7 @@ export function initBackup(state) {
       const remote = await downloadFile(latest.id, opts);
       if (!isValidBackup(remote)) throw new BackupError("invalid");
       const merged = { ...payload, store: mergeStores(payload.store, remote.store) };
+      if (payload.audio || remote.audio) merged.audio = mergeAudioLists(payload.audio, remote.audio);
       const saved = await uploadFile(BACKUP_FILENAME, latest.id, merged, opts);
       await rotateSnapshots(snapshots, merged, opts);
       const now = new Date().toISOString();
@@ -943,8 +962,8 @@ export function initBackup(state) {
   // ---- File backup & undo (work without Google) ----------------------------
 
   function initFileBackup() {
-    downloadFileBtn?.addEventListener("click", () => {
-      const payload = buildBackupPayload();
+    downloadFileBtn?.addEventListener("click", async () => {
+      const payload = await buildBackupPayload();
       downloadTextFile(`cosmic36-backup-${localDateKey()}.json`, JSON.stringify(payload, null, 2));
       setBackupMeta({ lastFileBackupAt: payload.createdAt });
       if (backupMetaLine) updateBackupMetaLine();

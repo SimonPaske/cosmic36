@@ -2708,3 +2708,73 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
         transform: scale(0.8) !important;
     }
 }
+
+/* Breathing feedback toggles */
+.breathToggles {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.breathToggles [hidden] {
+    display: none;
+}
+
+/* Voice memos */
+.memoList {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 4px;
+}
+
+.memoList[hidden] {
+    display: none;
+}
+
+.memoItem {
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+}
+
+.memoHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.memoPlay {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+.memoInfo {
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.memoTranscript {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.memoActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.memoDelete {
+    margin-left: auto;
+    color: var(--danger);
+}

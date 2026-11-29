@@ -21,7 +21,10 @@ export function loadSettings() {
     atmosphere: true,
     welcomeDone: false,
     pendingDeclaration: "",
-    voiceNoticeSeen: false
+    voiceLanguage: "app",
+    backupAudio: false,
+    breathHaptics: true,
+    breathSound: true
   };
 
   const settings = loadJSON(SETTINGS_KEY, fallback);
@@ -48,7 +51,10 @@ export function saveSettings(state) {
     atmosphere: state.atmosphere !== false,
     welcomeDone: !!state.welcomeDone,
     pendingDeclaration: state.pendingDeclaration || "",
-    voiceNoticeSeen: !!state.voiceNoticeSeen
+    voiceLanguage: state.voiceLanguage || "app",
+    backupAudio: !!state.backupAudio,
+    breathHaptics: state.breathHaptics !== false,
+    breathSound: state.breathSound !== false
   };
 
   saveJSON(SETTINGS_KEY, clean);

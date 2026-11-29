@@ -46,6 +46,7 @@ export function emptyBucket() {
     reflection: {},
     energy: {},
     body: {},
+    voice: {},
     close: { lesson: "", carry: "", release: "" }
   };
 }
@@ -53,9 +54,10 @@ export function emptyBucket() {
 const isFilled = (v) => typeof v === "string" && !!v.trim();
 const DAY_FIELDS = ["notes", "intention", "reflection"];
 
-// Check-in values: energy is 1..5, body is a word key.
-const isCheckIn = (field, v) => (field === "energy" ? Number(v) >= 1 : isFilled(v));
-const CHECKIN_FIELDS = ["energy", "body"];
+// Non-text entries: energy is 1..5, body is a word key, voice is a list of memos.
+const isCheckIn = (field, v) =>
+  field === "energy" ? Number(v) >= 1 : field === "voice" ? Array.isArray(v) && v.length > 0 : isFilled(v);
+const CHECKIN_FIELDS = ["energy", "body", "voice"];
 
 export function bucketHasContent(bucket) {
   if (!bucket) return false;

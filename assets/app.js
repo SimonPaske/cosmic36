@@ -8,9 +8,9 @@ import { applyLayout, applyExperience, applyAppearance } from "./features/layout
 import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
 import { initPause, renderPauseButton } from "./features/pause.js";
 import { initCheckin, renderCheckin } from "./features/checkin.js";
-import { initVoice } from "./features/voice.js";
+import { initMemos } from "./features/memos.js";
 import { initWelcome, renderPendingDeclaration } from "./features/welcome.js";
-import { renderMain } from "./features/render.js";
+import { renderMain, setDoneUI } from "./features/render.js";
 import { renderProgressBar } from "./features/progress.js";
 import { renderAside } from "./features/aside.js";
 import { initReview } from "./features/review.js";
@@ -59,7 +59,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     atmosphere: settings.atmosphere !== false,
     welcomeDone: !!settings.welcomeDone || !!settings.dobStr,
     pendingDeclaration: settings.pendingDeclaration || "",
-    voiceNoticeSeen: !!settings.voiceNoticeSeen,
+    voiceLanguage: settings.voiceLanguage || "app",
+    backupAudio: !!settings.backupAudio,
+    breathHaptics: settings.breathHaptics !== false,
+    breathSound: settings.breathSound !== false,
     dayInCycle: null,
     cycleIndex: null,
     cycleStartYMD: "",
@@ -75,6 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let reviewApi = null;
   let notificationsApi = null;
+  let memosApi = null;
   let usageStart = null;
 
   // Surface failed writes instead of silently showing "Saved".
@@ -130,7 +134,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const note = (state.cycle.notes?.[dayKey] || "").trim();
     const intention = (state.cycle.intention?.[dayKey] || "").trim();
     const reflection = (state.cycle.reflection?.[dayKey] || "").trim();
-    if (!note && !intention && !reflection) {
+    const memos = state.cycle.voice?.[dayKey]?.length || 0;
+    if (!note && !intention && !reflection && !memos) {
       showNotice({ title: t("notice.noNotes.title"), message: t("notice.noNotes.message") });
       return;
     }
@@ -152,6 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderEchoMirror(state);
     renderCheckin(state);
     renderPauseButton(state);
+    memosApi?.render();
     renderProgress();
     renderAside(state);
     if (notificationsApi) {
@@ -165,9 +171,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   notificationsApi = initNotifications(state);
   const notesApi = initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
   initEchoMirror(state);
-  initPause();
+  initPause(state, { saveSettings });
   initCheckin(state, { persist: notesApi.persistCycle, afterChange: renderProgress });
-  initVoice(state, { saveSettings });
+  memosApi = initMemos(state, {
+    persist: notesApi.persistCycle,
+    afterChange: () => {
+      setDoneUI(state, !!state.cycle?.done?.[state.dayKey]);
+      renderProgress();
+      renderAside(state);
+    }
+  });
+  memosApi.render();
   initRestartOffer(state, store, { render: renderAll });
   initPatternInfo();
   initBackup(state);

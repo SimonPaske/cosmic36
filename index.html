@@ -276,6 +276,8 @@
         <textarea data-i18n-attr="placeholder:attr.noteBox.placeholder" id="noteBox" placeholder="What did I do? What did I notice? What will I carry forward?" rows="6"></textarea>
         <p aria-live="polite" class="micLive" hidden="" id="micLive">
         </p>
+        <div aria-label="Voice memos" data-i18n-attr="aria-label:memo.listAria" class="memoList" hidden="" id="memoList" role="list">
+        </div>
         <div class="noteFooter">
          <div aria-live="polite" class="live" id="saveStatus">
           <span aria-hidden="true" class="mark">
@@ -287,7 +289,7 @@
          <div class="controls">
           <button aria-pressed="false" class="btn micBtn" hidden="" id="micBtn" type="button">
            <span aria-hidden="true" class="micIcon"></span>
-           <span id="micLabel">Voice</span>
+           <span id="micLabel">Record</span>
           </button>
           <button data-i18n="pause.button" class="btn pauseBtn" id="pauseBtn" type="button">
            Pause · 1 min
@@ -622,6 +624,16 @@
        This changes wording only &mdash; your data stays the same.
       </div>
      </div>
+     <div class="field">
+      <label data-i18n="memo.langLabel" for="voiceLanguageSelect">
+       Voice memo language
+      </label>
+      <select id="voiceLanguageSelect">
+      </select>
+      <div data-i18n="memo.langHelp" class="tiny">
+       Used to turn your voice memos into text. Transcription runs on this device; the speech model (about 80 MB) downloads once.
+      </div>
+     </div>
     </section>
     <!-- Reminders -->
     <section data-i18n-attr="aria-label:attr.reminders.arialabel" aria-label="Reminders" class="settingsGroup">
@@ -748,6 +760,13 @@
        <input id="autoBackupEnabled" type="checkbox"/>
        <span data-i18n="html.autoBackupWhenNotesChange">Auto-backup when notes change</span>
       </label>
+      <label class="check">
+       <input id="backupAudioToggle" type="checkbox"/>
+       <span data-i18n="memo.backupToggle">Include voice memos in backups</span>
+      </label>
+      <div data-i18n="memo.backupHelp" class="tiny">
+       Off: backups keep transcripts and notes, but the audio stays only on this device. On: backups also carry the recordings (larger files).
+      </div>
       <div data-i18n="html.dailySnapshotsOfTheLast" class="tiny">
        Daily snapshots of the last 14 days are kept in Drive, so you can restore an older version. Auto-backup pauses and asks first if many notes disappear at once.
       </div>
@@ -803,6 +822,16 @@
    </p>
    <p class="breathCount" id="breathCount">
    </p>
+   <div class="breathToggles">
+    <label class="check" id="breathHapticsWrap">
+     <input id="breathHaptics" type="checkbox"/>
+     <span data-i18n="pause.haptics">Vibration</span>
+    </label>
+    <label class="check">
+     <input id="breathSound" type="checkbox"/>
+     <span data-i18n="pause.sound">Sound</span>
+    </label>
+   </div>
    <button data-i18n="pause.skip" class="btn" id="pauseSkip" type="button">
     Skip
    </button>

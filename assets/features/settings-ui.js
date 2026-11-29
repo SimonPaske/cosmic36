@@ -9,6 +9,7 @@ import {
   setPatternStart
 } from "../core/pattern.js";
 import { saveStore } from "../core/store.js";
+import { deleteMemo } from "../core/audio-store.js";
 import { saveSettings } from "../settings/settings.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
@@ -37,6 +38,8 @@ export function initSettingsUI(state, store, { render }) {
   const themeSelect = $("themeSelect");
   const atmosphereToggle = $("atmosphereToggle");
   const showWelcomeBtn = $("showWelcomeBtn");
+  const voiceLanguageSelect = $("voiceLanguageSelect");
+  const backupAudioToggle = $("backupAudioToggle");
   let openWelcome = null;
 
   function persistSettings() {
@@ -95,6 +98,29 @@ export function initSettingsUI(state, store, { render }) {
       state.atmosphere = atmosphereToggle.checked;
       persistSettings();
       applyAppearance(state);
+    });
+  }
+
+  if (voiceLanguageSelect) {
+    [{ code: "app", name: t("memo.langSameAsApp") }, ...LANGUAGES].forEach(({ code, name }) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = name;
+      voiceLanguageSelect.appendChild(opt);
+    });
+    voiceLanguageSelect.value = state.voiceLanguage || "app";
+    voiceLanguageSelect.addEventListener("change", () => {
+      state.voiceLanguage = voiceLanguageSelect.value || "app";
+      persistSettings();
+    });
+  }
+
+  if (backupAudioToggle) {
+    backupAudioToggle.checked = !!state.backupAudio;
+    backupAudioToggle.addEventListener("change", () => {
+      state.backupAudio = backupAudioToggle.checked;
+      persistSettings();
+      showToast(state.backupAudio ? t("memo.backupOn") : t("memo.backupOff"));
     });
   }
 
@@ -233,6 +259,9 @@ export function initSettingsUI(state, store, { render }) {
         tone: "danger"
       });
       if (!ok) return;
+      // Recordings of this pattern go too (they live outside the store).
+      const voice = store[state.cycleKey]?.voice || {};
+      Object.values(voice).flat().forEach((m) => m?.id && deleteMemo(m.id).catch(() => {}));
       delete store[state.cycleKey];
       // Clearing the user's first pattern also forgets its start, so the next
       // note on a start day is detected as a fresh Day 1.

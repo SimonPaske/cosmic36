@@ -2,6 +2,7 @@ import { STORE_KEY } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
 import { absToYMD, listPatterns, preKey } from "../core/pattern.js";
 import { t } from "../i18n/index.js";
+import { formatDuration, togglePlayMemo } from "./memos.js";
 import { saveJSON } from "../core/store.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
@@ -142,6 +143,35 @@ export function initReview(state, store, { render, openSettingsDialog }) {
         }
       }
 
+      if (filters.daily) {
+        for (const [dayStr, list] of Object.entries(cycle.voice || {})) {
+          const day = Number(dayStr);
+          for (const memo of Array.isArray(list) ? list : []) {
+            const text = escapePlain(memo.transcript) || t("memo.untranscribed", { duration: formatDuration(memo.duration) });
+            const where = isPre ? t("review.where.pre", { date: absToYMD(state.dobStr, day) }) : t("review.where.pattern", { no, day });
+            const label = `${t("memo.kind").toUpperCase()} • ${where}`;
+            const preview = `▶ ${text.replace(/\s+/g, " ").slice(0, 86)}`;
+            if (q && !(label + " " + text).toLowerCase().includes(q)) continue;
+            items.push({
+              sortAbs: isPre ? day : startAbs + day - 1,
+              day,
+              kind: "voice",
+              memoId: memo.id,
+              label,
+              heading: isPre
+                ? t("review.heading.pre", { date: absToYMD(state.dobStr, day), kind: t("memo.kind") })
+                : t("review.heading.pattern", { no, day, kind: t("memo.kind") }),
+              badgeClass: "light",
+              badgeLabel: t("memo.kind"),
+              preview,
+              full: text,
+              storeKey: key,
+              editable: false
+            });
+          }
+        }
+      }
+
       if (isPre || !filters.cycle) continue;
       const close = cycle.close || {};
       const closeLines = [];
@@ -234,6 +264,15 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       });
     }
 
+    for (const memo of state.cycle.voice?.[dayKey] || []) {
+      items.push({
+        label: t("memo.kind"),
+        badge: "light",
+        memoId: memo.id,
+        text: `▶ ${escapePlain(memo.transcript) || t("memo.untranscribed", { duration: formatDuration(memo.duration) })}`
+      });
+    }
+
     const close = state.cycle.close || {};
     const closeLines = [];
     const lesson = escapePlain(close.lesson);
@@ -270,7 +309,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       .map((it) => {
         const text = escapeHtml(it.text).replace(/\n/g, "<br>");
         return `
-          <div class="noteItem">
+          <div class="noteItem"${it.memoId ? ` data-memo="${escapeHtml(it.memoId)}" role="button" tabindex="0"` : ""}>
             <div class="noteMeta">
               <b>${escapeHtml(it.label)}</b>
               <span>${text}</span>
@@ -281,6 +320,9 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       })
       .join("");
 
+    noteList.querySelectorAll("[data-memo]").forEach((el) => {
+      el.addEventListener("click", () => togglePlayMemo(el.dataset.memo));
+    });
     if (reviewEditorWrap) reviewEditorWrap.hidden = true;
   }
 
@@ -320,7 +362,8 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       el.addEventListener("click", () => {
         const idx = Number(el.getAttribute("data-idx"));
         const item = items[idx];
-        if (item.editable) openReviewEditor(item);
+        if (item.memoId) togglePlayMemo(item.memoId);
+        else if (item.editable) openReviewEditor(item);
       });
     });
   }
