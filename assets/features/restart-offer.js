@@ -6,6 +6,7 @@
 import { restartOfferFor, setPatternStart } from "../core/pattern.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
+import { t } from "../i18n/index.js";
 
 const DISMISS_KEY = "cosmic36_restart_offer_v1";
 
@@ -46,10 +47,9 @@ export function renderRestartOffer(state, store) {
   const continueBtn = $("restartOfferContinue");
   if (text) {
     text.textContent =
-      `Welcome back. Today is cycle Day ${offer.cosmicDay} — a pattern start day. ` +
-      `Start a fresh pattern with today as Day 1, or continue at Day ${offer.currentDay} of your current pattern.`;
+      t("restart.text", { cycleDay: offer.cosmicDay, day: offer.currentDay });
   }
-  if (continueBtn) continueBtn.textContent = `Continue at Day ${offer.currentDay}`;
+  if (continueBtn) continueBtn.textContent = t("restart.continue", { day: offer.currentDay });
 }
 
 export function initRestartOffer(state, store, { render }) {
@@ -61,7 +61,7 @@ export function initRestartOffer(state, store, { render }) {
       if (!currentOffer(state, store)) return;
       setPatternStart(store, state.dobStr, state.mode, state.todayAbs, { auto: false });
       if (render) render();
-      showToast("New pattern — Day 1", "success");
+      showToast(t("toast.newPatternDay1"), "success");
     });
   }
 

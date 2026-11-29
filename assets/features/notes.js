@@ -1,3 +1,4 @@
+import { t } from "../i18n/index.js";
 import {
   bucketHasContent,
   clearPatternStart,
@@ -51,7 +52,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
       state.patternStartedToday = true;
       state.patternAutoStart = true;
       putBucket(store, state.cycleKey, state.cycle);
-      showToast("Your pattern starts today — Day 1", "success");
+      showToast(t("toast.patternStartsToday"), "success");
       rerenderSoon();
       return;
     }
@@ -62,7 +63,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
       saveStore(store);
       clearPatternStart(store, state.dobStr, state.mode);
       state.patternStatus = "provisional";
-      showToast("Pattern start undone");
+      showToast(t("toast.patternStartUndone"));
       rerenderSoon();
       return;
     }
@@ -107,41 +108,41 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
     if (!saveStatus || !saveText) return;
     if (kind === "saving") {
       saveStatus.classList.remove("ok");
-      saveText.textContent = "Saving…";
+      saveText.textContent = t("save.saving");
     } else if (kind === "saved") {
       saveStatus.classList.add("ok");
-      saveText.textContent = "Saved ✓";
+      saveText.textContent = t("save.saved");
       setTimeout(() => {
         saveStatus.classList.remove("ok");
-        saveText.textContent = "Autosave enabled";
+        saveText.textContent = t("save.autosave");
       }, 1100);
     } else {
       saveStatus.classList.remove("ok");
-      saveText.textContent = "Autosave enabled";
+      saveText.textContent = t("save.autosave");
     }
   }
 
   function setMiniSaved(el, kind) {
     if (!el) return;
-    if (kind === "saving") el.textContent = "Saving…";
+    if (kind === "saving") el.textContent = t("save.saving");
     else if (kind === "saved") {
-      el.textContent = "Saved ✓";
-      setTimeout(() => (el.textContent = "Autosave enabled"), 900);
-    } else el.textContent = "Autosave enabled";
+      el.textContent = t("save.saved");
+      setTimeout(() => (el.textContent = t("save.autosave")), 900);
+    } else el.textContent = t("save.autosave");
   }
 
   function markDone() {
     state.cycle.done[state.dayKey] = true;
     persistCycle();
     setDoneUI(state, true);
-    showToast(state.gentle ? "Marked ✓" : "Done ✓");
+    showToast(state.gentle ? t("status.marked") : t("status.done"));
   }
 
   function unmarkDone() {
     delete state.cycle.done[state.dayKey];
     persistCycle();
     setDoneUI(state, false);
-    showToast(state.gentle ? "Unmarked" : "Undone");
+    showToast(state.gentle ? t("toast.unmarked") : t("toast.undone"));
   }
 
   function scheduleNoteAutosave() {
@@ -232,8 +233,8 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
 
   if (expandBtn && noteBox) {
     const setExpandLabel = (isExpanded) => {
-      expandBtn.textContent = isExpanded ? "Collapse" : "Expand";
-      expandBtn.setAttribute("aria-label", isExpanded ? "Collapse note" : "Expand note");
+      expandBtn.textContent = isExpanded ? t("note.collapse") : t("note.expand");
+      expandBtn.setAttribute("aria-label", isExpanded ? t("note.collapseAria") : t("note.expandAria"));
     };
 
     setExpandLabel(expandBtn.getAttribute("aria-expanded") === "true");
@@ -244,7 +245,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
       expandBtn.setAttribute("aria-expanded", String(next));
       noteBox.rows = next ? 14 : 6;
       setExpandLabel(next);
-      showToast(next ? "Expanded" : "Collapsed");
+      showToast(next ? t("toast.expanded") : t("toast.collapsed"));
     });
   }
 
@@ -252,10 +253,10 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
     insertTemplateBtn.addEventListener("click", async () => {
       if (noteBox.value.trim()) {
         const ok = await showConfirm({
-          title: "Replace note",
-          message: "Replace your current note with a mindful template?",
-          confirmText: "Replace",
-          cancelText: "Cancel"
+          title: t("confirm.replaceNote.title"),
+          message: t("confirm.replaceNote.message"),
+          confirmText: t("confirm.replaceNote.ok"),
+          cancelText: t("common.cancel")
         });
         if (!ok) return;
       }
@@ -269,7 +270,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
     const doClearNote = () => {
       noteBox.value = "";
       scheduleNoteAutosave();
-      showToast("Cleared", "success");
+      showToast(t("toast.cleared"), "success");
     };
 
     clearNoteBtn.addEventListener("click", () => {
@@ -277,7 +278,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside, render
         openDialog(clearNoteDialog, clearNoteBtn);
         return;
       }
-      showToast("Unable to open confirmation dialog.", "warn");
+      showToast(t("toast.dialogFailed"), "warn");
     });
 
     if (clearNoteConfirm) {

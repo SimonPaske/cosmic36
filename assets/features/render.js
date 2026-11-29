@@ -9,7 +9,8 @@ import {
   patternNumber,
   resolveToday
 } from "../core/pattern.js";
-import { GUIDANCE, INSIGHTS, mindfulPrompt, mindfulTemplate } from "../core/content.js";
+import { guidanceFor, mindfulPrompt, mindfulTemplate, quoteFor } from "../core/content.js";
+import { formatNumber, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 
 export function setDoneUI(state, done) {
@@ -21,8 +22,8 @@ export function setDoneUI(state, done) {
   stateDot.classList.toggle("done", done);
   statusBtn.setAttribute("aria-pressed", String(done));
   statusText.textContent = state.gentle
-    ? (done ? "Marked ✓" : "Not marked")
-    : (done ? "Done ✓" : "Not done");
+    ? (done ? t("status.marked") : t("status.notMarked"))
+    : (done ? t("status.done") : t("status.notDone"));
 }
 
 function setCardType(type) {
@@ -60,23 +61,23 @@ export function renderMain(state, store) {
     state.cycleKey = null;
     state.dayKey = null;
 
-    if (headerTitle) headerTitle.textContent = "Day — / 36";
-    if (headerPhase) headerPhase.textContent = "Open Settings and enter your date of birth.";
+    if (headerTitle) headerTitle.textContent = `${t("day.label", { day: "—" })} / 36`;
+    if (headerPhase) headerPhase.textContent = t("header.noDob");
     if (chipRow) chipRow.innerHTML = "";
     if (patternLine) {
       patternLine.textContent = "";
       patternLine.classList.remove("hasText");
     }
-    if (bigDay) bigDay.innerHTML = "Day — <small>/ 36</small>";
+    if (bigDay) bigDay.innerHTML = `${t("day.label", { day: "—" })} <small>/ 36</small>`;
     if (guidanceLine) guidanceLine.textContent = "—";
     if (hintLine) hintLine.textContent = "—";
     if (insightBox) insightBox.hidden = true;
-    if (notePrompt) notePrompt.textContent = "Mindful note";
+    if (notePrompt) notePrompt.textContent = t("note.prompt");
     if (noteBox) noteBox.value = "";
     setDoneUI(state, false);
     setCardType("light");
     if (detailsClose) detailsClose.hidden = true;
-    if (subLine) subLine.textContent = "One screen. One day. One note.";
+    if (subLine) subLine.textContent = t("header.subLine");
     if (extrasWrap) extrasWrap.hidden = true;
     state.cycle = null;
     return false;
@@ -109,27 +110,30 @@ export function renderMain(state, store) {
   const nextStartYMD = absToYMD(state.dobStr, meta.nextStartAbs);
   const nextStartCosmic = cosmicDayForAbs(meta.nextStartAbs);
   const nextStartLong = absToLongDate(state.dobStr, meta.nextStartAbs);
-  const startsInText = nextStartIn === 1 ? "tomorrow" : `in ${nextStartIn} days`;
 
-  const t = waiting ? "light" : getDayType(day);
+  const dayType = waiting ? "light" : getDayType(day);
 
   if (waiting) {
-    if (headerTitle) headerTitle.textContent = `Your pattern starts ${startsInText}`;
+    if (headerTitle) {
+      headerTitle.textContent = nextStartIn === 1
+        ? t("waiting.titleTomorrow")
+        : t("waiting.titleIn", { count: nextStartIn });
+    }
     if (headerPhase) {
-      headerPhase.textContent = `${nextStartLong} (cycle Day ${nextStartCosmic}) becomes your Day 1.`;
+      headerPhase.textContent = t("waiting.phase", { date: nextStartLong, day: nextStartCosmic });
     }
     if (bigDay) {
       bigDay.innerHTML = nextStartIn === 1
-        ? `Tomorrow <small class="bigDaySub">is your Day 1</small>`
-        : `In ${nextStartIn} days <small class="bigDaySub">until your Day 1</small>`;
+        ? `${t("waiting.bigTomorrow")} <small class="bigDaySub">${t("waiting.bigTomorrowSub")}</small>`
+        : `${t("waiting.bigIn", { count: nextStartIn })} <small class="bigDaySub">${t("waiting.bigInSub")}</small>`;
     }
   } else {
     const phase = getPhase(day);
-    if (headerTitle) headerTitle.textContent = `Day ${day} / 36`;
+    if (headerTitle) headerTitle.textContent = `${t("day.label", { day })} / 36`;
     if (headerPhase) headerPhase.textContent = `${phase.name} • ${phase.desc}`;
-    if (bigDay) bigDay.innerHTML = `Day ${day} <small>/ 36</small>`;
+    if (bigDay) bigDay.innerHTML = `${t("day.label", { day })} <small>/ 36</small>`;
   }
-  setCardType(t);
+  setCardType(dayType);
 
   if (detailsClose) detailsClose.hidden = day !== 36;
 
@@ -142,30 +146,30 @@ export function renderMain(state, store) {
         ? (nextA.inDays <= nextE.inDays ? { kind: "anchor", ...nextA } : { kind: "echo", ...nextE })
         : (nextA ? { kind: "anchor", ...nextA } : (nextE ? { kind: "echo", ...nextE } : null));
     specialChip = nextSpecial
-      ? `<span class="chip"><span class="dot ${nextSpecial.kind}"></span> Next ${nextSpecial.kind}: Day ${nextSpecial.day} (in ${nextSpecial.inDays}d)</span>`
+      ? `<span class="chip"><span class="dot ${nextSpecial.kind}"></span> ${t(`chip.next.${nextSpecial.kind}`, { day: nextSpecial.day, count: nextSpecial.inDays })}</span>`
       : "";
   }
 
   if (chipRow) {
     const typeChip = waiting
       ? ""
-      : `<span class="chip"><span class="dot ${t}"></span> ${t === "light" ? "Light" : (t === "anchor" ? "Anchor" : "Echo")} day</span>`;
+      : `<span class="chip"><span class="dot ${dayType}"></span> ${t(`dayType.${dayType}`)}</span>`;
     chipRow.innerHTML = [
       typeChip,
-      `<span class="chip">Cycle day ${meta.cosmicDay}</span>`,
-      `<span class="chip">Days on Earth: ${state.daysLived.toLocaleString()}</span>`,
-      `<span class="chip">Hours: ${state.hoursLived.toLocaleString()}</span>`,
+      `<span class="chip">${t("chip.cycleDay", { day: meta.cosmicDay })}</span>`,
+      `<span class="chip">${t("chip.daysOnEarth", { n: formatNumber(state.daysLived) })}</span>`,
+      `<span class="chip">${t("chip.hours", { n: formatNumber(state.hoursLived) })}</span>`,
       specialChip
     ].filter(Boolean).join("");
   }
 
   let patternMsg = "";
   if (meta.status === "provisional") {
-    patternMsg = `Today is a pattern start day (cycle Day ${meta.cosmicDay}). Write your note to begin — today becomes your Day 1.`;
+    patternMsg = t("pattern.provisional", { day: meta.cosmicDay });
   } else if (waiting) {
-    patternMsg = `Day 1: ${nextStartLong}. Notes you write before then are kept as “before pattern” notes.`;
+    patternMsg = t("pattern.waiting", { date: nextStartLong });
   } else {
-    patternMsg = `Pattern ${state.cycleIndex} • started ${state.cycleStartYMD} • next pattern start: cycle Day ${nextStartCosmic} — ${nextStartYMD} (in ${nextStartIn}d).`;
+    patternMsg = t("pattern.active", { n: state.cycleIndex, started: state.cycleStartYMD, day: nextStartCosmic, date: nextStartYMD, count: nextStartIn });
   }
 
   if (patternLine) {
@@ -175,31 +179,27 @@ export function renderMain(state, store) {
 
   const showGuidance = state.density !== "silent";
   const showHint = state.density !== "silent";
-  const showInsight = state.density === "supportive";
+  // Quote of the day: shown unless density is Silent.
+  const showInsight = state.density !== "silent";
 
   if (guidanceLine) {
     guidanceLine.style.display = showGuidance ? "block" : "none";
-    if (showGuidance) guidanceLine.textContent = (waiting ? `Your 36 days begin on ${nextStartLong}. Until then, write freely.` : (GUIDANCE[day] || "Stay with the rhythm."));
+    if (showGuidance) guidanceLine.textContent = (waiting ? t("guidance.waiting", { date: nextStartLong }) : (guidanceFor(day) || t("guidance.fallback")));
   }
 
   if (hintLine) {
     hintLine.style.display = showHint ? "block" : "none";
     if (showHint) {
       hintLine.textContent = waiting
-        ? "Before your pattern: notice what is already moving."
-        : t === "anchor"
-          ? "Pressure day: keep it clean and exact."
-          : t === "echo"
-            ? "Mirror day: repeat and observe what returns."
-            : "Light day: do the small repetition and breathe.";
+        ? t("hint.waiting")
+        : t(`hint.${dayType}`);
     }
   }
 
   if (insightBox && insightLine) {
     if (showInsight) {
       insightBox.hidden = false;
-      const idx = ((day || meta.cosmicDay) + state.daysLived) % INSIGHTS.length;
-      insightLine.textContent = INSIGHTS[idx];
+      insightLine.textContent = quoteFor(new Date());
     } else {
       insightBox.hidden = true;
     }

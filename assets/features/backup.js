@@ -5,6 +5,7 @@ import { showToast } from "../ui/toast.js";
 import { showConfirm } from "../ui/confirm.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
+import { formatDateTime, t } from "../i18n/index.js";
 
 const GIS_SRC = "https://accounts.google.com/gsi/client";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -37,18 +38,18 @@ class BackupError extends Error {
 function describeError(error) {
   switch (error?.kind) {
     case "offline":
-      return "You're offline. Backup will run when you're back online.";
+      return t("backup.err.offline");
     case "network":
-      return "Couldn't reach Google Drive. Check your connection.";
+      return t("backup.err.network");
     case "auth":
     case "reauth":
-      return "Google sign-in is needed.";
+      return t("backup.err.auth");
     case "config":
       return error.message;
     case "invalid":
-      return "That backup file isn't valid.";
+      return t("backup.err.invalid");
     default:
-      return error?.status ? `Google Drive error (${error.status}).` : "Something went wrong.";
+      return error?.status ? t("backup.err.status", { status: error.status }) : t("backup.err.unknown");
   }
 }
 
@@ -145,7 +146,7 @@ function savePreRestoreSnapshot() {
  * Replace local data with a backup (after saving an undo snapshot) and reload,
  * so no module keeps writing its stale in-memory copy.
  */
-function applyBackupAndReload(payload, { message = "Backup restored. Reloading…", meta = {} } = {}) {
+function applyBackupAndReload(payload, { message = t("backup.restoredReloading"), meta = {} } = {}) {
   const localSettings = loadJSON(SETTINGS_KEY, {});
   savePreRestoreSnapshot();
   saveJSON(SETTINGS_KEY, {
@@ -161,10 +162,10 @@ function applyBackupAndReload(payload, { message = "Backup restored. Reloading�
 }
 
 function formatTimestamp(value) {
-  if (!value) return "Never";
+  if (!value) return t("backup.never");
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
-  return date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return t("backup.unknown");
+  return formatDateTime(date);
 }
 
 function localDateKey(date = new Date()) {
@@ -249,6 +250,7 @@ export function initBackup(state) {
   let tokenRequest = null;
   let isBusy = false;
   let statusOverride = "";
+  let statusIsOffline = false;
   let autoBackupTimer = null;
   let autoBackupPending = false;
   let lastAutoBackupAt = 0;
@@ -257,6 +259,8 @@ export function initBackup(state) {
   let lastSettingsSig = settingsSignature(loadJSON(SETTINGS_KEY, {}));
   const actionButtons = [backupBtn, restoreBtn, deleteBtn];
   const originalLabels = new Map(actionButtons.map((btn) => [btn, btn.textContent]));
+  // Translated label for a button at rest (falls back to its initial text).
+  const restingLabel = (btn) => (btn.dataset.i18n ? t(btn.dataset.i18n) : originalLabels.get(btn));
 
   // ---- UI state -----------------------------------------------------------
 
@@ -266,11 +270,11 @@ export function initBackup(state) {
 
   function renderStatus() {
     const hint = loadJSON(GOOGLE_HINT_KEY, "");
-    const who = hint ? ` as ${hint}` : "";
+    const who = hint ? t("backup.asWho", { email: hint }) : "";
     const needsReconnect = linked && !isTokenValid();
 
     signInBtn.hidden = linked && !needsReconnect;
-    signInBtn.textContent = linked ? "Reconnect Google" : "Connect Google";
+    signInBtn.textContent = linked ? t("backup.reconnect") : t("backup.connect");
     signInBtn.disabled = !clientId || isBusy;
     signOutBtn.hidden = !linked;
     actionButtons.forEach((btn) => {
@@ -278,26 +282,27 @@ export function initBackup(state) {
     });
 
     let text;
-    if (!clientId) text = "Google backup isn't configured for this site.";
+    if (!clientId) text = t("backup.err.config");
     else if (statusOverride) text = statusOverride;
-    else if (!linked) text = "Not connected.";
-    else if (!needsReconnect) text = `Connected to Google Drive${who}.`;
+    else if (!linked) text = t("backup.status.notConnected");
+    else if (!needsReconnect) text = t("backup.status.connected", { who });
     else if (state.autoBackupEnabled && autoBackupPending)
-      text = `Linked${who}. Auto-backup is waiting — tap Reconnect Google to resume.`;
-    else text = `Linked${who}. Google will ask you to confirm on the next backup.`;
+      text = t("backup.status.linkedWaiting", { who });
+    else text = t("backup.status.linked", { who });
     statusLine.textContent = text;
   }
 
-  function setStatus(text) {
+  function setStatus(text, { offline = false } = {}) {
     statusOverride = text || "";
+    statusIsOffline = !!text && offline;
     renderStatus();
   }
 
   function updateBackupMetaLine() {
     const meta = getBackupMeta();
-    const parts = [`Last backup: ${formatTimestamp(meta.lastBackupAt)}.`];
-    if (meta.lastFileBackupAt) parts.push(`Last file backup: ${formatTimestamp(meta.lastFileBackupAt)}.`);
-    parts.push(`Last restore: ${formatTimestamp(meta.lastRestoreAt)}.`);
+    const parts = [t("backup.meta.last", { when: formatTimestamp(meta.lastBackupAt) })];
+    if (meta.lastFileBackupAt) parts.push(t("backup.meta.lastFile", { when: formatTimestamp(meta.lastFileBackupAt) }));
+    parts.push(t("backup.meta.lastRestore", { when: formatTimestamp(meta.lastRestoreAt) }));
     backupMetaLine.textContent = parts.join(" ");
   }
 
@@ -312,7 +317,7 @@ export function initBackup(state) {
     isBusy = !!activeBtn;
     actionButtons.forEach((btn) => {
       if (!isBusy) {
-        btn.textContent = originalLabels.get(btn);
+        btn.textContent = restingLabel(btn);
         btn.classList.remove("isBusy");
       }
     });
@@ -327,7 +332,7 @@ export function initBackup(state) {
 
   function ensureTokenClient() {
     if (tokenClient) return tokenClient;
-    if (!clientId) throw new BackupError("config", "Google backup isn't configured for this site.");
+    if (!clientId) throw new BackupError("config", t("backup.err.config"));
     if (!isGisReady()) return null;
     tokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: clientId,
@@ -341,7 +346,9 @@ export function initBackup(state) {
           return;
         }
         if (!window.google.accounts.oauth2.hasGrantedAllScopes(response, DRIVE_SCOPE)) {
-          pending.reject(new BackupError("auth", "Drive access wasn't granted. Please allow it to back up."));
+          const denied = new BackupError("auth", t("backup.err.scopeDenied"));
+          denied.scopeDenied = true;
+          pending.reject(denied);
           return;
         }
         accessToken = response.access_token;
@@ -560,10 +567,10 @@ export function initBackup(state) {
       if (auto) return { ok: false, reason: "conflict" };
       const when = formatTimestamp(latest.modifiedTime);
       const merge = await showConfirm({
-        title: "Drive has other changes",
-        message: `The backup in Google Drive was updated on ${when}, from another device or before this browser was linked. Merge it with this device's notes, then back up? Nothing is deleted.`,
-        confirmText: "Merge & back up",
-        cancelText: "Cancel"
+        title: t("backup.merge.title"),
+        message: t("backup.merge.message", { when }),
+        confirmText: t("backup.merge.ok"),
+        cancelText: t("common.cancel")
       });
       if (!merge) return { ok: false, reason: "cancelled" };
       const remote = await downloadFile(latest.id, opts);
@@ -575,7 +582,7 @@ export function initBackup(state) {
       applyBackupAndReload(
         { ...merged, settings: loadJSON(SETTINGS_KEY, {}) },
         {
-          message: "Merged and backed up. Reloading…",
+          message: t("backup.mergedReloading"),
           meta: { lastBackupAt: now, remoteModifiedTime: saved.modifiedTime, lastRestoreAt: meta.lastRestoreAt || "" }
         }
       );
@@ -587,10 +594,10 @@ export function initBackup(state) {
     if (lastCount >= SHRINK_MIN_ENTRIES && entries < lastCount * SHRINK_RATIO) {
       if (auto) return { ok: false, reason: "shrink", entries, lastCount };
       const ok = await showConfirm({
-        title: "Fewer notes than last backup",
-        message: `This device has ${entries} entries; your last backup had ${lastCount}. Back up anyway? Older daily snapshots stay in Drive.`,
-        confirmText: "Back up anyway",
-        cancelText: "Cancel",
+        title: t("backup.fewer.title"),
+        message: t("backup.fewer.message", { entries, lastCount }),
+        confirmText: t("backup.fewer.ok"),
+        cancelText: t("common.cancel"),
         tone: "danger"
       });
       if (!ok) return { ok: false, reason: "cancelled" };
@@ -611,18 +618,18 @@ export function initBackup(state) {
     if (error?.kind !== "auth") return;
     const retry = await showConfirm({
       title,
-      message: error.message?.includes("Drive access") ? error.message : "Google needs you to sign in again.",
-      confirmText: "Sign in again",
-      cancelText: "Dismiss"
+      message: error.scopeDenied ? error.message : t("backup.signInAgain.message"),
+      confirmText: t("backup.signInAgain.ok"),
+      cancelText: t("common.dismiss")
     });
     if (!retry) return;
     try {
       clearToken();
       await ensureAccessToken({ interactive: true });
-      showToast("Signed in again.", "success");
+      showToast(t("backup.toast.signedInAgain"), "success");
     } catch (err) {
       console.error(err);
-      showToast("Sign-in failed.", "warn");
+      showToast(t("backup.toast.signInFailed"), "warn");
     }
   }
 
@@ -630,20 +637,20 @@ export function initBackup(state) {
     if (isBusy) return;
     // Start the token request synchronously so the popup counts as user-initiated.
     const tokenPromise = ensureAccessToken({ interactive: true });
-    setBusy(backupBtn, "Backing up…");
+    setBusy(backupBtn, t("backup.busy.backingUp"));
     try {
       await tokenPromise;
       const result = await runBackup({ auto: false });
       if (result.ok && result.reason !== "merged") {
         autoBackupPending = false;
         statusOverride = "";
-        showToast("Backup saved to Google Drive.", "success");
+        showToast(t("backup.toast.saved"), "success");
       }
     } catch (error) {
       console.error(error);
-      showToast(`Backup failed. ${describeError(error)}`, "warn");
+      showToast(t("backup.toast.failed", { reason: describeError(error) }), "warn");
       if (error.kind === "offline") autoBackupPending = true;
-      await offerSignInAgain("Backup failed", error);
+      await offerSignInAgain(t("backup.title.backupFailed"), error);
     } finally {
       setBusy(null);
     }
@@ -668,7 +675,7 @@ export function initBackup(state) {
       return;
     }
     if (navigator.onLine === false) {
-      setStatus("Offline — auto-backup will run when you're back online.");
+      setStatus(t("backup.status.offline"), { offline: true });
       return;
     }
     if (!isTokenValid()) {
@@ -676,7 +683,7 @@ export function initBackup(state) {
       renderStatus();
       if (!reconnectToastShown) {
         reconnectToastShown = true;
-        showToast("Auto-backup paused: reconnect Google in Settings.", "warn");
+        showToast(t("backup.toast.autoPausedReconnect"), "warn");
       }
       return;
     }
@@ -689,19 +696,19 @@ export function initBackup(state) {
         lastAutoBackupAt = Date.now();
         setStatus("");
       } else if (result.reason === "conflict") {
-        setStatus("Auto-backup paused: Drive has changes from another device. Tap Backup now to merge.");
+        setStatus(t("backup.status.autoPausedMerge"));
       } else if (result.reason === "shrink") {
         setStatus(
-          `Auto-backup paused: ${result.entries} entries vs ${result.lastCount} in the last backup. Tap Backup now to confirm.`
+          t("backup.status.autoPausedFewer", { entries: result.entries, lastCount: result.lastCount })
         );
       }
     } catch (error) {
       console.error(error);
       autoBackupPending = true;
       if (error.kind === "offline" || error.kind === "network") {
-        setStatus("Offline — auto-backup will run when you're back online.");
+        setStatus(t("backup.status.offline"), { offline: true });
       } else {
-        setStatus(`Auto-backup failed: ${describeError(error)}`);
+        setStatus(t("backup.status.autoFailed", { reason: describeError(error) }));
       }
     } finally {
       isBusy = false;
@@ -732,32 +739,32 @@ export function initBackup(state) {
   async function handleRestoreClick() {
     if (isBusy) return;
     const tokenPromise = ensureAccessToken({ interactive: true });
-    setBusy(restoreBtn, "Loading…");
+    setBusy(restoreBtn, t("backup.busy.loading"));
     let listing;
     try {
       await tokenPromise;
       listing = await listRemote({ interactive: true });
     } catch (error) {
       console.error(error);
-      showToast(`Couldn't load backups. ${describeError(error)}`, "warn");
+      showToast(t("backup.toast.loadFailed", { reason: describeError(error) }), "warn");
       setBusy(null);
-      await offerSignInAgain("Restore failed", error);
+      await offerSignInAgain(t("backup.title.restoreFailed"), error);
       return;
     }
     setBusy(null);
 
     const { latest, snapshots } = listing;
     if (!latest && !snapshots.length) {
-      showToast("No backup found in Google Drive yet.", "warn");
+      showToast(t("backup.toast.noneInDrive"), "warn");
       return;
     }
 
     if (!restoreDialog || !restoreSelect || !restoreConfirmBtn) {
       const ok = await showConfirm({
-        title: "Restore backup",
-        message: `Replace this device's notes with the backup from ${formatTimestamp(latest?.modifiedTime)}? You can undo this.`,
-        confirmText: "Restore",
-        cancelText: "Cancel"
+        title: t("backup.restore.title"),
+        message: t("backup.restore.message", { when: formatTimestamp(latest?.modifiedTime) }),
+        confirmText: t("html.restoreConfirm"),
+        cancelText: t("common.cancel")
       });
       if (ok) await restoreFrom(latest || snapshots[0], latest);
       return;
@@ -770,15 +777,15 @@ export function initBackup(state) {
       opt.textContent = label;
       restoreSelect.appendChild(opt);
     };
-    if (latest) addOption(latest, `Latest — ${formatTimestamp(latest.modifiedTime)}`);
-    snapshots.forEach((s) => addOption(s, `Daily snapshot — ${s.day}`));
+    if (latest) addOption(latest, t("backup.option.latest", { when: formatTimestamp(latest.modifiedTime) }));
+    snapshots.forEach((s) => addOption(s, t("backup.option.snapshot", { day: s.day })));
     restoreDialog._latest = latest;
     openDialog(restoreDialog, restoreBtn);
   }
 
   async function restoreFrom(file, latest) {
     if (!file || isBusy) return;
-    setBusy(restoreBtn, "Restoring…");
+    setBusy(restoreBtn, t("backup.busy.restoring"));
     try {
       const payload = await downloadFile(file.id, { interactive: true });
       if (!isValidBackup(payload)) throw new BackupError("invalid");
@@ -786,8 +793,8 @@ export function initBackup(state) {
       applyBackupAndReload(payload, { meta: { remoteModifiedTime: latest?.modifiedTime || "" } });
     } catch (error) {
       console.error(error);
-      showToast(`Restore failed. ${describeError(error)}`, "warn");
-      await offerSignInAgain("Restore failed", error);
+      showToast(t("backup.toast.restoreFailed", { reason: describeError(error) }), "warn");
+      await offerSignInAgain(t("backup.title.restoreFailed"), error);
     } finally {
       setBusy(null);
     }
@@ -798,23 +805,23 @@ export function initBackup(state) {
   async function handleDeleteConfirmed() {
     if (isBusy) return;
     const tokenPromise = ensureAccessToken({ interactive: true });
-    setBusy(deleteBtn, "Deleting…");
+    setBusy(deleteBtn, t("backup.busy.deleting"));
     try {
       await tokenPromise;
       const { latest, snapshots } = await listRemote({ interactive: true });
       const files = [latest, ...snapshots].filter(Boolean);
       if (!files.length) {
-        showToast("No backup found yet.", "warn");
+        showToast(t("backup.toast.noneYet"), "warn");
         return;
       }
       for (const f of files) await deleteFile(f.id, { interactive: true });
       setBackupMeta({ lastBackupAt: "", remoteModifiedTime: "", lastEntryCount: 0 });
       updateBackupMetaLine();
-      showToast("All Google Drive backups deleted.", "success");
+      showToast(t("backup.toast.deleted"), "success");
     } catch (error) {
       console.error(error);
-      showToast(`Delete failed. ${describeError(error)}`, "warn");
-      await offerSignInAgain("Delete failed", error);
+      showToast(t("backup.toast.deleteFailed", { reason: describeError(error) }), "warn");
+      await offerSignInAgain(t("backup.title.deleteFailed"), error);
     } finally {
       setBusy(null);
     }
@@ -826,11 +833,11 @@ export function initBackup(state) {
     const tokenPromise = ensureAccessToken({ interactive: true });
     try {
       await tokenPromise;
-      showToast("Google Drive connected.", "success");
+      showToast(t("backup.toast.connected"), "success");
     } catch (error) {
       console.error(error);
       const blocked = /popup/.test(error?.message || "");
-      showToast(blocked ? "Sign-in window was blocked or closed." : `Sign-in failed. ${describeError(error)}`, "warn");
+      showToast(blocked ? t("backup.toast.popupBlocked") : t("backup.toast.signInFailedReason", { reason: describeError(error) }), "warn");
       return;
     }
 
@@ -840,10 +847,10 @@ export function initBackup(state) {
       const { latest } = await listRemote({ interactive: false });
       if (!latest) return;
       const restore = await showConfirm({
-        title: "Backup found",
-        message: `Your Google Drive has a Cosmic 36 backup from ${formatTimestamp(latest.modifiedTime)}. Restore it to this device?`,
-        confirmText: "Choose version…",
-        cancelText: "Not now"
+        title: t("backup.found.title"),
+        message: t("backup.found.message", { when: formatTimestamp(latest.modifiedTime) }),
+        confirmText: t("backup.found.ok"),
+        cancelText: t("common.notNow")
       });
       if (restore) handleRestoreClick();
     } catch (error) {
@@ -870,7 +877,7 @@ export function initBackup(state) {
   signInBtn.addEventListener("click", handleSignInClick);
   signOutBtn.addEventListener("click", () => {
     handleSignOut();
-    showToast("Signed out.");
+    showToast(t("backup.toast.signedOut"));
   });
   backupBtn.addEventListener("click", handleBackupClick);
   restoreBtn.addEventListener("click", handleRestoreClick);
@@ -907,13 +914,13 @@ export function initBackup(state) {
   autoBackupToggle.addEventListener("change", () => {
     state.autoBackupEnabled = autoBackupToggle.checked;
     saveSettings(state);
-    showToast(state.autoBackupEnabled ? "Auto-backup on." : "Auto-backup off.");
+    showToast(state.autoBackupEnabled ? t("backup.toast.autoOn") : t("backup.toast.autoOff"));
     renderStatus();
   });
 
   document.addEventListener("cosmic36:localstorage-saved", handleStorageEvent);
   window.addEventListener("online", () => {
-    if (statusOverride.startsWith("Offline")) setStatus("");
+    if (statusIsOffline) setStatus("");
     if (autoBackupPending) scheduleAutoBackup();
   });
   // Best effort: push pending changes before the tab goes to the background.
@@ -941,7 +948,7 @@ export function initBackup(state) {
       downloadTextFile(`cosmic36-backup-${localDateKey()}.json`, JSON.stringify(payload, null, 2));
       setBackupMeta({ lastFileBackupAt: payload.createdAt });
       if (backupMetaLine) updateBackupMetaLine();
-      showToast("Backup file downloaded.", "success");
+      showToast(t("backup.toast.fileDownloaded"), "success");
     });
 
     importFileBtn?.addEventListener("click", () => importFileInput?.click());
@@ -956,16 +963,16 @@ export function initBackup(state) {
         payload = null;
       }
       if (!isValidBackup(payload)) {
-        showToast("That file isn't a Cosmic 36 backup.", "warn");
+        showToast(t("backup.toast.notABackup"), "warn");
         return;
       }
       const ok = await showConfirm({
-        title: "Import backup",
-        message: `Replace this device's notes with the backup from ${formatTimestamp(payload.createdAt)} (${countEntries(payload.store)} entries)? You can undo this.`,
-        confirmText: "Import",
-        cancelText: "Cancel"
+        title: t("backup.import.title"),
+        message: t("backup.import.message", { when: formatTimestamp(payload.createdAt), entries: countEntries(payload.store) }),
+        confirmText: t("backup.import.ok"),
+        cancelText: t("common.cancel")
       });
-      if (ok) applyBackupAndReload(payload, { message: "Backup imported. Reloading…" });
+      if (ok) applyBackupAndReload(payload, { message: t("backup.importedReloading") });
     });
   }
 
@@ -974,19 +981,19 @@ export function initBackup(state) {
     const snapshot = loadJSON(PRE_RESTORE_KEY, null);
     if (!snapshot?.store || !snapshot?.settings) return;
     undoRestoreBtn.hidden = false;
-    undoRestoreBtn.textContent = `Undo last restore (data from ${formatTimestamp(snapshot.savedAt)})`;
+    undoRestoreBtn.textContent = t("backup.undo.button", { when: formatTimestamp(snapshot.savedAt) });
     undoRestoreBtn.addEventListener("click", async () => {
       const ok = await showConfirm({
-        title: "Undo restore",
-        message: "Put back the notes this device had before the last restore or import?",
-        confirmText: "Undo restore",
-        cancelText: "Cancel"
+        title: t("backup.undo.title"),
+        message: t("backup.undo.message"),
+        confirmText: t("backup.undo.ok"),
+        cancelText: t("common.cancel")
       });
       if (!ok) return;
       saveJSON(SETTINGS_KEY, snapshot.settings);
       saveJSON(STORE_KEY, snapshot.store);
       localStorage.removeItem(PRE_RESTORE_KEY);
-      showToast("Restore undone. Reloading…", "success");
+      showToast(t("backup.toast.undone"), "success");
       window.setTimeout(() => window.location.reload(), 600);
     });
   }

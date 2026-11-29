@@ -1,6 +1,7 @@
 import { CYCLE_DAYS } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
 import { isEntryKey } from "../core/pattern.js";
+import { formatNumber, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 
 let progressBarEl = null;
@@ -66,7 +67,7 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
 
     btn.setAttribute(
       "aria-label",
-      `Day ${d}${isToday ? ", today" : ""}${isDone ? ", marked" : ""}${isUpcomingStart ? ", your pattern starts here" : ""}`
+      [t("day.label", { day: d }), isToday && t("aria.today"), isDone && t("aria.marked"), isUpcomingStart && t("aria.startsHere")].filter(Boolean).join(", ")
     );
 
     btn.innerHTML = `
@@ -134,10 +135,10 @@ function countWords(text) {
 
 function formatDuration(ms) {
   const totalMinutes = Math.floor(ms / 60000);
-  if (totalMinutes < 60) return `${totalMinutes}m`;
+  if (totalMinutes < 60) return t("duration.minutes", { m: totalMinutes });
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
-  return `${h}h ${m}m`;
+  return t("duration.hours", { h, m });
 }
 
 function computeUsageStats(store) {
@@ -177,22 +178,22 @@ function renderHistory(state, store, { onSelectDay } = {}) {
 
   const streakNow = computeCurrentStreak(state, today);
   const streakBest = computeBestStreak(state, today);
-  if (streakNowEl) streakNowEl.textContent = `Streak: ${streakNow}`;
-  if (streakBestEl) streakBestEl.textContent = `Best: ${streakBest}`;
-  if (markedCountEl) markedCountEl.textContent = `Marked: ${doneCount} / 36`;
+  if (streakNowEl) streakNowEl.textContent = t("streak.now", { n: streakNow });
+  if (streakBestEl) streakBestEl.textContent = t("streak.best", { n: streakBest });
+  if (markedCountEl) markedCountEl.textContent = t("streak.marked", { n: doneCount });
   const streakCountBig = $("streakCountBig");
   if (streakCountBig) streakCountBig.textContent = `${streakNow} / 36`;
   const streakSub = $("streakSub");
   if (streakSub) {
-    streakSub.textContent = streakNow >= 7 ? "Full week streak 🔥" : "Keep the rhythm.";
+    streakSub.textContent = streakNow >= 7 ? t("streak.fullWeek") : t("streak.keepRhythm");
   }
   const { notesCount, wordsCount } = computeUsageStats(store);
   const timeInApp = $("timeInApp");
   if (timeInApp) timeInApp.textContent = formatDuration(state.usageMs || 0);
   const wordsWritten = $("wordsWritten");
-  if (wordsWritten) wordsWritten.textContent = wordsCount.toLocaleString();
+  if (wordsWritten) wordsWritten.textContent = formatNumber(wordsCount);
   const notesLeft = $("notesLeft");
-  if (notesLeft) notesLeft.textContent = notesCount.toLocaleString();
+  if (notesLeft) notesLeft.textContent = formatNumber(notesCount);
 
   const frag = document.createDocumentFragment();
   let lightIndex = 0;
@@ -223,11 +224,11 @@ function renderHistory(state, store, { onSelectDay } = {}) {
 
     btn.setAttribute(
       "aria-label",
-      `Day ${d}${isToday ? ", today" : ""}${isDone ? ", marked" : ""}${hasNote ? ", note" : ""}`
+      [t("day.label", { day: d }), isToday && t("aria.today"), isDone && t("aria.marked"), hasNote && t("aria.note")].filter(Boolean).join(", ")
     );
 
     btn.innerHTML = `
-      <span class="historyDayNum">D${d}</span>
+      <span class="historyDayNum">${t("day.short", { day: d })}</span>
       <span class="historyDayDots" aria-hidden="true">
         <span class="noteDot"></span>
         <span class="doneDot"></span>

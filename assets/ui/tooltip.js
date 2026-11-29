@@ -70,7 +70,14 @@ function handleEsc(e) {
   if (e.key === "Escape") closeTooltip();
 }
 
-export function openTooltip(anchorEl, { title, body }) {
+const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
+
+/**
+ * `paragraphs` is a list of { label, text } (label shown in bold). `body` is
+ * the older plain-text form: paragraphs separated by blank lines.
+ */
+export function openTooltip(anchorEl, { title, body, paragraphs: items }) {
   closeTooltip();
 
   const tip = document.createElement("div");
@@ -78,15 +85,19 @@ export function openTooltip(anchorEl, { title, body }) {
   tip.setAttribute("role", "dialog");
   tip.setAttribute("aria-label", title);
 
-  const paragraphs = String(body || "")
-    .trim()
-    .split("\n\n")
-    .map((p) => `<p>${String(p).trim()}</p>`)
-    .join("");
+  const paragraphs = Array.isArray(items)
+    ? items
+      .map(({ label, text }) => `<p>${label ? `<strong>${escapeHtml(label)}</strong> ` : ""}${escapeHtml(text)}</p>`)
+      .join("")
+    : String(body || "")
+      .trim()
+      .split("\n\n")
+      .map((p) => `<p>${escapeHtml(String(p).trim())}</p>`)
+      .join("");
 
   tip.innerHTML = `
     <div class="tooltipInner">
-      <div class="tooltipTitle">${title}</div>
+      <div class="tooltipTitle">${escapeHtml(title)}</div>
       <div class="tooltipBody">${paragraphs}</div>
     </div>
   `;

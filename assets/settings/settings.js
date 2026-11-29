@@ -15,7 +15,8 @@ export function loadSettings() {
     reminderTime: "09:00",
     progressView: "overview",
     usageMs: 0,
-    autoBackupEnabled: false
+    autoBackupEnabled: false,
+    language: "auto"
   };
 
   const settings = loadJSON(SETTINGS_KEY, fallback);
@@ -36,7 +37,8 @@ export function saveSettings(state) {
     reminderTime: state.reminderTime,
     progressView: state.progressView,
     usageMs: state.usageMs,
-    autoBackupEnabled: state.autoBackupEnabled
+    autoBackupEnabled: state.autoBackupEnabled,
+    language: state.language || "auto"
   };
 
   saveJSON(SETTINGS_KEY, clean);

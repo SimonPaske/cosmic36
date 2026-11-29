@@ -1,5 +1,6 @@
 import { getDayType } from "../core/cycle.js";
 import { patternDayForAbs } from "../core/pattern.js";
+import { formatDate, formatTime, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
 import { saveSettings } from "../settings/settings.js";
@@ -24,28 +25,28 @@ export function initNotifications(state) {
 
   function setNotifToastFromState() {
     if (!("Notification" in window)) {
-      showToast("Notifications not supported", "warn");
+      showToast(t("notif.toast.unsupported"), "warn");
       return;
     }
     const permission = Notification.permission;
     if (permission === "granted") {
-      showToast(state.notificationsEnabled ? "Notifications enabled ✓" : "Notifications off", state.notificationsEnabled ? "success" : "warn");
-    } else if (permission === "denied") showToast("Notifications blocked", "warn");
-    else showToast("Notifications: permission needed", "warn");
+      showToast(state.notificationsEnabled ? t("notif.toast.enabled") : t("notif.toast.off"), state.notificationsEnabled ? "success" : "warn");
+    } else if (permission === "denied") showToast(t("notif.toast.blocked"), "warn");
+    else showToast(t("notif.toast.permissionNeeded"), "warn");
   }
 
   function updateNotifUI() {
     if (!notifStatus || !notifStatusPill || !notifToggle) return;
     if (!("Notification" in window)) {
-      notifStatus.textContent = "Notifications not supported on this device.";
+      notifStatus.textContent = t("notif.status.unsupported");
       notifStatusPill.classList.remove("ok", "warn");
       notifStatusPill.classList.add("warn");
       if (notifToggle) {
         notifToggle.disabled = true;
         notifToggle.checked = false;
       }
-      if (notifAppStatus) notifAppStatus.textContent = "App setting: Off";
-      if (notifPermStatus) notifPermStatus.textContent = "Browser permission: Not supported";
+      if (notifAppStatus) notifAppStatus.textContent = t("notif.appSetting", { value: t("common.off") });
+      if (notifPermStatus) notifPermStatus.textContent = t("notif.permission", { value: t("notif.perm.unsupported") });
       if (notifHelp) notifHelp.hidden = true;
       if (testNotifBtn) testNotifBtn.disabled = true;
       return;
@@ -56,44 +57,43 @@ export function initNotifications(state) {
       persistNotifSetting(false);
     }
     const appEnabled = !!state.notificationsEnabled;
-    if (notifAppStatus) notifAppStatus.textContent = `App setting: ${appEnabled ? "On" : "Off"}`;
+    if (notifAppStatus) notifAppStatus.textContent = t("notif.appSetting", { value: appEnabled ? t("common.on") : t("common.off") });
     if (notifPermStatus) {
-      const permLabel = permission === "default" ? "Not asked" : permission[0].toUpperCase() + permission.slice(1);
-      notifPermStatus.textContent = `Browser permission: ${permLabel}`;
+      notifPermStatus.textContent = t("notif.permission", { value: t(`notif.perm.${permission}`) });
     }
 
     if (permission === "granted") {
       notifToggle.disabled = false;
       notifToggle.checked = appEnabled;
       if (appEnabled) {
-        notifStatus.textContent = "Notifications enabled ✓";
+        notifStatus.textContent = t("notif.toast.enabled");
         notifStatusPill.classList.remove("warn");
         notifStatusPill.classList.add("ok");
         if (testNotifBtn) testNotifBtn.disabled = false;
       } else {
-        notifStatus.textContent = "Notifications off in app.";
+        notifStatus.textContent = t("notif.status.offInApp");
         notifStatusPill.classList.remove("ok");
         notifStatusPill.classList.remove("warn");
         if (testNotifBtn) testNotifBtn.disabled = true;
       }
       if (notifHelp) notifHelp.hidden = true;
     } else if (permission === "denied") {
-      notifStatus.textContent = "Notifications blocked in browser settings.";
+      notifStatus.textContent = t("notif.status.blocked");
       notifStatusPill.classList.remove("ok");
       notifStatusPill.classList.add("warn");
       notifToggle.disabled = true;
       notifToggle.checked = false;
       if (notifHelp) {
         notifHelp.hidden = false;
-        notifHelp.textContent = "Allow notifications in browser settings to enable.";
+        notifHelp.textContent = t("notif.help");
       }
       if (testNotifBtn) testNotifBtn.disabled = true;
     } else {
       notifToggle.disabled = false;
       notifToggle.checked = appEnabled;
       notifStatus.textContent = appEnabled
-        ? "Notifications need permission."
-        : "Notifications off in app.";
+        ? t("notif.status.needsPermission")
+        : t("notif.status.offInApp");
       notifStatusPill.classList.remove("ok", "warn");
       if (notifHelp) notifHelp.hidden = true;
       if (testNotifBtn) testNotifBtn.disabled = true;
@@ -114,7 +114,7 @@ export function initNotifications(state) {
   }
 
   function formatWhen(date) {
-    return `${date.toLocaleDateString(undefined, { month: "short", day: "numeric" })} ${date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
+    return `${formatDate(date, { month: "short", day: "numeric" })} ${formatTime(date, { hour: "2-digit", minute: "2-digit" })}`;
   }
 
   function computeNextReminder() {
@@ -159,13 +159,13 @@ export function initNotifications(state) {
     const next = computeNextReminder();
     if (nextReminderText) {
       nextReminderText.textContent = next
-        ? `Next reminder: ${next.type.toUpperCase()} • ${formatWhen(next.when)}`
-        : (state.remindersEnabled ? "Next reminder: —" : "Reminders are off.");
+        ? t("reminder.next", { type: t(`reminder.type.${next.type}`), when: formatWhen(next.when) })
+        : (state.remindersEnabled ? t("reminder.nextNone") : t("reminder.off"));
     }
     if (reminderMeta) {
       if (next && state.remindersEnabled) {
         reminderMeta.hidden = false;
-        reminderMeta.textContent = `Next: ${next.type} • ${formatWhen(next.when)}`;
+        reminderMeta.textContent = t("reminder.meta", { type: t(`reminder.type.${next.type}`), when: formatWhen(next.when) });
       } else {
         reminderMeta.hidden = true;
         reminderMeta.textContent = "";
@@ -194,10 +194,10 @@ export function initNotifications(state) {
       const isTodayReminder = next.abs === state.todayAbs && state.dayInCycle != null;
 
       if (!done && isTodayReminder) {
-        const title = next.type === "anchor" ? "Cosmic 36 — Anchor day" : "Cosmic 36 — Echo day";
-        const body = "Take 1 minute to write your note.";
+        const title = t(`notif.push.title.${next.type}`);
+        const body = t("notif.push.body");
         const pushed = await tryShowNotification(title, body);
-        if (!pushed) showToast(`${next.type === "anchor" ? "Anchor" : "Echo"} day reminder`);
+        if (!pushed) showToast(t(`notif.toast.reminder.${next.type}`));
       }
       scheduleNextReminder();
     }, ms);
@@ -206,7 +206,7 @@ export function initNotifications(state) {
   if (notifToggle) {
     notifToggle.addEventListener("change", async () => {
       if (!("Notification" in window)) {
-        showToast("Notifications not supported", "warn");
+        showToast(t("notif.toast.unsupported"), "warn");
         notifToggle.checked = false;
         return;
       }
@@ -228,14 +228,14 @@ export function initNotifications(state) {
           persistNotifSetting(false);
           notifToggle.checked = false;
           updateNotifUI();
-          showToast(requested === "denied" ? "Notifications blocked" : "Notifications not enabled", "warn");
+          showToast(requested === "denied" ? t("notif.toast.blocked") : t("notif.toast.notEnabled"), "warn");
           return;
         }
       }
 
       persistNotifSetting(wantsOn);
       updateNotifUI();
-      showToast(wantsOn ? "Notifications enabled ✓" : "Notifications off", wantsOn ? "success" : "warn");
+      showToast(wantsOn ? t("notif.toast.enabled") : t("notif.toast.off"), wantsOn ? "success" : "warn");
     });
   }
 
@@ -246,12 +246,12 @@ export function initNotifications(state) {
   if (testNotifBtn) {
     testNotifBtn.addEventListener("click", async () => {
       if (!("Notification" in window)) {
-        showToast("Notifications not supported", "warn");
+        showToast(t("notif.toast.unsupported"), "warn");
         return;
       }
 
       if (!state.notificationsEnabled) {
-        showToast("Notifications are disabled", "warn");
+        showToast(t("notif.toast.disabled"), "warn");
         return;
       }
 
@@ -259,21 +259,21 @@ export function initNotifications(state) {
         const permission = await Notification.requestPermission();
         updateNotifUI();
         if (permission !== "granted") {
-          showToast("Notifications not enabled", "warn");
+          showToast(t("notif.toast.notEnabled"), "warn");
           return;
         }
       }
 
       if (Notification.permission !== "granted") {
-        showToast("Notifications are blocked", "warn");
+        showToast(t("notif.toast.blocked"), "warn");
         return;
       }
 
       const ok = await tryShowNotification(
-        "Cosmic 36 — Test notification",
-        "If you see this, notifications are working on this device/browser."
+        t("notif.test.title"),
+        t("notif.test.body")
       );
-      showToast(ok ? "Test notification sent" : "Couldn’t show notification (browser blocked)", ok ? "success" : "warn");
+      showToast(ok ? t("notif.toast.testSent") : t("notif.toast.testFailed"), ok ? "success" : "warn");
     });
   }
 

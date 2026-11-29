@@ -1,3 +1,4 @@
+import { t } from "../i18n/index.js";
 import { $ } from "./dom.js";
 import { openDialog, closeDialog } from "./dialog.js";
 
@@ -44,7 +45,7 @@ function ensureNoticeBindings() {
   dialog._bound = true;
 }
 
-export function showConfirm({ title, message, confirmText = "OK", cancelText = "Cancel", tone = "" }) {
+export function showConfirm({ title, message, confirmText = t("common.ok"), cancelText = t("common.cancel"), tone = "" }) {
   const dialog = $("confirmDialog");
   const titleEl = $("confirmTitle");
   const messageEl = $("confirmMessage");
@@ -52,12 +53,12 @@ export function showConfirm({ title, message, confirmText = "OK", cancelText = "
   const cancelBtn = $("confirmCancel");
 
   if (!dialog || !titleEl || !messageEl || !okBtn || !cancelBtn) {
-    return Promise.resolve(window.confirm(message || "Are you sure?"));
+    return Promise.resolve(window.confirm(message || t("confirm.areYouSure")));
   }
 
   ensureConfirmBindings();
 
-  titleEl.textContent = title || "Confirm";
+  titleEl.textContent = title || t("confirm.title");
   messageEl.textContent = message || "";
   okBtn.textContent = confirmText;
   cancelBtn.textContent = cancelText;
@@ -70,7 +71,7 @@ export function showConfirm({ title, message, confirmText = "OK", cancelText = "
   });
 }
 
-export function showNotice({ title, message, closeText = "Close" }) {
+export function showNotice({ title, message, closeText = t("common.close") }) {
   const dialog = $("infoDialog");
   const titleEl = $("infoTitle");
   const messageEl = $("infoMessage");
@@ -83,7 +84,7 @@ export function showNotice({ title, message, closeText = "Close" }) {
 
   ensureNoticeBindings();
 
-  titleEl.textContent = title || "Notice";
+  titleEl.textContent = title || t("notice.title");
   messageEl.textContent = message || "";
   closeBtn.textContent = closeText;
 

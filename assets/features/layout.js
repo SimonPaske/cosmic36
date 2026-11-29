@@ -1,9 +1,10 @@
+import { t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 
 export function applyLayout(state) {
   document.documentElement.dataset.layout = state.layout;
   const layoutBtn = $("layoutBtn");
-  if (layoutBtn) layoutBtn.textContent = state.layout === "desktop" ? "Mobile view" : "Desktop view";
+  if (layoutBtn) layoutBtn.textContent = state.layout === "desktop" ? t("layout.mobile") : t("layout.desktop");
   const lifeAside = $("lifeAside");
   if (lifeAside) lifeAside.hidden = state.layout !== "desktop";
   const swipeHint = $("swipeHint");

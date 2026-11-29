@@ -1,5 +1,6 @@
 import { CYCLE_DAYS, ANCHORS, ECHOES } from "./constants.js";
 import { dayNumber, parseDob, formatYMD } from "./time.js";
+import { t } from "../i18n/index.js";
 
 export function getDayType(day) {
   if (ANCHORS.has(day)) return "anchor";
@@ -8,9 +9,8 @@ export function getDayType(day) {
 }
 
 export function getPhase(day) {
-  return day <= 18
-    ? { name: "Phase 1: Sending", desc: "Imprint through repetition. Pressure days carry the charge." }
-    : { name: "Phase 2: Receiving", desc: "Repeat and observe what returns. Let life respond." };
+  const n = day <= 18 ? 1 : 2;
+  return { name: t(`phase.${n}.name`), desc: t(`phase.${n}.desc`) };
 }
 
 export function nextSpecialDay(fromDay, set) {

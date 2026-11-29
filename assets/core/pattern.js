@@ -16,6 +16,7 @@ import { CYCLE_DAYS, START_WINDOWS } from "./constants.js";
 import { computeCycleMeta } from "./cycle.js";
 import { parseDob, formatYMD } from "./time.js";
 import { saveStore } from "./store.js";
+import { formatDate } from "../i18n/index.js";
 
 const PATTERN_RE = /\|pattern@(\d+)$/;
 const LEGACY_RE = /^(.*\|)cycle(\d+)$/;
@@ -110,7 +111,7 @@ export function absToYMD(dobStr, abs) {
 /** Readable date of an abs day, e.g. "Saturday, 5 December". */
 export function absToLongDate(dobStr, abs) {
   const date = absToDate(dobStr, abs);
-  return date ? date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "";
+  return date ? formatDate(date, { weekday: "long", day: "numeric", month: "long" }) : "";
 }
 
 export function getPatternStart(store, dobStr, mode) {

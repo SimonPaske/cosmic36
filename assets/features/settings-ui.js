@@ -1,3 +1,4 @@
+import { LANGUAGES, getLanguage, t } from "../i18n/index.js";
 import {
   absToYMD,
   clearPatternStart,
@@ -32,6 +33,7 @@ export function initSettingsUI(state, store, { render }) {
   const reminderKinds = $("reminderKinds");
   const reminderTime = $("reminderTime");
   const asideSettingsBtn = $("asideSettingsBtn");
+  const languageSelect = $("languageSelect");
 
   function persistSettings() {
     saveSettings(state);
@@ -70,7 +72,29 @@ export function initSettingsUI(state, store, { render }) {
       persistSettings();
       applyLayout(state);
       if (render) render();
-      showToast(state.layout === "desktop" ? "Desktop view" : "Mobile view");
+      showToast(state.layout === "desktop" ? t("layout.desktop") : t("layout.mobile"));
+    });
+  }
+
+  if (languageSelect) {
+    const options = [{ code: "auto", name: t("language.auto") }, ...LANGUAGES];
+    languageSelect.innerHTML = "";
+    options.forEach(({ code, name }) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = name;
+      if (code !== "auto") opt.lang = code;
+      languageSelect.appendChild(opt);
+    });
+    languageSelect.value = state.language || "auto";
+    languageSelect.addEventListener("change", () => {
+      const next = languageSelect.value || "auto";
+      if (next === (state.language || "auto")) return;
+      state.language = next;
+      persistSettings();
+      // Reload so every panel (backup status, reminders, dialogs) re-renders in the new language.
+      sessionStorage.setItem("cosmic36_reopen_settings", "1");
+      window.location.reload();
     });
   }
 
@@ -126,7 +150,7 @@ export function initSettingsUI(state, store, { render }) {
       persistSettings();
       applyExperience(state);
       if (render) render();
-      showToast(state.experience === "complete" ? "Complete mode" : "Compact mode");
+      showToast(state.experience === "complete" ? t("toast.completeMode") : t("toast.compactMode"));
     })
   );
 
@@ -137,9 +161,9 @@ export function initSettingsUI(state, store, { render }) {
       persistSettings();
       if (render) render();
       if (state.remindersEnabled) {
-        showToast(`Reminders on • ${state.reminderTime} • ${state.reminderKinds.replace("_", " + ")}`);
+        showToast(t("toast.remindersOn", { time: state.reminderTime, kinds: t(`reminderKinds.${state.reminderKinds}`) }));
       } else {
-        showToast("Reminders off");
+        showToast(t("toast.remindersOff"));
       }
     });
   }
@@ -150,7 +174,7 @@ export function initSettingsUI(state, store, { render }) {
       state.reminderKinds = reminderKinds.value;
       persistSettings();
       if (render) render();
-      showToast(`Reminder days: ${state.reminderKinds.replace("_", " + ")}`);
+      showToast(t("toast.reminderDays", { kinds: t(`reminderKinds.${state.reminderKinds}`) }));
     });
   }
 
@@ -160,23 +184,23 @@ export function initSettingsUI(state, store, { render }) {
       state.reminderTime = reminderTime.value || "09:00";
       persistSettings();
       if (render) render();
-      showToast(`Reminder time: ${state.reminderTime}`);
+      showToast(t("toast.reminderTime", { time: state.reminderTime }));
     });
   }
 
   if (clearCycleBtn) {
     clearCycleBtn.addEventListener("click", async () => {
       if (!state.dobStr || !state.cycleKey) {
-        await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+        await showNotice({ title: t("notice.noDob.title"), message: t("notice.noDob.message") });
         return;
       }
       const ok = await showConfirm({
-        title: "Clear pattern data",
+        title: t("confirm.clearPattern.title"),
         message: state.dayInCycle == null
-          ? "Clear your before-pattern notes on this device?"
-          : "Clear notes + marks for the current pattern on this device?",
-        confirmText: "Clear",
-        cancelText: "Cancel",
+          ? t("confirm.clearPattern.messagePre")
+          : t("confirm.clearPattern.message"),
+        confirmText: t("confirm.clearPattern.ok"),
+        cancelText: t("common.cancel"),
         tone: "danger"
       });
       if (!ok) return;
@@ -191,35 +215,35 @@ export function initSettingsUI(state, store, { render }) {
       if (dobInput) dobInput.value = "";
       syncSettingsUI();
       if (render) render();
-      showToast("Cleared", "success");
+      showToast(t("toast.cleared"), "success");
     });
   }
 
   if (restartPatternBtn) {
     restartPatternBtn.addEventListener("click", async () => {
       if (!state.dobStr || state.todayAbs == null) {
-        await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+        await showNotice({ title: t("notice.noDob.title"), message: t("notice.noDob.message") });
         return;
       }
       const today = state.todayAbs;
       if (state.patternStatus === "active" && state.instanceStart === today) {
-        await showNotice({ title: "Already started", message: "Your current pattern already starts today (Day 1)." });
+        await showNotice({ title: t("notice.alreadyStarted.title"), message: t("notice.alreadyStarted.message") });
         return;
       }
       const target = isStartAbs(today) ? today : nextStartAbsFrom(today);
       const inDays = target - today;
       const ok = await showConfirm({
-        title: "Start a new pattern",
+        title: t("confirm.restart.title"),
         message: inDays === 0
-          ? "Start a new pattern today? Today becomes Day 1. Your earlier notes are kept."
-          : `Your new pattern will start on cycle Day ${cosmicDayForAbs(target)} — ${absToYMD(state.dobStr, target)} (in ${inDays}d). Until then, new notes are kept as before-pattern notes. Earlier notes are kept.`,
-        confirmText: "Start new pattern",
-        cancelText: "Cancel"
+          ? t("confirm.restart.messageToday")
+          : t("confirm.restart.messageLater", { day: cosmicDayForAbs(target), date: absToYMD(state.dobStr, target), count: inDays }),
+        confirmText: t("confirm.restart.ok"),
+        cancelText: t("common.cancel")
       });
       if (!ok) return;
       setPatternStart(store, state.dobStr, state.mode, target, { auto: false });
       if (render) render();
-      showToast(inDays === 0 ? "New pattern — Day 1" : `New pattern starts in ${inDays}d`, "success");
+      showToast(inDays === 0 ? t("toast.newPatternDay1") : t("toast.newPatternIn", { count: inDays }), "success");
     });
   }
 
@@ -227,7 +251,13 @@ export function initSettingsUI(state, store, { render }) {
   applyLayout(state);
   applyExperience(state);
 
-  if (!state.dobStr) openDialog(settingsDialog, openSettings);
+  const reopenSettings = sessionStorage.getItem("cosmic36_reopen_settings");
+  if (reopenSettings) sessionStorage.removeItem("cosmic36_reopen_settings");
+  if (!state.dobStr || reopenSettings) openDialog(settingsDialog, openSettings);
+  if (reopenSettings) {
+    const current = LANGUAGES.find((l) => l.code === getLanguage());
+    if (current) showToast(t("toast.languageChanged", { name: current.name }));
+  }
 
   return { openSettingsDialog, syncSettingsUI };
 }

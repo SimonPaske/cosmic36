@@ -3,7 +3,7 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <title>
+  <title data-i18n="html.cosmic36MdashToday">
    Cosmic 36 &mdash; Today
   </title>
   <!-- PWA -->
@@ -25,27 +25,27 @@
   </div>
   <header class="container appHeader">
    <div class="brand">
-    <h1>
+    <h1 data-i18n="html.cosmic36MdashToday">
      Cosmic 36 &mdash; Today
     </h1>
     <p id="subLine">
      One screen. One day. One note.
     </p>
    </div>
-   <nav aria-label="App actions" class="headerActions">
+   <nav data-i18n-attr="aria-label:attr.appActions.arialabel" aria-label="App actions" class="headerActions">
     <button class="topBtn" id="layoutBtn" type="button">
      Desktop view
     </button>
-    <button aria-controls="reviewDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openReview" type="button">
+    <button data-i18n="html.openReview" aria-controls="reviewDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openReview" type="button">
      Review notes
     </button>
-    <button aria-controls="settingsDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openSettings" type="button">
+    <button data-i18n="html.openSettings" aria-controls="settingsDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openSettings" type="button">
      Settings
     </button>
    </nav>
   </header>
   <main class="container">
-   <article aria-label="Today overview" class="card">
+   <article data-i18n-attr="aria-label:attr.todayOverview.arialabel" aria-label="Today overview" class="card">
     <header class="cardHeader">
      <h2 id="headerTitle">
       Day &mdash; / 36
@@ -53,24 +53,24 @@
      <p id="headerPhase">
       Open Settings and enter your date of birth.
      </p>
-     <div aria-label="Today badges" class="chips" id="chipRow">
+     <div data-i18n-attr="aria-label:attr.chipRow.arialabel" aria-label="Today badges" class="chips" id="chipRow">
      </div>
      <!-- Pattern start callout row -->
-     <div aria-label="Pattern start row" class="patternRow">
+     <div data-i18n-attr="aria-label:attr.patternStartRow.arialabel" aria-label="Pattern start row" class="patternRow">
       <div class="patternChipWrap">
        <div class="patternChip" id="patternLine">
        </div>
-       <button aria-label="Pattern info" class="miniInfoBtn" id="patternInfoBtn" type="button">
+       <button data-i18n-attr="aria-label:attr.patternInfoBtn.arialabel" aria-label="Pattern info" class="miniInfoBtn" id="patternInfoBtn" type="button">
         ⓘ
        </button>
       </div>
      </div>
      <!-- Returning on a start day after a break: offer a fresh Day 1 -->
-     <div aria-label="Start a new pattern" class="restartOffer" hidden="" id="restartOffer" role="region">
+     <div data-i18n-attr="aria-label:attr.restartOffer.arialabel" aria-label="Start a new pattern" class="restartOffer" hidden="" id="restartOffer" role="region">
       <p class="restartOfferText" id="restartOfferText">
       </p>
       <div class="restartOfferActions">
-       <button class="btn restartOfferStart" id="restartOfferStart" type="button">
+       <button data-i18n="html.restartOfferStart" class="btn restartOfferStart" id="restartOfferStart" type="button">
         Start Day 1 today
        </button>
        <button class="btn" id="restartOfferContinue" type="button">
@@ -80,42 +80,42 @@
      </div>
     </header>
     <!-- PROGRESS (36 days) -->
-    <section aria-label="Pattern progress" class="progressSection" id="progressSection">
+    <section data-i18n-attr="aria-label:attr.progressSection.arialabel" aria-label="Pattern progress" class="progressSection" id="progressSection">
      <div class="progressHead">
-      <div class="progressTitle">
+      <div data-i18n="html.patternProgress" class="progressTitle">
        Pattern progress
       </div>
       <div class="progressMeta" hidden="" id="reminderMeta">
       </div>
      </div>
-     <div aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
+     <div data-i18n-attr="aria-label:attr.progressBar.arialabel" aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
      </div>
      <div aria-hidden="true" class="progressLegend">
       <span class="legendItem">
        <span class="legendDot anchor">
        </span>
-       Anchor
+       <span data-i18n="html.anchor">Anchor</span>
       </span>
       <span class="legendItem">
        <span class="legendDot echo">
        </span>
-       Echo
+       <span data-i18n="html.echo">Echo</span>
       </span>
       <span class="legendItem">
        <span class="legendDot light">
        </span>
-       Light
+       <span data-i18n="html.light">Light</span>
       </span>
       <span class="legendItem">
        <span class="legendDot done">
        </span>
-       Marked
+       <span data-i18n="html.marked">Marked</span>
       </span>
      </div>
     </section>
-    <section aria-label="Streak and recent history" class="historySection" hidden="" id="historySection">
+    <section data-i18n-attr="aria-label:attr.historySection.arialabel" aria-label="Streak and recent history" class="historySection" hidden="" id="historySection">
      <div class="historyHead">
-      <div class="historyTitle">
+      <div data-i18n="html.streakAmpHistory" class="historyTitle">
        Streak &amp; history
       </div>
       <div class="historyStats">
@@ -140,7 +140,7 @@
        <div class="streakHeroCount" id="streakCountBig">
         &mdash;
        </div>
-       <div class="streakHeroLabel">
+       <div data-i18n="html.36DayStreak" class="streakHeroLabel">
         36-day streak
        </div>
        <div class="tiny" id="streakSub">
@@ -150,7 +150,7 @@
      </div>
      <div class="historyMetrics">
       <div class="metricCard">
-       <div class="metricLabel">
+       <div data-i18n="html.timeInApp" class="metricLabel">
         Time in app
        </div>
        <div class="metricValue" id="timeInApp">
@@ -158,7 +158,7 @@
        </div>
       </div>
       <div class="metricCard">
-       <div class="metricLabel">
+       <div data-i18n="html.wordsWritten" class="metricLabel">
         Words written
        </div>
        <div class="metricValue" id="wordsWritten">
@@ -166,7 +166,7 @@
        </div>
       </div>
       <div class="metricCard">
-       <div class="metricLabel">
+       <div data-i18n="html.notesLeft" class="metricLabel">
         Notes left
        </div>
        <div class="metricValue" id="notesLeft">
@@ -176,15 +176,15 @@
      </div>
      <div class="historyRow" id="historyRow" role="list">
      </div>
-     <div class="tiny">
+     <div data-i18n="html.tapAPastDayTo" class="tiny">
       Tap a past day to view notes and spot gaps.
      </div>
     </section>
     <div class="cardBody">
      <div class="layout">
       <!-- LEFT -->
-      <section aria-label="Today guidance and writing">
-       <section aria-label="Today guidance" class="today light" id="todayCard">
+      <section data-i18n-attr="aria-label:attr.todayGuidanceAndWriting.arialabel" aria-label="Today guidance and writing">
+       <section data-i18n-attr="aria-label:attr.todayCard.arialabel" aria-label="Today guidance" class="today light" id="todayCard">
         <header class="todayTop">
          <h3 id="bigDay">
           Day &mdash;
@@ -207,9 +207,9 @@
          &mdash;
         </p>
         <!-- Minimal guidance = insight box stays hidden unless Supportive density -->
-        <aside aria-label="Spiritual insight" class="insight" hidden="" id="insightBox">
-         <h4>
-          Spiritual insight for today
+        <aside data-i18n-attr="aria-label:attr.insightBox.arialabel" aria-label="Quote of the day" class="insight" hidden="" id="insightBox">
+         <h4 data-i18n="html.spiritualInsightForToday">
+          Quote of the day
          </h4>
          <p id="insightLine">
           &mdash;
@@ -217,25 +217,25 @@
         </aside>
         <p class="swipeHint" id="swipeHint">
          <span>
-          <b>
+          <b data-i18n="html.swipeRight">
            Swipe right
           </b>
-          to mark
+          <span data-i18n="html.toMark">to mark</span>
          </span>
          <span>
-          <b>
+          <b data-i18n="html.swipeLeft">
            Swipe left
           </b>
-          to unmark
+          <span data-i18n="html.toUnmark">to unmark</span>
          </span>
         </p>
        </section>
        <hr class="sep"/>
-       <section aria-label="Daily note">
+       <section data-i18n-attr="aria-label:attr.dailyNote.arialabel" aria-label="Daily note">
         <label class="noteLabel" for="noteBox" id="notePrompt">
          Mindful note
         </label>
-        <textarea id="noteBox" placeholder="What did I do? What did I notice? What will I carry forward?" rows="6"></textarea>
+        <textarea data-i18n-attr="placeholder:attr.noteBox.placeholder" id="noteBox" placeholder="What did I do? What did I notice? What will I carry forward?" rows="6"></textarea>
         <div class="noteFooter">
          <div aria-live="polite" class="live" id="saveStatus">
           <span aria-hidden="true" class="mark">
@@ -248,35 +248,35 @@
           <button aria-expanded="false" class="btn" id="expandBtn" type="button">
            Expand
           </button>
-          <button class="btn" id="insertTemplateBtn" type="button">
+          <button data-i18n="html.insertTemplateBtn" class="btn" id="insertTemplateBtn" type="button">
            Insert template
           </button>
-          <button class="btn" id="clearNoteBtn" type="button">
+          <button data-i18n="html.clearNoteBtn" class="btn" id="clearNoteBtn" type="button">
            Clear
           </button>
          </div>
         </div>
        </section>
        <!-- COMPLETE WRITING (collapsible) -->
-       <section aria-label="Complete writing sections" hidden="" id="extrasWrap">
-        <div class="sectionTitle">
+       <section data-i18n-attr="aria-label:attr.extrasWrap.arialabel" aria-label="Complete writing sections" hidden="" id="extrasWrap">
+        <div data-i18n="html.completeSections" class="sectionTitle">
          Complete sections
         </div>
         <!-- INTENTION -->
         <details class="collapse" id="detailsIntention">
          <summary class="collapseSummary">
-          <span class="collapseTitle">
+          <span data-i18n="html.intentionMorningMdashWhatI" class="collapseTitle">
            Intention (morning) &mdash; what I will repeat + observe
           </span>
-          <span class="collapseMeta muted" id="intentionMeta">
+          <span data-i18n="html.intentionMeta" class="collapseMeta muted" id="intentionMeta">
            Optional
           </span>
          </summary>
          <div class="collapseBody">
-          <label class="noteLabel" for="intentionBox">
+          <label data-i18n="html.intention" class="noteLabel" for="intentionBox">
            Intention
           </label>
-          <textarea id="intentionBox" placeholder="One line intention..." rows="4"></textarea>
+          <textarea data-i18n-attr="placeholder:attr.intentionBox.placeholder" id="intentionBox" placeholder="One line intention..." rows="4"></textarea>
           <div class="noteFooter">
            <div aria-live="polite" class="live">
             <span aria-hidden="true" class="mark">
@@ -291,18 +291,18 @@
         <!-- REFLECTION -->
         <details class="collapse" id="detailsReflection">
          <summary class="collapseSummary">
-          <span class="collapseTitle">
+          <span data-i18n="html.reflectionEveningMdashWhatReturned" class="collapseTitle">
            Reflection (evening) &mdash; what returned + meaning
           </span>
-          <span class="collapseMeta muted" id="reflectionMeta">
+          <span data-i18n="html.reflectionMeta" class="collapseMeta muted" id="reflectionMeta">
            Optional
           </span>
          </summary>
          <div class="collapseBody">
-          <label class="noteLabel" for="reflectionBox">
+          <label data-i18n="html.reflection" class="noteLabel" for="reflectionBox">
            Reflection
           </label>
-          <textarea id="reflectionBox" placeholder="What returned? What did I notice?" rows="5"></textarea>
+          <textarea data-i18n-attr="placeholder:attr.reflectionBox.placeholder" id="reflectionBox" placeholder="What returned? What did I notice?" rows="5"></textarea>
           <div class="noteFooter">
            <div aria-live="polite" class="live">
             <span aria-hidden="true" class="mark">
@@ -317,29 +317,29 @@
         <!-- CLOSE THE CYCLE -->
         <details class="collapse" id="detailsClose">
          <summary class="collapseSummary">
-          <span class="collapseTitle">
+          <span data-i18n="html.closeTheCycle" class="collapseTitle">
            Close the cycle
           </span>
-          <span class="collapseMeta muted">
+          <span data-i18n="html.optional" class="collapseMeta muted">
            Optional
           </span>
          </summary>
          <div class="collapseBody">
-          <p class="tiny">
+          <p data-i18n="html.captureTheLessonAndCarry" class="tiny">
            Capture the lesson and carry the clean signal forward.
           </p>
-          <label class="noteLabel" for="cycleLessonBox">
+          <label data-i18n="html.whatDidThisCycleTeach" class="noteLabel" for="cycleLessonBox">
            What did this cycle teach me?
           </label>
-          <textarea id="cycleLessonBox" placeholder="One honest lesson..." rows="4"></textarea>
-          <label class="noteLabel" for="cycleCarryBox">
+          <textarea data-i18n-attr="placeholder:attr.cycleLessonBox.placeholder" id="cycleLessonBox" placeholder="One honest lesson..." rows="4"></textarea>
+          <label data-i18n="html.whatStaysWhatICarry" class="noteLabel" for="cycleCarryBox">
            What stays (what I carry forward)?
           </label>
-          <textarea id="cycleCarryBox" placeholder="One commitment..." rows="4"></textarea>
-          <label class="noteLabel" for="cycleReleaseBox">
+          <textarea data-i18n-attr="placeholder:attr.cycleCarryBox.placeholder" id="cycleCarryBox" placeholder="One commitment..." rows="4"></textarea>
+          <label data-i18n="html.whatLeavesWhatIRelease" class="noteLabel" for="cycleReleaseBox">
            What leaves (what I release)?
           </label>
-          <textarea id="cycleReleaseBox" placeholder="One thing I stop feeding..." rows="4"></textarea>
+          <textarea data-i18n-attr="placeholder:attr.cycleReleaseBox.placeholder" id="cycleReleaseBox" placeholder="One thing I stop feeding..." rows="4"></textarea>
           <div class="noteFooter">
            <div aria-live="polite" class="live">
             <span aria-hidden="true" class="mark">
@@ -354,8 +354,8 @@
        </section>
       </section>
       <!-- RIGHT (Desktop aside) -->
-      <aside aria-label="Life snapshot" class="asideCard" hidden="" id="lifeAside">
-       <h2>
+      <aside data-i18n-attr="aria-label:attr.lifeAside.arialabel" aria-label="Life snapshot" class="asideCard" hidden="" id="lifeAside">
+       <h2 data-i18n="html.lifeOnEarth">
         Life on Earth
        </h2>
        <p id="asideText">
@@ -364,10 +364,10 @@
        <div class="kv" id="kv">
        </div>
        <div class="asideQuick">
-        <button class="btn" id="asideReviewBtn" type="button">
+        <button data-i18n="html.asideReviewBtn" class="btn" id="asideReviewBtn" type="button">
          Review notes
         </button>
-        <button class="btn" id="asideSettingsBtn" type="button">
+        <button data-i18n="html.asideSettingsBtn" class="btn" id="asideSettingsBtn" type="button">
          Settings
         </button>
        </div>
@@ -384,167 +384,182 @@
     Paske STYLE
    </a>
    <br/>
-   <a class="footerLink" href="./privacy.html">
+   <a data-i18n="html.privacy" class="footerLink" href="./privacy.html">
     Privacy
    </a>
    <span aria-hidden="true">
     •
    </span>
-   <a class="footerLink" href="./terms.html">
+   <a data-i18n="html.terms" class="footerLink" href="./terms.html">
     Terms
    </a>
    <span aria-hidden="true">
     •
    </span>
-   Cosmic 36
+   <span data-i18n="html.cosmic36">Cosmic 36</span>
   </footer>
   <!-- SETTINGS -->
   <dialog aria-labelledby="settingsTitle" id="settingsDialog">
    <div class="dialogHead">
-    <h2 id="settingsTitle">
+    <h2 data-i18n="html.settingsTitle" id="settingsTitle">
      Settings
     </h2>
-    <button class="topBtn" id="closeSettings" type="button">
+    <button data-i18n="html.closeSettings" class="topBtn" id="closeSettings" type="button">
      Close
     </button>
    </div>
    <div class="dialogBody">
     <!-- Identity -->
-    <section aria-label="Identity" class="settingsGroup">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:html.languageGroup" aria-label="Language" class="settingsGroup">
+     <div data-i18n="html.languageGroup" class="settingsGroupTitle">
+      Language
+     </div>
+     <div class="field">
+      <label data-i18n="html.languageLabel" for="languageSelect">
+       App language
+      </label>
+      <select id="languageSelect">
+      </select>
+      <div data-i18n="html.languageHelp" class="tiny">
+       Changes buttons, guidance, quotes and help text. Your notes stay as you wrote them.
+      </div>
+     </div>
+    </section>
+    <section data-i18n-attr="aria-label:attr.identity.arialabel" aria-label="Identity" class="settingsGroup">
+     <div data-i18n="html.identity" class="settingsGroupTitle">
       Identity
      </div>
      <div class="field">
-      <label for="dob">
+      <label data-i18n="html.dateOfBirth" for="dob">
        Date of birth
       </label>
       <input id="dob" type="date"/>
-      <div class="tiny">
+      <div data-i18n="html.usedToCalculateYour36" class="tiny">
        Used to calculate your 36-day cycle on this device.
       </div>
      </div>
     </section>
     <!-- Daily rhythm -->
-    <section aria-label="Daily rhythm" class="settingsGroup">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:attr.dailyRhythm.arialabel" aria-label="Daily rhythm" class="settingsGroup">
+     <div data-i18n="html.dailyRhythm" class="settingsGroupTitle">
       Daily rhythm
      </div>
      <div class="field">
-      <label>
+      <label data-i18n="html.dayBoundary">
        Day boundary
       </label>
       <div class="radioRow">
        <label>
         <input checked="" name="mode" type="radio" value="utc"/>
-        Stable day (recommended)
+        <span data-i18n="html.stableDayRecommended">Stable day (recommended)</span>
        </label>
        <label>
         <input name="mode" type="radio" value="local"/>
-        Local midnight
+        <span data-i18n="html.localMidnight">Local midnight</span>
        </label>
       </div>
-      <div class="tiny">
+      <div data-i18n="html.stableDayWonRsquoT" class="tiny">
        Stable day won&rsquo;t shift when you travel. Local midnight changes with your current timezone.
       </div>
      </div>
     </section>
     <!-- Writing experience -->
-    <section aria-label="Writing experience" class="settingsGroup">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:attr.writingExperience.arialabel" aria-label="Writing experience" class="settingsGroup">
+     <div data-i18n="html.writingExperience" class="settingsGroupTitle">
       Writing experience
      </div>
      <div class="field">
-      <label for="density">
+      <label data-i18n="html.guidanceDensity" for="density">
        Guidance density
       </label>
      <select id="density">
-      <option value="minimal">
+      <option data-i18n="html.minimal" value="minimal">
        Minimal
       </option>
-      <option value="supportive">
+      <option data-i18n="html.supportive" value="supportive">
        Supportive
       </option>
-      <option value="silent">
+      <option data-i18n="html.silent" value="silent">
        Silent
       </option>
      </select>
     </div>
     <div class="field">
-     <label for="progressView">
+     <label data-i18n="html.progressView" for="progressView">
       Progress view
      </label>
      <select id="progressView">
-      <option value="overview">
+      <option data-i18n="html.36DayOverview" value="overview">
        36-day overview
       </option>
-      <option value="history">
+      <option data-i18n="html.streakRecentHistory" value="history">
        Streak + recent history
       </option>
      </select>
-     <div class="tiny">
+     <div data-i18n="html.chooseHowYourProgressIs" class="tiny">
       Choose how your progress is displayed on the main screen.
      </div>
     </div>
      <div class="field">
-      <label>
+      <label data-i18n="html.experience">
        Experience
       </label>
       <div class="radioRow">
        <label>
         <input name="experience" type="radio" value="compact"/>
-        Compact
+        <span data-i18n="html.compact">Compact</span>
        </label>
        <label>
         <input name="experience" type="radio" value="complete"/>
-        Complete
+        <span data-i18n="html.complete">Complete</span>
        </label>
       </div>
-      <div class="tiny">
+      <div data-i18n="html.compactHidesExtraWritingSections" class="tiny">
        Compact hides extra writing sections. Complete shows Intention, Reflection, and Close the cycle.
       </div>
      </div>
      <div class="field">
-      <label>
+      <label data-i18n="html.markingStyle">
        Marking style
       </label>
       <div class="radioRow">
        <label>
         <input checked="" name="gentle" type="radio" value="on"/>
-        Gentle (Marked / Not marked)
+        <span data-i18n="html.gentleMarkedNotMarked">Gentle (Marked / Not marked)</span>
        </label>
        <label>
         <input name="gentle" type="radio" value="off"/>
-        Direct (Done / Not done)
+        <span data-i18n="html.directDoneNotDone">Direct (Done / Not done)</span>
        </label>
       </div>
-      <div class="tiny">
+      <div data-i18n="html.thisChangesWordingOnlyMdash" class="tiny">
        This changes wording only &mdash; your data stays the same.
       </div>
      </div>
     </section>
     <!-- Reminders -->
-    <section aria-label="Reminders" class="settingsGroup">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:attr.reminders.arialabel" aria-label="Reminders" class="settingsGroup">
+     <div data-i18n="html.reminders" class="settingsGroupTitle">
       Reminders
      </div>
      <div class="field">
       <label class="check">
        <input id="reminderEnabled" type="checkbox"/>
-       Enable reminders
+       <span data-i18n="html.enableReminders">Enable reminders</span>
       </label>
       <div class="reminderControls">
-       <select aria-label="Reminder days" id="reminderKinds">
-        <option value="anchor_echo">
+       <select data-i18n-attr="aria-label:attr.reminderKinds.arialabel" aria-label="Reminder days" id="reminderKinds">
+        <option data-i18n="html.anchorEcho" value="anchor_echo">
          Anchor + Echo
         </option>
-        <option value="anchor">
+        <option data-i18n="html.anchorOnly" value="anchor">
          Anchor only
         </option>
-        <option value="echo">
+        <option data-i18n="html.echoOnly" value="echo">
          Echo only
         </option>
        </select>
-       <input aria-label="Reminder time" id="reminderTime" type="time" value="09:00"/>
+       <input data-i18n-attr="aria-label:attr.reminderTime.arialabel" aria-label="Reminder time" id="reminderTime" type="time" value="09:00"/>
       </div>
       <div class="tiny" id="nextReminderText">
        Next reminder: &mdash;
@@ -576,45 +591,45 @@
         <input id="notifToggle" type="checkbox"/>
         <span aria-hidden="true" class="switchTrack">
         </span>
-        <span class="switchText">
+        <span data-i18n="html.notifications" class="switchText">
          Notifications
         </span>
        </label>
-       <button class="btn" id="testNotifBtn" type="button">
+       <button data-i18n="html.testNotifBtn" class="btn" id="testNotifBtn" type="button">
         Test notification
        </button>
       </div>
      </div>
-     <div class="tiny">
+     <div data-i18n="html.turningOffKeepsRemindersInside" class="tiny">
       Turning off keeps reminders inside the app. Push notifications work best when the app is installed (Add to Home Screen).
      </div>
     </section>
     <!-- Cloud backup -->
-    <section aria-label="Backup" class="settingsGroup">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:attr.backup.arialabel" aria-label="Backup" class="settingsGroup">
+     <div data-i18n="html.backup" class="settingsGroupTitle">
       Backup
      </div>
      <div class="field">
-      <div class="tiny">
+      <div data-i18n="html.yourNotesLiveOnlyIn" class="tiny">
        Your notes live only in this browser. Keep a copy as a file, in Google Drive, or both.
       </div>
      </div>
      <div class="field">
       <div class="backupRow">
-       <button class="btn" id="downloadBackupFileBtn" type="button">
+       <button data-i18n="html.downloadBackupFileBtn" class="btn" id="downloadBackupFileBtn" type="button">
         Download backup file
        </button>
-       <button class="btn" id="importBackupFileBtn" type="button">
+       <button data-i18n="html.importBackupFileBtn" class="btn" id="importBackupFileBtn" type="button">
         Import backup file
        </button>
        <input accept=".json,application/json" hidden="" id="importBackupFileInput" type="file"/>
       </div>
-      <div class="tiny">
+      <div data-i18n="html.worksOfflineAndWithoutAn" class="tiny">
        Works offline and without an account. Keep the file somewhere safe (e.g. Files, iCloud, email to yourself).
       </div>
      </div>
      <div class="field">
-      <div class="tiny">
+      <div data-i18n="html.googleDriveAPrivateBackup" class="tiny">
        Google Drive: a private backup in your Drive app data folder (only this app can see it).
       </div>
      </div>
@@ -623,7 +638,7 @@
        <button class="btn" id="googleSignInBtn" type="button">
         Connect Google
        </button>
-       <button class="btn" hidden="" id="googleSignOutBtn" type="button">
+       <button data-i18n="html.googleSignOutBtn" class="btn" hidden="" id="googleSignOutBtn" type="button">
         Sign out
        </button>
       </div>
@@ -633,21 +648,21 @@
      </div>
      <div class="field">
      <div class="backupRow">
-       <button class="btn" disabled="" id="backupNowBtn" type="button">
+       <button data-i18n="html.backupNowBtn" class="btn" disabled="" id="backupNowBtn" type="button">
         Backup now
        </button>
-       <button class="btn" disabled="" id="restoreNowBtn" type="button">
+       <button data-i18n="html.restoreNowBtn" class="btn" disabled="" id="restoreNowBtn" type="button">
         Restore…
        </button>
-       <button class="btn dangerBtn" disabled="" id="deleteBackupBtn" type="button">
+       <button data-i18n="html.deleteBackupBtn" class="btn dangerBtn" disabled="" id="deleteBackupBtn" type="button">
         Delete backup
        </button>
      </div>
       <label class="check">
        <input id="autoBackupEnabled" type="checkbox"/>
-       Auto-backup when notes change
+       <span data-i18n="html.autoBackupWhenNotesChange">Auto-backup when notes change</span>
       </label>
-      <div class="tiny">
+      <div data-i18n="html.dailySnapshotsOfTheLast" class="tiny">
        Daily snapshots of the last 14 days are kept in Drive, so you can restore an older version. Auto-backup pauses and asks first if many notes disappear at once.
       </div>
       <div class="tiny" id="backupMeta">
@@ -661,23 +676,23 @@
      </div>
     </section>
     <!-- Advanced / Danger zone -->
-    <section aria-label="Advanced" class="settingsGroup dangerZone">
-     <div class="settingsGroupTitle">
+    <section data-i18n-attr="aria-label:attr.advanced.arialabel" aria-label="Advanced" class="settingsGroup dangerZone">
+     <div data-i18n="html.advanced" class="settingsGroupTitle">
       Advanced
      </div>
      <div class="field">
-      <button class="btn" id="restartPatternBtn" type="button">
+      <button data-i18n="html.restartPatternBtn" class="btn" id="restartPatternBtn" type="button">
        Start a new pattern
       </button>
-      <div class="tiny">
+      <div data-i18n="html.yourPatternStartsAutomaticallyOn" class="tiny">
        Your pattern starts automatically on the first cycle Day 1 or 18 you write on. Use this to restart it on the next start day.
       </div>
      </div>
      <div class="field">
-      <button class="btn dangerBtn" id="clearCycleBtn" type="button">
+      <button data-i18n="html.clearCycleBtn" class="btn dangerBtn" id="clearCycleBtn" type="button">
        Clear current pattern data
       </button>
-      <div class="tiny">
+      <div data-i18n="html.deletesNotesMarksForThe" class="tiny">
        Deletes notes + marks for the current pattern on this device only.
       </div>
      </div>
@@ -687,21 +702,21 @@
   <!-- DELETE BACKUP -->
   <dialog aria-describedby="deleteBackupMessage" aria-labelledby="deleteBackupTitle" id="deleteBackupDialog">
    <div class="dialogHead">
-    <h2 id="deleteBackupTitle">
+    <h2 data-i18n="html.deleteBackupTitle" id="deleteBackupTitle">
      Delete cloud backup
     </h2>
-    <button class="topBtn" id="deleteBackupCancel" type="button">
+    <button data-i18n="html.deleteBackupCancel" class="topBtn" id="deleteBackupCancel" type="button">
      Cancel
     </button>
    </div>
    <div class="dialogBody">
     <div class="field">
-     <p id="deleteBackupMessage">
+     <p data-i18n="html.deleteBackupMessage" id="deleteBackupMessage">
       This permanently deletes all Cosmic 36 backups in your Google Drive, including daily snapshots. Notes on this device are not affected.
      </p>
     </div>
     <div class="controls">
-     <button class="btn dangerBtn" id="deleteBackupConfirm" type="button">
+     <button data-i18n="html.deleteBackupConfirm" class="btn dangerBtn" id="deleteBackupConfirm" type="button">
       Delete backup
      </button>
     </div>
@@ -710,28 +725,28 @@
   <!-- RESTORE BACKUP -->
   <dialog aria-describedby="restoreDialogMessage" aria-labelledby="restoreDialogTitle" id="restoreDialog">
    <div class="dialogHead">
-    <h2 id="restoreDialogTitle">
+    <h2 data-i18n="html.restoreDialogTitle" id="restoreDialogTitle">
      Restore from Google Drive
     </h2>
-    <button class="topBtn" id="restoreCancel" type="button">
+    <button data-i18n="html.restoreCancel" class="topBtn" id="restoreCancel" type="button">
      Cancel
     </button>
    </div>
    <div class="dialogBody">
     <div class="field">
-     <label for="restoreVersionSelect">
+     <label data-i18n="html.backupVersion" for="restoreVersionSelect">
       Backup version
      </label>
      <select id="restoreVersionSelect">
      </select>
     </div>
     <div class="field">
-     <p class="tiny" id="restoreDialogMessage">
+     <p data-i18n="html.restoreDialogMessage" class="tiny" id="restoreDialogMessage">
       This replaces the notes on this device. A copy of your current notes is kept so you can undo.
      </p>
     </div>
     <div class="controls">
-     <button class="btn" id="restoreConfirm" type="button">
+     <button data-i18n="html.restoreConfirm" class="btn" id="restoreConfirm" type="button">
       Restore
      </button>
     </div>
@@ -740,21 +755,21 @@
   <!-- CLEAR NOTE -->
   <dialog aria-describedby="clearNoteMessage" aria-labelledby="clearNoteTitle" id="clearNoteDialog">
    <div class="dialogHead">
-    <h2 id="clearNoteTitle">
+    <h2 data-i18n="html.clearNoteTitle" id="clearNoteTitle">
      Clear today's note
     </h2>
-    <button class="topBtn" id="clearNoteCancel" type="button">
+    <button data-i18n="html.clearNoteCancel" class="topBtn" id="clearNoteCancel" type="button">
      Cancel
     </button>
    </div>
    <div class="dialogBody">
     <div class="field">
-     <p id="clearNoteMessage">
+     <p data-i18n="html.clearNoteMessage" id="clearNoteMessage">
       This will remove the note for today.
      </p>
     </div>
     <div class="controls">
-     <button class="btn dangerBtn" id="clearNoteConfirm" type="button">
+     <button data-i18n="html.clearNoteConfirm" class="btn dangerBtn" id="clearNoteConfirm" type="button">
       Clear note
      </button>
     </div>
@@ -766,70 +781,70 @@
     <h2 id="reviewTitle">
      Review your notes
     </h2>
-    <button class="topBtn" id="closeReview" type="button">
+    <button data-i18n="html.closeReview" class="topBtn" id="closeReview" type="button">
      Close
     </button>
    </div>
    <div class="dialogBody">
     <div class="field">
-     <label for="reviewQuery">
+     <label data-i18n="html.search" for="reviewQuery">
       Search
      </label>
-     <input id="reviewQuery" placeholder="Search your notes..." type="text">
+     <input data-i18n-attr="placeholder:attr.reviewQuery.placeholder" id="reviewQuery" placeholder="Search your notes..." type="text">
      </input>
     </div>
     <div class="field">
      <div class="radioRow">
       <label>
        <input checked="" name="reviewScope" type="radio" value="cycle"/>
-       This pattern
+       <span data-i18n="html.thisPattern">This pattern</span>
       </label>
       <label>
        <input name="reviewScope" type="radio" value="all"/>
-       All time
+       <span data-i18n="html.allTime">All time</span>
       </label>
      </div>
     </div>
     <div class="field" id="reviewFilterField">
-     <label>
+     <label data-i18n="html.filter">
       Filter
      </label>
      <div class="radioRow">
       <label>
        <input checked="" id="reviewFilterDaily" type="checkbox"/>
-       Daily notes
+       <span data-i18n="html.dailyNotes">Daily notes</span>
       </label>
       <label>
        <input checked="" id="reviewFilterExtra" type="checkbox"/>
-       Additional notes
+       <span data-i18n="html.additionalNotes">Additional notes</span>
       </label>
       <label>
        <input checked="" id="reviewFilterCycle" type="checkbox"/>
-       Cycle notes
+       <span data-i18n="html.cycleNotes">Cycle notes</span>
       </label>
      </div>
     </div>
     <!-- EXPORTS MOVED HERE -->
     <div class="field" style="display:flex; gap:10px; flex-wrap:wrap;">
-     <button class="btn" id="exportNotesTxtBtn" type="button">
+     <button data-i18n="html.exportNotesTxtBtn" class="btn" id="exportNotesTxtBtn" type="button">
       Export notes (TXT)
      </button>
-     <button class="btn" id="exportCloseTxtBtn" type="button">
+     <button data-i18n="html.exportCloseTxtBtn" class="btn" id="exportCloseTxtBtn" type="button">
       Export closing notes (TXT)
      </button>
-     <button class="btn" id="exportBothTxtBtn" type="button">
+     <button data-i18n="html.exportBothTxtBtn" class="btn" id="exportBothTxtBtn" type="button">
       Export notes + closing (TXT)
      </button>
     </div>
     <div class="field">
-     <div aria-label="Notes list" class="noteList" id="noteList">
+     <div data-i18n-attr="aria-label:attr.noteList.arialabel" aria-label="Notes list" class="noteList" id="noteList">
      </div>
     </div>
     <div class="field" hidden="" id="reviewEditorWrap">
-     <label for="reviewEditor">
+     <label data-i18n="html.editSelectedNote" for="reviewEditor">
       Edit selected note
      </label>
-     <textarea id="reviewEditor" placeholder="Edit note..." rows="8"></textarea>
+     <textarea data-i18n-attr="placeholder:attr.reviewEditor.placeholder" id="reviewEditor" placeholder="Edit note..." rows="8"></textarea>
      <div class="noteFooter">
       <div aria-live="polite" class="live">
        <span aria-hidden="true" class="mark">
@@ -839,7 +854,7 @@
        </span>
       </div>
       <div class="controls">
-       <button class="btn" id="jumpToTodayBtn" type="button">
+       <button data-i18n="html.jumpToTodayBtn" class="btn" id="jumpToTodayBtn" type="button">
         Jump to today
        </button>
       </div>
@@ -875,7 +890,7 @@
     <h2 id="infoTitle">
      Notice
     </h2>
-    <button class="topBtn" id="infoClose" type="button">
+    <button data-i18n="html.infoClose" class="topBtn" id="infoClose" type="button">
      Close
     </button>
    </div>
@@ -890,7 +905,7 @@
    <span aria-hidden="true" class="toastIcon">
     ⓘ
    </span>
-   <span class="toastText">
+   <span data-i18n="html.saved" class="toastText">
     Saved
    </span>
   </div>

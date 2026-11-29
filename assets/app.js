@@ -1,3 +1,4 @@
+import { applyStaticTranslations, setLanguage, t } from "./i18n/index.js";
 import { loadStore, saveStore, saveJSON, requestPersistentStorage } from "./core/store.js";
 import { STORE_KEY, PREMIGRATION_KEY } from "./core/constants.js";
 import { migrateLegacyCycles } from "./core/pattern.js";
@@ -17,7 +18,11 @@ import { initRestartOffer, renderRestartOffer } from "./features/restart-offer.j
 import { $ } from "./ui/dom.js";
 import { showNotice } from "./ui/confirm.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Language first, so the very first render is already translated.
+  await setLanguage(loadSettings().language);
+  applyStaticTranslations(document);
+
   const store = loadStore();
   // One-time move from DOB-aligned cycles to personal patterns. A copy of the
   // pre-migration store is kept on this device in case anything looks wrong.
@@ -44,6 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
     progressView: settings.progressView || "overview",
     usageMs: Number.isFinite(settings.usageMs) ? settings.usageMs : 0,
     autoBackupEnabled: !!settings.autoBackupEnabled,
+    language: settings.language || "auto",
     dayInCycle: null,
     cycleIndex: null,
     cycleStartYMD: "",
@@ -66,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("cosmic36:storage-error", () => {
     if (Date.now() - lastStorageWarning < 10000) return;
     lastStorageWarning = Date.now();
-    showToast("Couldn't save — browser storage is full or blocked. Download a backup.", "warn");
+    showToast(t("toast.storageFull"), "warn");
   });
 
   // Once the user has real data, ask the browser to keep it.
@@ -103,11 +109,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function handleSelectDay(day) {
     if (!state.cycle) return;
     if (state.dayInCycle == null) {
-      showNotice({ title: "Pattern not started", message: "Your 36 days begin on the next start day (cycle Day 1 or 18)." });
+      showNotice({ title: t("notice.notStarted.title"), message: t("notice.notStarted.message") });
       return;
     }
     if (day > state.dayInCycle) {
-      showNotice({ title: "Future day", message: "This day is in the future." });
+      showNotice({ title: t("notice.future.title"), message: t("notice.future.message") });
       return;
     }
     const dayKey = String(day);
@@ -115,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const intention = (state.cycle.intention?.[dayKey] || "").trim();
     const reflection = (state.cycle.reflection?.[dayKey] || "").trim();
     if (!note && !intention && !reflection) {
-      showNotice({ title: "No notes found", message: "No notes were left for that day." });
+      showNotice({ title: t("notice.noNotes.title"), message: t("notice.noNotes.message") });
       return;
     }
     if (reviewApi?.openDayReview) reviewApi.openDayReview(day);

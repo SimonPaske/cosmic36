@@ -1,6 +1,7 @@
 import { STORE_KEY } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
 import { absToYMD, listPatterns, preKey } from "../core/pattern.js";
+import { t } from "../i18n/index.js";
 import { saveJSON } from "../core/store.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
@@ -63,7 +64,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     const isDay = reviewMode === "day";
     if (isDay) state.selectedReviewItem = null;
     if (reviewTitle) {
-      reviewTitle.textContent = isDay && selectedDay ? `Day ${selectedDay} notes` : "Review your notes";
+      reviewTitle.textContent = isDay && selectedDay ? t("review.dayTitle", { day: selectedDay }) : t("review.title");
     }
     if (reviewQueryField) reviewQueryField.hidden = isDay;
     if (reviewScopeField) reviewScopeField.hidden = isDay;
@@ -94,9 +95,9 @@ export function initReview(state, store, { render, openSettingsDialog }) {
   }
 
   const ENTRY_KINDS = [
-    { kind: "note", field: "notes", title: "NOTE", filter: "daily", badge: null },
-    { kind: "intention", field: "intention", title: "INTENTION", filter: "extra", badge: "Intention" },
-    { kind: "reflection", field: "reflection", title: "REFLECTION", filter: "extra", badge: "Reflection" }
+    { kind: "note", field: "notes", filter: "daily", badge: false },
+    { kind: "intention", field: "intention", filter: "extra", badge: true },
+    { kind: "reflection", field: "reflection", filter: "extra", badge: true }
   ];
 
   function buildReviewItems() {
@@ -116,8 +117,8 @@ export function initReview(state, store, { render, openSettingsDialog }) {
           const day = Number(dayStr);
           const text = escapePlain(note);
           if (!text) continue;
-          const where = isPre ? `Before pattern ${absToYMD(state.dobStr, day)}` : `P${no} D${day}`;
-          const label = `${entry.title} • ${where}`;
+          const where = isPre ? t("review.where.pre", { date: absToYMD(state.dobStr, day) }) : t("review.where.pattern", { no, day });
+          const label = `${t(`review.kind.${entry.kind}`).toUpperCase()} • ${where}`;
           const preview = text.replace(/\s+/g, " ").slice(0, 90);
           const hay = (label + " " + preview + " " + text).toLowerCase();
           if (q && !hay.includes(q)) continue;
@@ -129,10 +130,10 @@ export function initReview(state, store, { render, openSettingsDialog }) {
             kind: entry.kind,
             label,
             heading: isPre
-              ? `Before pattern — ${absToYMD(state.dobStr, day)} (${entry.kind})`
-              : `Pattern ${no} — Day ${day} (${entry.kind})`,
+              ? t("review.heading.pre", { date: absToYMD(state.dobStr, day), kind: t(`review.kind.${entry.kind}`) })
+              : t("review.heading.pattern", { no, day, kind: t(`review.kind.${entry.kind}`) }),
             badgeClass: entry.badge ? "light" : type,
-            badgeLabel: entry.badge || type,
+            badgeLabel: entry.badge ? t(`review.kind.${entry.kind}`) : t(`badge.${type}`),
             preview,
             full: text,
             storeKey: key,
@@ -147,13 +148,13 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       const lesson = escapePlain(close.lesson);
       const carry = escapePlain(close.carry);
       const release = escapePlain(close.release);
-      if (lesson) closeLines.push(`Lesson: ${lesson}`);
-      if (carry) closeLines.push(`Carry: ${carry}`);
-      if (release) closeLines.push(`Release: ${release}`);
+      if (lesson) closeLines.push(t("review.close.lesson", { text: lesson }));
+      if (carry) closeLines.push(t("review.close.carry", { text: carry }));
+      if (release) closeLines.push(t("review.close.release", { text: release }));
       if (!closeLines.length) continue;
 
       const text = closeLines.join("\n");
-      const label = `CLOSE PATTERN • P${no}`;
+      const label = t("review.closeLabel", { no });
       const preview = text.replace(/\s+/g, " ").slice(0, 90);
       const hay = (label + " " + preview + " " + text).toLowerCase();
       if (q && !hay.includes(q)) continue;
@@ -162,9 +163,9 @@ export function initReview(state, store, { render, openSettingsDialog }) {
         day: 0,
         kind: "close",
         label,
-        heading: `Pattern ${no} — Close the cycle`,
+        heading: t("review.closeHeading", { no }),
         badgeClass: "light",
-        badgeLabel: "Cycle",
+        badgeLabel: t("review.badge.cycle"),
         preview,
         full: text,
         storeKey: key,
@@ -186,15 +187,15 @@ export function initReview(state, store, { render, openSettingsDialog }) {
   }
 
   function pushCloseSection(lines, { no, startAbs, close }) {
-    lines.push(`Pattern ${no} (started ${absToYMD(state.dobStr, startAbs)})`);
+    lines.push(t("export.patternStarted", { no, date: absToYMD(state.dobStr, startAbs) }));
     lines.push("");
-    lines.push("What did this cycle teach me?");
+    lines.push(t("html.whatDidThisCycleTeach"));
     lines.push(escapePlain(close.lesson));
     lines.push("");
-    lines.push("What stays (what I carry forward)?");
+    lines.push(t("html.whatStaysWhatICarry"));
     lines.push(escapePlain(close.carry));
     lines.push("");
-    lines.push("What leaves (what I release)?");
+    lines.push(t("html.whatLeavesWhatIRelease"));
     lines.push(escapePlain(close.release));
     lines.push("");
     lines.push("------------------------------------------------------------");
@@ -209,7 +210,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     const note = escapePlain(state.cycle.notes?.[dayKey]);
     if (note) {
       items.push({
-        label: "Note",
+        label: t("review.kind.note"),
         badge: getDayType(day),
         text: note
       });
@@ -218,7 +219,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     const intention = escapePlain(state.cycle.intention?.[dayKey]);
     if (intention) {
       items.push({
-        label: "Intention",
+        label: t("review.kind.intention"),
         badge: "light",
         text: intention
       });
@@ -227,7 +228,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     const reflection = escapePlain(state.cycle.reflection?.[dayKey]);
     if (reflection) {
       items.push({
-        label: "Reflection",
+        label: t("review.kind.reflection"),
         badge: "light",
         text: reflection
       });
@@ -239,13 +240,13 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     const carry = escapePlain(close.carry);
     const release = escapePlain(close.release);
 
-    if (lesson) closeLines.push(`Lesson: ${lesson}`);
-    if (carry) closeLines.push(`Carry: ${carry}`);
-    if (release) closeLines.push(`Release: ${release}`);
+    if (lesson) closeLines.push(t("review.close.lesson", { text: lesson }));
+    if (carry) closeLines.push(t("review.close.carry", { text: carry }));
+    if (release) closeLines.push(t("review.close.release", { text: release }));
 
     if (closeLines.length) {
       items.push({
-        label: "Cycle note",
+        label: t("review.cycleNote"),
         badge: "light",
         text: closeLines.join("\n")
       });
@@ -260,7 +261,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
 
     if (!items.length) {
       noteList.innerHTML =
-        `<div class="noteItem"><div class="noteMeta"><b>No notes found</b><span>Write a note on Day ${day}, then it will show here.</span></div><span class="badge light">—</span></div>`;
+        `<div class="noteItem"><div class="noteMeta"><b>${t("review.empty.title")}</b><span>${t("review.empty.day", { day })}</span></div><span class="badge light">—</span></div>`;
       if (reviewEditorWrap) reviewEditorWrap.hidden = true;
       return;
     }
@@ -294,7 +295,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
 
     if (!items.length) {
       noteList.innerHTML =
-        `<div class="noteItem"><div class="noteMeta"><b>No notes found</b><span>Write a note today, then review it here.</span></div><span class="badge light">—</span></div>`;
+        `<div class="noteItem"><div class="noteMeta"><b>${t("review.empty.title")}</b><span>${t("review.empty.all")}</span></div><span class="badge light">—</span></div>`;
       if (reviewEditorWrap) reviewEditorWrap.hidden = true;
       state.selectedReviewItem = null;
       return;
@@ -331,14 +332,14 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     if (!reviewEditorWrap || !reviewEditor) return;
     reviewEditorWrap.hidden = false;
     reviewEditor.value = item.full || "";
-    if (reviewSaveText) reviewSaveText.textContent = "Autosave enabled";
+    if (reviewSaveText) reviewSaveText.textContent = t("save.autosave");
     setTimeout(() => reviewEditor.focus(), 0);
   }
 
   function scheduleReviewAutosave() {
     if (!state.selectedReviewItem || !reviewEditor) return;
     if (state.reviewSaveTimer) clearTimeout(state.reviewSaveTimer);
-    if (reviewSaveText) reviewSaveText.textContent = "Saving…";
+    if (reviewSaveText) reviewSaveText.textContent = t("save.saving");
 
     state.reviewSaveTimer = setTimeout(commitReviewEdit, 650);
   }
@@ -364,9 +365,9 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     store[storeKey] = cycle;
     saveJSON(STORE_KEY, store);
 
-    if (reviewSaveText) reviewSaveText.textContent = "Saved ✓";
+    if (reviewSaveText) reviewSaveText.textContent = t("save.saved");
     setTimeout(() => {
-      if (reviewSaveText) reviewSaveText.textContent = "Autosave enabled";
+      if (reviewSaveText) reviewSaveText.textContent = t("save.autosave");
     }, 900);
 
     render();
@@ -384,18 +385,18 @@ export function initReview(state, store, { render, openSettingsDialog }) {
 
   async function exportNotesTXT() {
     if (!state.dobStr) {
-      await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+      await showNotice({ title: t("notice.noDob.title"), message: t("notice.noDob.message") });
       return;
     }
     const scope = getReviewScope();
     const items = buildReviewItems().map((i) => ({ heading: i.heading, note: i.full }));
 
     const lines = [];
-    lines.push("COSMIC 36 — NOTES EXPORT");
-    lines.push(`Exported: ${new Date().toISOString()}`);
-    lines.push(`DOB: ${state.dobStr}`);
-    lines.push(`Mode: ${state.mode}`);
-    lines.push(`Scope: ${scope}`);
+    lines.push(t("export.title.notes"));
+    lines.push(t("export.exported", { when: new Date().toISOString() }));
+    lines.push(t("export.dob", { dob: state.dobStr }));
+    lines.push(t("export.mode", { mode: state.mode }));
+    lines.push(t("export.scope", { scope: t(`export.scope.${scope}`) }));
     lines.push("------------------------------------------------------------");
     lines.push("");
 
@@ -409,49 +410,49 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     }
 
     downloadTextFile(`cosmic36-notes-${new Date().toISOString().slice(0, 10)}.txt`, lines.join("\n"));
-    showToast("Exported notes", "success");
+    showToast(t("toast.exportedNotes"), "success");
   }
 
   async function exportCloseTXT() {
     if (!state.dobStr) {
-      await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+      await showNotice({ title: t("notice.noDob.title"), message: t("notice.noDob.message") });
       return;
     }
     const scope = getReviewScope();
     const lines = [];
-    lines.push("COSMIC 36 — CLOSE THE CYCLE EXPORT");
-    lines.push(`Exported: ${new Date().toISOString()}`);
-    lines.push(`DOB: ${state.dobStr}`);
-    lines.push(`Mode: ${state.mode}`);
-    lines.push(`Scope: ${scope}`);
+    lines.push(t("export.title.close"));
+    lines.push(t("export.exported", { when: new Date().toISOString() }));
+    lines.push(t("export.dob", { dob: state.dobStr }));
+    lines.push(t("export.mode", { mode: state.mode }));
+    lines.push(t("export.scope", { scope: t(`export.scope.${scope}`) }));
     lines.push("------------------------------------------------------------");
     lines.push("");
 
     const sections = closeExportSections();
-    if (!sections.length) lines.push("No close-the-cycle notes found.");
+    if (!sections.length) lines.push(t("export.noClose"));
     sections.forEach((section) => pushCloseSection(lines, section));
 
     downloadTextFile(`cosmic36-close-${new Date().toISOString().slice(0, 10)}.txt`, lines.join("\n"));
-    showToast("Exported close notes", "success");
+    showToast(t("toast.exportedClose"), "success");
   }
 
   async function exportBothTXT() {
     if (!state.dobStr) {
-      await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+      await showNotice({ title: t("notice.noDob.title"), message: t("notice.noDob.message") });
       return;
     }
     const scope = getReviewScope();
 
     const lines = [];
-    lines.push("COSMIC 36 — FULL EXPORT (CLOSE + DAILY NOTES)");
-    lines.push(`Exported: ${new Date().toISOString()}`);
-    lines.push(`DOB: ${state.dobStr}`);
-    lines.push(`Mode: ${state.mode}`);
-    lines.push(`Scope: ${scope}`);
+    lines.push(t("export.title.full"));
+    lines.push(t("export.exported", { when: new Date().toISOString() }));
+    lines.push(t("export.dob", { dob: state.dobStr }));
+    lines.push(t("export.mode", { mode: state.mode }));
+    lines.push(t("export.scope", { scope: t(`export.scope.${scope}`) }));
     lines.push("============================================================");
     lines.push("");
 
-    lines.push("CLOSE THE CYCLE");
+    lines.push(t("export.section.close"));
     lines.push("");
     lines.push("------------------------------------------------------------");
     lines.push("");
@@ -459,7 +460,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     closeExportSections().forEach((section) => pushCloseSection(lines, section));
 
     lines.push("");
-    lines.push("DAILY NOTES");
+    lines.push(t("export.section.daily"));
     lines.push("");
     lines.push("------------------------------------------------------------");
     lines.push("");
@@ -476,7 +477,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     }
 
     downloadTextFile(`cosmic36-full-${new Date().toISOString().slice(0, 10)}.txt`, lines.join("\n"));
-    showToast("Exported full TXT", "success");
+    showToast(t("toast.exportedFull"), "success");
   }
 
   function openReviewDialog() {
