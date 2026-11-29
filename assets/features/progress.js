@@ -1,5 +1,6 @@
 import { CYCLE_DAYS } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
+import { isEntryKey } from "../core/pattern.js";
 import { $ } from "../ui/dom.js";
 
 let progressBarEl = null;
@@ -30,8 +31,10 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
   }
   if (!progressBarEl) return;
 
-  const cycle = state.cycle || { done: {}, notes: {}, intention: {}, reflection: {}, close: {} };
-  const today = state.dayInCycle || 1;
+  // Before a pattern starts the grid shows 36 upcoming days with nothing filled.
+  const waiting = state.dayInCycle == null;
+  const cycle = (!waiting && state.cycle) || { done: {}, notes: {}, intention: {}, reflection: {}, close: {} };
+  const today = state.dayInCycle ?? 0;
   const frag = document.createDocumentFragment();
   let lightIndex = 0;
 
@@ -58,10 +61,12 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
     if (isPast) btn.classList.add("past");
     if (isDone) btn.classList.add("done");
     if (hasNote) btn.classList.add("hasNote");
+    const isUpcomingStart = waiting && d === 1;
+    if (isUpcomingStart) btn.classList.add("upcomingStart");
 
     btn.setAttribute(
       "aria-label",
-      `Day ${d}${isToday ? ", today" : ""}${isDone ? ", marked" : ""}`
+      `Day ${d}${isToday ? ", today" : ""}${isDone ? ", marked" : ""}${isUpcomingStart ? ", your pattern starts here" : ""}`
     );
 
     btn.innerHTML = `
@@ -140,7 +145,7 @@ function computeUsageStats(store) {
   let notesCount = 0;
   let wordsCount = 0;
   for (const [key, cycle] of Object.entries(store)) {
-    if (!key.includes("|cycle") || !cycle) continue;
+    if (!isEntryKey(key) || !cycle) continue;
     const notes = cycle.notes || {};
     const intention = cycle.intention || {};
     const reflection = cycle.reflection || {};
@@ -167,8 +172,8 @@ function computeUsageStats(store) {
 
 function renderHistory(state, store, { onSelectDay } = {}) {
   if (!historyRowEl) return;
-  const today = state.dayInCycle || 1;
-  const doneCount = Object.values(state.cycle?.done || {}).filter(Boolean).length;
+  const today = state.dayInCycle ?? 0;
+  const doneCount = today ? Object.values(state.cycle?.done || {}).filter(Boolean).length : 0;
 
   const streakNow = computeCurrentStreak(state, today);
   const streakBest = computeBestStreak(state, today);

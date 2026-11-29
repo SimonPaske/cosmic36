@@ -67,15 +67,15 @@
      </div>
     </header>
     <!-- PROGRESS (36 days) -->
-    <section aria-label="Cycle progress" class="progressSection" id="progressSection">
+    <section aria-label="Pattern progress" class="progressSection" id="progressSection">
      <div class="progressHead">
       <div class="progressTitle">
-       Cycle progress
+       Pattern progress
       </div>
       <div class="progressMeta" hidden="" id="reminderMeta">
       </div>
      </div>
-     <div aria-label="Cycle day buttons" class="progressBar" id="progressBar" role="navigation">
+     <div aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
      </div>
      <div aria-hidden="true" class="progressLegend">
       <span class="legendItem">
@@ -653,11 +653,19 @@
       Advanced
      </div>
      <div class="field">
-      <button class="btn dangerBtn" id="clearCycleBtn" type="button">
-       Clear current cycle data
+      <button class="btn" id="restartPatternBtn" type="button">
+       Start a new pattern
       </button>
       <div class="tiny">
-       Deletes notes + marks for the current cycle on this device only.
+       Your pattern starts automatically on the first cycle Day 1 or 18 you write on. Use this to restart it on the next start day.
+      </div>
+     </div>
+     <div class="field">
+      <button class="btn dangerBtn" id="clearCycleBtn" type="button">
+       Clear current pattern data
+      </button>
+      <div class="tiny">
+       Deletes notes + marks for the current pattern on this device only.
       </div>
      </div>
     </section>
@@ -761,7 +769,7 @@
      <div class="radioRow">
       <label>
        <input checked="" name="reviewScope" type="radio" value="cycle"/>
-       This cycle
+       This pattern
       </label>
       <label>
        <input name="reviewScope" type="radio" value="all"/>

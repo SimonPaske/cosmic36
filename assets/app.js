@@ -1,5 +1,6 @@
-import { loadStore, requestPersistentStorage } from "./core/store.js";
-import { STORE_KEY } from "./core/constants.js";
+import { loadStore, saveStore, saveJSON, requestPersistentStorage } from "./core/store.js";
+import { STORE_KEY, PREMIGRATION_KEY } from "./core/constants.js";
+import { migrateLegacyCycles } from "./core/pattern.js";
 import { showToast } from "./ui/toast.js";
 import { loadSettings, saveSettings } from "./settings/settings.js";
 import { applyLayout, applyExperience } from "./features/layout.js";
@@ -17,6 +18,15 @@ import { showNotice } from "./ui/confirm.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   const store = loadStore();
+  // One-time move from DOB-aligned cycles to personal patterns. A copy of the
+  // pre-migration store is kept on this device in case anything looks wrong.
+  const rawBeforeMigration = localStorage.getItem(STORE_KEY);
+  if (migrateLegacyCycles(store)) {
+    if (!localStorage.getItem(PREMIGRATION_KEY) && rawBeforeMigration) {
+      saveJSON(PREMIGRATION_KEY, { savedAt: new Date().toISOString(), store: JSON.parse(rawBeforeMigration) });
+    }
+    saveStore(store);
+  }
   const settings = loadSettings();
 
   const state = {
@@ -91,6 +101,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function handleSelectDay(day) {
     if (!state.cycle) return;
+    if (state.dayInCycle == null) {
+      showNotice({ title: "Pattern not started", message: "Your 36 days begin on the next start day (cycle Day 1 or 18)." });
+      return;
+    }
     if (day > state.dayInCycle) {
       showNotice({ title: "Future day", message: "This day is in the future." });
       return;
@@ -125,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingsApi = initSettingsUI(state, store, { render: renderAll });
   reviewApi = initReview(state, store, { render: renderAll, openSettingsDialog: settingsApi.openSettingsDialog });
   notificationsApi = initNotifications(state);
-  initNotes(state, store, { renderProgressBar: renderProgress, renderAside });
+  initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
   initPatternInfo();
   initBackup(state);
   handleVisibility();

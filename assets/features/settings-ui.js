@@ -1,4 +1,13 @@
-import { computeCycleMeta, cycleKey, putCycle } from "../core/cycle.js";
+import {
+  absToYMD,
+  clearPatternStart,
+  cosmicDayForAbs,
+  getPatternStart,
+  isStartAbs,
+  nextStartAbsFrom,
+  setPatternStart
+} from "../core/pattern.js";
+import { saveStore } from "../core/store.js";
 import { saveSettings } from "../settings/settings.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
@@ -17,6 +26,7 @@ export function initSettingsUI(state, store, { render }) {
   const gentleRadios = [...document.querySelectorAll('input[name="gentle"]')];
   const experienceRadios = [...document.querySelectorAll('input[name="experience"]')];
   const clearCycleBtn = $("clearCycleBtn");
+  const restartPatternBtn = $("restartPatternBtn");
   const layoutBtn = $("layoutBtn");
   const reminderEnabled = $("reminderEnabled");
   const reminderKinds = $("reminderKinds");
@@ -156,36 +166,60 @@ export function initSettingsUI(state, store, { render }) {
 
   if (clearCycleBtn) {
     clearCycleBtn.addEventListener("click", async () => {
-      const info = computeCycleMeta(state.dobStr, state.mode);
-      if (!info) {
+      if (!state.dobStr || !state.cycleKey) {
         await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
         return;
       }
-      const key = cycleKey(state.dobStr, state.mode, info.cycleIndex);
       const ok = await showConfirm({
-        title: "Clear cycle data",
-        message: "Clear notes + marks for the current cycle on this device?",
+        title: "Clear pattern data",
+        message: state.dayInCycle == null
+          ? "Clear your before-pattern notes on this device?"
+          : "Clear notes + marks for the current pattern on this device?",
         confirmText: "Clear",
         cancelText: "Cancel",
         tone: "danger"
       });
       if (!ok) return;
-      delete store[key];
-      state.cycle = {
-        updatedAt: Date.now(),
-        done: {},
-        notes: {},
-        intention: {},
-        reflection: {},
-        close: { lesson: "", carry: "", release: "" }
-      };
-      putCycle(store, state.dobStr, state.mode, info.cycleIndex, state.cycle);
+      delete store[state.cycleKey];
+      // Clearing the user's first pattern also forgets its start, so the next
+      // note on a start day is detected as a fresh Day 1.
+      const start = getPatternStart(store, state.dobStr, state.mode);
+      if (start && start.startAbs === state.instanceStart) clearPatternStart(store, state.dobStr, state.mode);
+      saveStore(store);
       state.dobStr = "";
       persistSettings();
       if (dobInput) dobInput.value = "";
       syncSettingsUI();
       if (render) render();
       showToast("Cleared", "success");
+    });
+  }
+
+  if (restartPatternBtn) {
+    restartPatternBtn.addEventListener("click", async () => {
+      if (!state.dobStr || state.todayAbs == null) {
+        await showNotice({ title: "Missing date of birth", message: "Set your DOB first." });
+        return;
+      }
+      const today = state.todayAbs;
+      if (state.patternStatus === "active" && state.instanceStart === today) {
+        await showNotice({ title: "Already started", message: "Your current pattern already starts today (Day 1)." });
+        return;
+      }
+      const target = isStartAbs(today) ? today : nextStartAbsFrom(today);
+      const inDays = target - today;
+      const ok = await showConfirm({
+        title: "Start a new pattern",
+        message: inDays === 0
+          ? "Start a new pattern today? Today becomes Day 1. Your earlier notes are kept."
+          : `Your new pattern will start on cycle Day ${cosmicDayForAbs(target)} — ${absToYMD(state.dobStr, target)} (in ${inDays}d). Until then, new notes are kept as before-pattern notes. Earlier notes are kept.`,
+        confirmText: "Start new pattern",
+        cancelText: "Cancel"
+      });
+      if (!ok) return;
+      setPatternStart(store, state.dobStr, state.mode, target, { auto: false });
+      if (render) render();
+      showToast(inDays === 0 ? "New pattern — Day 1" : `New pattern starts in ${inDays}d`, "success");
     });
   }
 

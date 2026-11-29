@@ -1,5 +1,6 @@
 import { STORE_KEY } from "../core/constants.js";
-import { cycleKey, getDayType } from "../core/cycle.js";
+import { getDayType } from "../core/cycle.js";
+import { absToYMD, listPatterns, preKey } from "../core/pattern.js";
 import { saveJSON } from "../core/store.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
@@ -83,39 +84,55 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     };
   }
 
+  /** Stored buckets for this DOB/mode (patterns + pre-pattern), honouring the scope. */
+  function listScopedBuckets(scope = getReviewScope()) {
+    if (!state.dobStr) return [];
+    const buckets = listPatterns(store, state.dobStr, state.mode).map((p) => ({ ...p, kind: "pattern" }));
+    const pre = preKey(state.dobStr, state.mode);
+    if (store[pre]) buckets.push({ key: pre, kind: "pre", startAbs: null, no: null });
+    return scope === "cycle" ? buckets.filter((b) => b.key === state.cycleKey) : buckets;
+  }
+
+  const ENTRY_KINDS = [
+    { kind: "note", field: "notes", title: "NOTE", filter: "daily", badge: null },
+    { kind: "intention", field: "intention", title: "INTENTION", filter: "extra", badge: "Intention" },
+    { kind: "reflection", field: "reflection", title: "REFLECTION", filter: "extra", badge: "Reflection" }
+  ];
+
   function buildReviewItems() {
     if (!state.dobStr) return [];
     const q = (reviewQuery?.value || "").trim().toLowerCase();
-    const scope = getReviewScope();
     const filters = getReviewFilters();
-    const onlyKey = cycleKey(state.dobStr, state.mode, state.cycleIndex);
-
     const items = [];
-    for (const [key, cycle] of Object.entries(store)) {
-      if (!key.startsWith(`${state.dobStr}|${state.mode}|cycle`)) continue;
-      if (scope === "cycle" && key !== onlyKey) continue;
 
-      const match = key.match(/cycle(\d+)$/);
-      const cIndex = match ? Number(match[1]) : null;
+    for (const bucketInfo of listScopedBuckets()) {
+      const { key, kind: bucketKind, startAbs, no } = bucketInfo;
+      const cycle = store[key] || {};
+      const isPre = bucketKind === "pre";
 
-      if (filters.daily) {
-        const notes = cycle.notes || {};
-        for (const [dayStr, note] of Object.entries(notes)) {
+      for (const entry of ENTRY_KINDS) {
+        if (!filters[entry.filter]) continue;
+        for (const [dayStr, note] of Object.entries(cycle[entry.field] || {})) {
           const day = Number(dayStr);
           const text = escapePlain(note);
           if (!text) continue;
-          const label = `NOTE • C${cIndex} D${day}`;
+          const where = isPre ? `Before pattern ${absToYMD(state.dobStr, day)}` : `P${no} D${day}`;
+          const label = `${entry.title} • ${where}`;
           const preview = text.replace(/\s+/g, " ").slice(0, 90);
           const hay = (label + " " + preview + " " + text).toLowerCase();
           if (q && !hay.includes(q)) continue;
 
+          const type = isPre ? "light" : getDayType(day);
           items.push({
-            cycleIndex: cIndex,
+            sortAbs: isPre ? day : startAbs + day - 1,
             day,
-            kind: "note",
+            kind: entry.kind,
             label,
-            badgeClass: getDayType(day),
-            badgeLabel: getDayType(day),
+            heading: isPre
+              ? `Before pattern — ${absToYMD(state.dobStr, day)} (${entry.kind})`
+              : `Pattern ${no} — Day ${day} (${entry.kind})`,
+            badgeClass: entry.badge ? "light" : type,
+            badgeLabel: entry.badge || type,
             preview,
             full: text,
             storeKey: key,
@@ -124,87 +141,64 @@ export function initReview(state, store, { render, openSettingsDialog }) {
         }
       }
 
-      if (filters.extra) {
-        const intentions = cycle.intention || {};
-        for (const [dayStr, note] of Object.entries(intentions)) {
-          const day = Number(dayStr);
-          const text = escapePlain(note);
-          if (!text) continue;
-          const label = `INTENTION • C${cIndex} D${day}`;
-          const preview = text.replace(/\s+/g, " ").slice(0, 90);
-          const hay = (label + " " + preview + " " + text).toLowerCase();
-          if (q && !hay.includes(q)) continue;
-          items.push({
-            cycleIndex: cIndex,
-            day,
-            kind: "intention",
-            label,
-            badgeClass: "light",
-            badgeLabel: "Intention",
-            preview,
-            full: text,
-            storeKey: key,
-            editable: true
-          });
-        }
-
-        const reflections = cycle.reflection || {};
-        for (const [dayStr, note] of Object.entries(reflections)) {
-          const day = Number(dayStr);
-          const text = escapePlain(note);
-          if (!text) continue;
-          const label = `REFLECTION • C${cIndex} D${day}`;
-          const preview = text.replace(/\s+/g, " ").slice(0, 90);
-          const hay = (label + " " + preview + " " + text).toLowerCase();
-          if (q && !hay.includes(q)) continue;
-          items.push({
-            cycleIndex: cIndex,
-            day,
-            kind: "reflection",
-            label,
-            badgeClass: "light",
-            badgeLabel: "Reflection",
-            preview,
-            full: text,
-            storeKey: key,
-            editable: true
-          });
-        }
-      }
-
+      if (isPre || !filters.cycle) continue;
       const close = cycle.close || {};
       const closeLines = [];
       const lesson = escapePlain(close.lesson);
       const carry = escapePlain(close.carry);
       const release = escapePlain(close.release);
-
       if (lesson) closeLines.push(`Lesson: ${lesson}`);
       if (carry) closeLines.push(`Carry: ${carry}`);
       if (release) closeLines.push(`Release: ${release}`);
+      if (!closeLines.length) continue;
 
-      if (filters.cycle && closeLines.length) {
-        const text = closeLines.join("\n");
-        const label = `CLOSE CYCLE • C${cIndex}`;
-        const preview = text.replace(/\s+/g, " ").slice(0, 90);
-        const hay = (label + " " + preview + " " + text).toLowerCase();
-        if (q && !hay.includes(q)) continue;
-        items.push({
-          cycleIndex: cIndex,
-          day: 0,
-          kind: "close",
-          label,
-          badgeClass: "light",
-          badgeLabel: "Cycle",
-          preview,
-          full: text,
-          storeKey: key,
-          editable: false
-        });
-      }
+      const text = closeLines.join("\n");
+      const label = `CLOSE PATTERN • P${no}`;
+      const preview = text.replace(/\s+/g, " ").slice(0, 90);
+      const hay = (label + " " + preview + " " + text).toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      items.push({
+        sortAbs: startAbs + 36,
+        day: 0,
+        kind: "close",
+        label,
+        heading: `Pattern ${no} — Close the cycle`,
+        badgeClass: "light",
+        badgeLabel: "Cycle",
+        preview,
+        full: text,
+        storeKey: key,
+        editable: false
+      });
     }
 
-    items.sort((a, b) => (b.cycleIndex - a.cycleIndex) || (b.day - a.day));
+    items.sort((a, b) => b.sortAbs - a.sortAbs);
     return items;
+  }
+
+  /** Pattern buckets (newest first) with close-the-cycle text, for the close exports. */
+  function closeExportSections() {
+    return listScopedBuckets()
+      .filter((b) => b.kind === "pattern")
+      .sort((a, b) => b.startAbs - a.startAbs)
+      .map((b) => ({ ...b, close: store[b.key]?.close || {} }))
+      .filter(({ close }) => escapePlain(close.lesson) || escapePlain(close.carry) || escapePlain(close.release));
+  }
+
+  function pushCloseSection(lines, { no, startAbs, close }) {
+    lines.push(`Pattern ${no} (started ${absToYMD(state.dobStr, startAbs)})`);
+    lines.push("");
+    lines.push("What did this cycle teach me?");
+    lines.push(escapePlain(close.lesson));
+    lines.push("");
+    lines.push("What stays (what I carry forward)?");
+    lines.push(escapePlain(close.carry));
+    lines.push("");
+    lines.push("What leaves (what I release)?");
+    lines.push(escapePlain(close.release));
+    lines.push("");
+    lines.push("------------------------------------------------------------");
+    lines.push("");
   }
 
   function buildDayReviewItems(day) {
@@ -394,12 +388,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       return;
     }
     const scope = getReviewScope();
-    const items = buildReviewItems().map((i) => ({
-      cycle: i.cycleIndex,
-      day: i.day,
-      type: i.type,
-      note: i.full
-    }));
+    const items = buildReviewItems().map((i) => ({ heading: i.heading, note: i.full }));
 
     const lines = [];
     lines.push("COSMIC 36 — NOTES EXPORT");
@@ -411,7 +400,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     lines.push("");
 
     for (const it of items) {
-      lines.push(`Cycle ${it.cycle} — Day ${it.day} (${it.type})`);
+      lines.push(it.heading);
       lines.push("");
       lines.push(escapePlain(it.note));
       lines.push("");
@@ -429,11 +418,6 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       return;
     }
     const scope = getReviewScope();
-    const onlyKey = cycleKey(state.dobStr, state.mode, state.cycleIndex);
-
-    const keys = Object.keys(store).filter((k) => k.startsWith(`${state.dobStr}|${state.mode}|cycle`));
-    const targetKeys = scope === "cycle" ? keys.filter((k) => k === onlyKey) : keys;
-
     const lines = [];
     lines.push("COSMIC 36 — CLOSE THE CYCLE EXPORT");
     lines.push(`Exported: ${new Date().toISOString()}`);
@@ -443,37 +427,9 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     lines.push("------------------------------------------------------------");
     lines.push("");
 
-    const sorted = targetKeys.sort((a, b) => {
-      const ca = Number((a.match(/cycle(\d+)$/) || [])[1] || 0);
-      const cb = Number((b.match(/cycle(\d+)$/) || [])[1] || 0);
-      return cb - ca;
-    });
-
-    if (!sorted.length) lines.push("No close-the-cycle notes found.");
-
-    for (const key of sorted) {
-      const match = key.match(/cycle(\d+)$/);
-      const cIndex = match ? Number(match[1]) : "?";
-      const cycle = store[key];
-      const close = cycle?.close || {};
-
-      const hasAnything = !!(escapePlain(close.lesson) || escapePlain(close.carry) || escapePlain(close.release));
-      if (!hasAnything) continue;
-
-      lines.push(`Cycle ${cIndex}`);
-      lines.push("");
-      lines.push("What did this cycle teach me?");
-      lines.push(escapePlain(close.lesson));
-      lines.push("");
-      lines.push("What stays (what I carry forward)?");
-      lines.push(escapePlain(close.carry));
-      lines.push("");
-      lines.push("What leaves (what I release)?");
-      lines.push(escapePlain(close.release));
-      lines.push("");
-      lines.push("------------------------------------------------------------");
-      lines.push("");
-    }
+    const sections = closeExportSections();
+    if (!sections.length) lines.push("No close-the-cycle notes found.");
+    sections.forEach((section) => pushCloseSection(lines, section));
 
     downloadTextFile(`cosmic36-close-${new Date().toISOString().slice(0, 10)}.txt`, lines.join("\n"));
     showToast("Exported close notes", "success");
@@ -500,38 +456,7 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     lines.push("------------------------------------------------------------");
     lines.push("");
 
-    const onlyKey = cycleKey(state.dobStr, state.mode, state.cycleIndex);
-    const keys = Object.keys(store).filter((k) => k.startsWith(`${state.dobStr}|${state.mode}|cycle`));
-    const targetKeys = scope === "cycle" ? keys.filter((k) => k === onlyKey) : keys;
-
-    const sorted = targetKeys.sort((a, b) => {
-      const ca = Number((a.match(/cycle(\d+)$/) || [])[1] || 0);
-      const cb = Number((b.match(/cycle(\d+)$/) || [])[1] || 0);
-      return cb - ca;
-    });
-
-    for (const key of sorted) {
-      const match = key.match(/cycle(\d+)$/);
-      const cIndex = match ? Number(match[1]) : "?";
-      const cycle = store[key];
-      const close = cycle?.close || {};
-      const hasAnything = !!(escapePlain(close.lesson) || escapePlain(close.carry) || escapePlain(close.release));
-      if (!hasAnything) continue;
-
-      lines.push(`Cycle ${cIndex}`);
-      lines.push("");
-      lines.push("What did this cycle teach me?");
-      lines.push(escapePlain(close.lesson));
-      lines.push("");
-      lines.push("What stays (what I carry forward)?");
-      lines.push(escapePlain(close.carry));
-      lines.push("");
-      lines.push("What leaves (what I release)?");
-      lines.push(escapePlain(close.release));
-      lines.push("");
-      lines.push("------------------------------------------------------------");
-      lines.push("");
-    }
+    closeExportSections().forEach((section) => pushCloseSection(lines, section));
 
     lines.push("");
     lines.push("DAILY NOTES");
@@ -539,15 +464,10 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     lines.push("------------------------------------------------------------");
     lines.push("");
 
-    const items = buildReviewItems().map((i) => ({
-      cycle: i.cycleIndex,
-      day: i.day,
-      type: i.type,
-      note: i.full
-    }));
+    const items = buildReviewItems().map((i) => ({ heading: i.heading, note: i.full }));
 
     for (const it of items) {
-      lines.push(`Cycle ${it.cycle} — Day ${it.day} (${it.type})`);
+      lines.push(it.heading);
       lines.push("");
       lines.push(escapePlain(it.note));
       lines.push("");

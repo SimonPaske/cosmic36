@@ -1,6 +1,5 @@
 import { CYCLE_DAYS, ANCHORS, ECHOES } from "./constants.js";
-import { dayNumber, parseDob, addDaysToDayNumber, formatYMD } from "./time.js";
-import { saveStore } from "./store.js";
+import { dayNumber, parseDob, formatYMD } from "./time.js";
 
 export function getDayType(day) {
   if (ANCHORS.has(day)) return "anchor";
@@ -14,35 +13,6 @@ export function getPhase(day) {
     : { name: "Phase 2: Receiving", desc: "Repeat and observe what returns. Let life respond." };
 }
 
-export function nextOccurrenceInCycle(currentDay, targetDay, cycleDays = CYCLE_DAYS) {
-  return (targetDay - currentDay + cycleDays) % cycleDays;
-}
-
-export function computeNextPatternStarts(dobStr, mode) {
-  const dob = parseDob(dobStr);
-  if (!dob) return null;
-
-  const now = new Date();
-  const dobDay = dayNumber(dob, mode);
-  const todayDay = dayNumber(now, mode);
-  if (todayDay < dobDay) return null;
-
-  const daysLived = todayDay - dobDay;
-  const dayInCycle = (daysLived % CYCLE_DAYS) + 1;
-
-  const inToDay1 = nextOccurrenceInCycle(dayInCycle, 1, CYCLE_DAYS);
-  const inToDay18 = nextOccurrenceInCycle(dayInCycle, 18, CYCLE_DAYS);
-
-  const day1Date = addDaysToDayNumber(todayDay, inToDay1);
-  const day18Date = addDaysToDayNumber(todayDay, inToDay18);
-
-  return {
-    dayInCycle,
-    day1: { inDays: inToDay1, date: day1Date },
-    day18: { inDays: inToDay18, date: day18Date }
-  };
-}
-
 export function nextSpecialDay(fromDay, set) {
   for (let i = 0; i < CYCLE_DAYS; i++) {
     const d = ((fromDay - 1 + i) % CYCLE_DAYS) + 1;
@@ -53,31 +23,6 @@ export function nextSpecialDay(fromDay, set) {
 
 export function cycleIndexFromDaysLived(daysLived) {
   return Math.floor(daysLived / CYCLE_DAYS) + 1;
-}
-
-export function cycleKey(dobStr, mode, cycleIndex) {
-  return `${dobStr}|${mode}|cycle${cycleIndex}`;
-}
-
-export function getCycle(store, dobStr, mode, cycleIndex) {
-  const key = cycleKey(dobStr, mode, cycleIndex);
-  return (
-    store[key] || {
-      updatedAt: Date.now(),
-      done: {},
-      notes: {},
-      intention: {},
-      reflection: {},
-      close: { lesson: "", carry: "", release: "" }
-    }
-  );
-}
-
-export function putCycle(store, dobStr, mode, cycleIndex, cycle) {
-  const key = cycleKey(dobStr, mode, cycleIndex);
-  cycle.updatedAt = Date.now();
-  store[key] = cycle;
-  saveStore(store);
 }
 
 export function computeCycleMeta(dobStr, mode) {

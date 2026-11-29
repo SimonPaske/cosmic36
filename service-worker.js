@@ -1,6 +1,6 @@
 // Cosmic36 PWA Service Worker
 
-const CACHE_VERSION = "v24"; // bump when the ASSETS list changes
+const CACHE_VERSION = "v26"; // bump when the ASSETS list changes
 const CACHE_NAME = `cosmic36-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -17,6 +17,7 @@ const ASSETS = [
     "./assets/core/constants.js",
     "./assets/core/content.js",
     "./assets/core/cycle.js",
+    "./assets/core/pattern.js",
     "./assets/core/store.js",
     "./assets/core/time.js",
     "./assets/features/aside.js",

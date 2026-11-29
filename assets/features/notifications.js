@@ -1,6 +1,5 @@
-import { CYCLE_DAYS } from "../core/constants.js";
 import { getDayType } from "../core/cycle.js";
-import { dayNumber, parseDob } from "../core/time.js";
+import { patternDayForAbs } from "../core/pattern.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
 import { saveSettings } from "../settings/settings.js";
@@ -114,49 +113,31 @@ export function initNotifications(state) {
     return { hh: Number.isFinite(hh) ? hh : 9, mm: Number.isFinite(mm) ? mm : 0 };
   }
 
-  function dateForCycleDay(dayInCycle) {
-    const dob = parseDob(state.dobStr);
-    if (!dob || state.dayInCycle == null) return null;
-
-    const now = new Date();
-    const dobDay = dayNumber(dob, state.mode);
-    const todayDay = dayNumber(now, state.mode);
-    const daysLived = todayDay - dobDay;
-    const cycleStartOffset = daysLived - (daysLived % CYCLE_DAYS);
-    const offsetDays = cycleStartOffset + (dayInCycle - 1);
-
-    if (state.mode === "utc") {
-      const ms = Date.UTC(dob.getFullYear(), dob.getMonth(), dob.getDate()) + offsetDays * 86400000;
-      return new Date(ms);
-    }
-
-    const d = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate());
-    d.setDate(d.getDate() + offsetDays);
-    return d;
-  }
-
   function formatWhen(date) {
     return `${date.toLocaleDateString(undefined, { month: "short", day: "numeric" })} ${date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
   }
 
   function computeNextReminder() {
-    if (!state.remindersEnabled || !state.dobStr || state.dayInCycle == null) return null;
+    if (!state.remindersEnabled || !state.dobStr || state.todayAbs == null) return null;
 
-    const baseDate = dateForCycleDay(state.dayInCycle);
-    if (!baseDate) return null;
+    // Reminder days follow the personal pattern. Before one has started, they
+    // are projected from the next start window.
+    const startAbs = state.dayInCycle != null
+      ? state.todayAbs - (state.dayInCycle - 1)
+      : state.nextStartAbs;
+    if (startAbs == null) return null;
 
     const { hh, mm } = parseHHMM(state.reminderTime);
     const now = new Date();
 
     for (let offset = 0; offset < 72; offset++) {
-      const day = ((state.dayInCycle - 1 + offset) % CYCLE_DAYS) + 1;
-      if (!isReminderDay(day)) continue;
+      const abs = state.todayAbs + offset;
+      const day = patternDayForAbs(startAbs, abs);
+      if (day == null || !isReminderDay(day)) continue;
 
-      const d = new Date(baseDate.getTime() + offset * 86400000);
-      d.setHours(hh, mm, 0, 0);
-
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
       if (d.getTime() > now.getTime()) {
-        return { when: d, dayInCycle: day, type: getDayType(day) };
+        return { when: d, abs, dayInCycle: day, type: getDayType(day) };
       }
     }
     return null;
@@ -209,8 +190,8 @@ export function initNotifications(state) {
     if (ms <= 0) return;
 
     reminderTimer = setTimeout(async () => {
-      const done = !!state.cycle?.done?.[String(state.dayInCycle)];
-      const isTodayReminder = next.dayInCycle === state.dayInCycle;
+      const done = !!state.cycle?.done?.[state.dayKey];
+      const isTodayReminder = next.abs === state.todayAbs && state.dayInCycle != null;
 
       if (!done && isTodayReminder) {
         const title = next.type === "anchor" ? "Cosmic 36 — Anchor day" : "Cosmic 36 — Echo day";

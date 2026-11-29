@@ -2071,3 +2071,14 @@ dialog::backdrop {
   padding: 2px 6px;
   text-transform: uppercase;
 }
+
+/* Before a pattern starts: dashed ring on Day 1 = "your pattern starts here" */
+.dayBtn.upcomingStart {
+    outline: 2px dashed var(--ok);
+    outline-offset: 2px;
+}
+
+.todayTop h3 small.bigDaySub {
+    display: block;
+    margin: 8px 0 0;
+}

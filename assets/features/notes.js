@@ -1,4 +1,10 @@
-import { putCycle } from "../core/cycle.js";
+import {
+  bucketHasContent,
+  clearPatternStart,
+  putBucket,
+  setPatternStart
+} from "../core/pattern.js";
+import { saveStore } from "../core/store.js";
 import { mindfulTemplate } from "../core/content.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
@@ -6,7 +12,7 @@ import { openDialog, closeDialog } from "../ui/dialog.js";
 import { showConfirm } from "../ui/confirm.js";
 import { setDoneUI } from "./render.js";
 
-export function initNotes(state, store, { renderProgressBar, renderAside }) {
+export function initNotes(state, store, { renderProgressBar, renderAside, render }) {
   const statusBtn = $("statusBtn");
   const noteBox = $("noteBox");
   const expandBtn = $("expandBtn");
@@ -27,9 +33,41 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
   const cycleSaveText = $("cycleSaveText");
   const todayCard = $("todayCard");
 
+  // Re-render once the current call stack finishes, so callers that update
+  // their own indicators afterwards aren't overwritten mid-flight.
+  function rerenderSoon() {
+    if (render) setTimeout(render, 0);
+  }
+
   function persistCycle() {
-    if (!state.cycle || !state.dobStr) return;
-    putCycle(store, state.dobStr, state.mode, state.cycleIndex, state.cycle);
+    if (!state.cycle || !state.dobStr || !state.cycleKey) return;
+    const hasContent = bucketHasContent(state.cycle);
+
+    // First entry on a start window: today becomes Day 1 of the pattern.
+    if (state.patternStatus === "provisional") {
+      if (!hasContent) return;
+      setPatternStart(store, state.dobStr, state.mode, state.todayAbs, { auto: true });
+      state.patternStatus = "active";
+      state.patternStartedToday = true;
+      state.patternAutoStart = true;
+      putBucket(store, state.cycleKey, state.cycle);
+      showToast("Your pattern starts today — Day 1", "success");
+      rerenderSoon();
+      return;
+    }
+
+    // Everything removed on the day the pattern auto-started: undo the start.
+    if (state.patternStatus === "active" && state.patternStartedToday && state.patternAutoStart && !hasContent) {
+      delete store[state.cycleKey];
+      saveStore(store);
+      clearPatternStart(store, state.dobStr, state.mode);
+      state.patternStatus = "provisional";
+      showToast("Pattern start undone");
+      rerenderSoon();
+      return;
+    }
+
+    putBucket(store, state.cycleKey, state.cycle);
   }
 
   function getWritingStatus() {
@@ -45,7 +83,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
 
   function syncAutoDoneStatus() {
     if (!state.cycle) return;
-    const key = String(state.dayInCycle);
+    const key = state.dayKey;
     const { hasAny } = getWritingStatus();
     const isDone = !!state.cycle.done?.[key];
     if (hasAny && !isDone) {
@@ -93,14 +131,14 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
   }
 
   function markDone() {
-    state.cycle.done[String(state.dayInCycle)] = true;
+    state.cycle.done[state.dayKey] = true;
     persistCycle();
     setDoneUI(state, true);
     showToast(state.gentle ? "Marked ✓" : "Done ✓");
   }
 
   function unmarkDone() {
-    delete state.cycle.done[String(state.dayInCycle)];
+    delete state.cycle.done[state.dayKey];
     persistCycle();
     setDoneUI(state, false);
     showToast(state.gentle ? "Unmarked" : "Undone");
@@ -121,7 +159,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
     if (state.saveTimer) clearTimeout(state.saveTimer);
     state.saveTimer = null;
     if (!state.cycle || !noteBox) return;
-    state.cycle.notes[String(state.dayInCycle)] = noteBox.value || "";
+    state.cycle.notes[state.dayKey] = noteBox.value || "";
     persistCycle();
     if (renderProgressBar) renderProgressBar();
     setSaveIndicator("saved");
@@ -135,7 +173,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
     if (extraTimers[which]) clearTimeout(extraTimers[which]);
     delete extraTimers[which];
     if (!state.cycle) return;
-    const day = String(state.dayInCycle);
+    const day = state.dayKey;
     if (which === "intention" && intentionBox) {
       if (!state.cycle.intention) state.cycle.intention = {};
       state.cycle.intention[day] = intentionBox.value || "";
@@ -177,7 +215,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
   if (statusBtn) {
     statusBtn.addEventListener("click", () => {
       if (!state.cycle) return;
-      const key = String(state.dayInCycle);
+      const key = state.dayKey;
       const isDone = !!state.cycle.done[key];
       if (isDone) unmarkDone();
       else markDone();
@@ -221,7 +259,7 @@ export function initNotes(state, store, { renderProgressBar, renderAside }) {
         });
         if (!ok) return;
       }
-      noteBox.value = mindfulTemplate(state.dayInCycle);
+      noteBox.value = mindfulTemplate(state.dayInCycle || 1);
       scheduleNoteAutosave();
       noteBox.focus();
     });

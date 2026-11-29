@@ -27,7 +27,3 @@ export function parseDob(value) {
   if (!y || !m || !d) return null;
   return new Date(y, m - 1, d);
 }
-
-export function addDaysToDayNumber(todayDayNumber, addDays) {
-  return new Date((todayDayNumber + addDays) * 86400000);
-}

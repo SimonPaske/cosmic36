@@ -54,6 +54,17 @@ These are treated as “start points” because they help you begin with clean s
 - Day 1 = beginning signal
 - Day 18 = mid-cycle reboot
 
+### Your personal pattern
+
+Your own 36-day pattern starts automatically **the first time you write (or mark) on cycle Day 1 or Day 18**. That day becomes **your Day 1**. From then on, everything follows your personal count: the 36-day view, anchor/echo days, phases, guidance and reminders.
+
+- Start on cycle Day 18 → cycle Day 18 shows as **Day 1**, cycle Day 36 as Day 19, and the next cycle's Day 17 as Day 36.
+- After your Day 36 a new pattern begins straight away at Day 1.
+- If you first write on any other day, the note is saved as a **before pattern** note, and the app shows when your pattern begins.
+- If you remove everything you wrote on the day your pattern started (while it is still that day), the start is undone.
+- **Settings → Start a new pattern** restarts it on the next start day (today, if today is Day 1 or 18).
+- The real cycle day is still shown as a "Cycle day" chip.
+
 ### The ⓘ info icon
 
 The ⓘ button explains:
@@ -205,15 +216,15 @@ These fields help you “close the loop” so the next cycle starts clean.
 
 ## Clearing data
 
-### Clear current cycle data (Settings)
+### Clear current pattern data (Settings)
 
-This wipes **only the current cycle** on this device:
+This wipes **only the current pattern** on this device (or your before-pattern notes, if no pattern has started):
 
 - marks
 - notes
 - intention/reflection/close fields
 
-It does not affect other saved cycles unless you clear those separately.
+It does not affect other saved patterns. Clearing your first pattern also forgets its start, so your next note on Day 1 or 18 starts a fresh pattern.
 
 ---
 
