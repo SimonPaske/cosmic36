@@ -1,18 +1,58 @@
-# Cosmic 36 — README
+# Cosmic 36
 
-Cosmic 36 is a lightweight daily companion that helps you **track a repeating 36-day cycle**, write one note per day, and review what you’ve learned over time.  
-It’s designed to be fast: **one screen, one day, one entry** — with optional “complete” writing sections when you want deeper journaling.
+Cosmic 36 is a private daily journal built around a **36-day rhythm**. Each day you open one screen, see which day of your pattern it is and what that day asks of you, write one short note, and mark the day as done.
+
+It's designed to be fast (**one screen, one day, one entry**), with optional deeper writing sections when you want them. It runs in the browser, works offline, can be installed to your home screen, and needs no account.
 
 ---
 
-## What the app is for
+## What is Cosmic 36?
 
-- **Consistency:** build a daily rhythm you can actually keep.
-- **Awareness:** notice patterns across a 36-day cycle (what repeats, what shifts, what returns).
-- **Tracking:** mark days you completed your practice, and keep notes tied to each day number.
-- **Reflection:** review your notes by cycle or across all time, and export them as text.
+Cosmic 36 is a **repetition-based timing cycle**. It's a calm way to practise one intention over 36 days and watch what comes back.
 
-This app is **not a medical tool** and does not replace professional advice. It’s a journaling + pattern-tracking tool.
+- Your **date of birth** sets a repeating 36-day **cycle** that's the same for you every time.
+- Inside that cycle, your own **pattern** begins on one of two clean entry points: **cycle Day 1** or **cycle Day 18**. That day becomes **your Day 1**.
+- Every day of the pattern has a role. Some days are for steady repetition, some put pressure on the pattern, and some show you what returned.
+- After Day 36 a new pattern begins at Day 1, so the practice can keep going cycle after cycle.
+
+The core idea fits in one line: **repeat, observe, and carry forward only what proves real.**
+
+---
+
+## What it's for
+
+Cosmic 36 helps you turn a vague goal into a structured 36-day experiment with yourself:
+
+- **Consistency:** build a small daily rhythm you can actually keep. One honest sentence is enough.
+- **Clarity:** start from a clear declaration on Day 1, then repeat it instead of constantly changing it.
+- **Awareness:** notice what repeats, what shifts and what returns across the 36 days.
+- **Feedback:** compare what you put in on anchor days with what shows up on their echo days.
+- **Reflection:** review your notes by pattern or across all time, close each pattern with what you learned, and export everything as plain text.
+
+It works for any intention you want to hold for five weeks: a habit, a creative project, a change in mindset, a relationship, a decision you're testing.
+
+This app is **not a medical tool** and doesn't replace professional advice. It's a journaling and pattern-tracking tool.
+
+---
+
+## How the 36 days work
+
+A pattern has two halves of 18 days:
+
+| Days | Phase | What you do |
+|---|---|---|
+| 1–18 | **Phase 1: Sending** | Imprint through repetition. Declare what you want on Day 1, repeat it, and add one clean layer of action on each anchor day. |
+| 19–36 | **Phase 2: Receiving** | Keep repeating, and observe what returns. Let life respond instead of chasing outcomes. |
+
+There are three kinds of days:
+
+- **Anchor days (3, 6, 9, 12, 15, 18):** action-pressure days that strengthen the pattern through repetition.
+- **Echo days (21, 24, 27, 30, 33, 36):** mirror days that reflect an earlier anchor. Day 21 echoes Day 3, Day 24 echoes Day 6, and so on. They show what came back.
+- **Light days (all the others):** do the small repetition and breathe.
+
+Each day also has a short **guidance line**. For example, Day 1 says "Declare what you want, clearly and simply", and Day 36 says "Repeat once more, then choose what you carry forward."
+
+If you miss a day, the pattern doesn't break. You just lose some clarity and momentum in the feedback loop. You can carry on at any time, or wait for the next Day 1 or Day 18 for a clean restart.
 
 ---
 
@@ -22,23 +62,15 @@ This app is **not a medical tool** and does not replace professional advice. It�
 2. Set your **Date of birth** (DOB).
 3. Choose your **Day boundary mode** (UTC-safe is recommended).
 4. Pick your **Guidance density** and **Experience** (compact or complete).
-5. Return to Today, write your note, and optionally **mark** the day.
+5. Go back to Today, write your note, and optionally **mark** the day.
 
----
+On the main screen you'll always see:
 
-## Core idea: Day 1 to Day 36
-
-After you set your DOB, the app counts how many days have passed and maps today to a number:
-
-- **Day 1 → Day 36**
-- After Day 36, the cycle restarts at **Day 1** again.
-
-You’ll always see:
-
-- Your **current day in the cycle**
-- A **hint/guidance line** (depending on density)
+- Your **current pattern day** (Day 1–36), with the real **cycle day** as a small chip
+- A **guidance line and hint** for the day (depending on density)
 - Your daily **note field**
-- A **Review notes** dialog where you can search/edit/export
+- The **36-day progress grid**, showing which days you've written on or marked
+- A **Review notes** dialog where you can search, edit and export
 
 ---
 
@@ -99,8 +131,8 @@ The **Review notes** button opens a dialog where you can:
 
 - Search notes by text
 - Switch scope:
-  - **This cycle** = only notes from the current 36-day cycle
-  - **All time** = notes across all saved cycles
+  - **This pattern** = only notes from your current 36-day pattern (or your before-pattern notes, if no pattern has started yet)
+  - **All time** = notes across all saved patterns
 - Click a note to edit it
 - Export notes to TXT (depending on which export buttons you’ve enabled)
 
@@ -109,7 +141,7 @@ The **Review notes** button opens a dialog where you can:
 Your implementation can support:
 
 - **Export notes** (daily notes)
-- **Export close notes** (cycle closing fields)
+- **Export close notes** (close-the-cycle fields)
 - **Export both** (one file containing both)
 
 Export produces a plain `.txt` file so you can paste it into Notion, Google Docs, email, etc.
@@ -295,5 +327,6 @@ That’s enough. The power comes from repetition.
 - v2: Review + export
 - v3: Complete experience (Intention/Reflection/Close)
 - v4: Tooltips + density modes + improved desktop layout
+- v5: Personal patterns (your Day 1 starts on the first cycle Day 1 or 18 you write on), backups to file and Google Drive, and a "start fresh or continue" offer when you return after a break
 
 ---
