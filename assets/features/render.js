@@ -161,6 +161,8 @@ export function renderMain(state, store) {
       `<span class="chip">${t("chip.cycleDay", { day: meta.cosmicDay })}</span>`,
       `<span class="chip">${t("chip.daysOnEarth", { n: formatNumber(state.daysLived) })}</span>`,
       `<span class="chip">${t("chip.hours", { n: formatNumber(state.hoursLived) })}</span>`,
+      // Filled in by renderEnergyChip (feelings.js); hidden until there is a check-in.
+      `<button type="button" class="chip energyChip" id="energyChip" hidden><span class="energyChipDot" aria-hidden="true"></span><span class="energyChipText"></span></button>`,
       specialChip
     ].filter(Boolean).join("");
   }

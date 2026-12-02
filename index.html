@@ -854,10 +854,18 @@
   <dialog aria-labelledby="feelTitle" class="feelDialog" id="feelDialog">
    <div class="feelHeader">
     <h2 data-i18n="feel.title" class="feelTitle" id="feelTitle">How you felt</h2>
-    <div class="feelScope" role="group" data-i18n-attr="aria-label:feel.scopeLabel" aria-label="Show">
-     <button data-feel-scope="current" data-i18n="feel.scope.current" class="btn" type="button">This pattern</button>
-     <button data-feel-scope="all" data-i18n="feel.scope.all" class="btn" type="button">All patterns</button>
-    </div>
+   </div>
+   <div class="feelPeriods" role="group" data-i18n-attr="aria-label:feel.periodLabel" aria-label="Period">
+    <button data-feel-period="pattern" data-i18n="feel.period.pattern" class="btn" type="button">Pattern</button>
+    <button data-feel-period="week" data-i18n="feel.period.week" class="btn" type="button">Week</button>
+    <button data-feel-period="month" data-i18n="feel.period.month" class="btn" type="button">Month</button>
+    <button data-feel-period="year" data-i18n="feel.period.year" class="btn" type="button">Year</button>
+    <button data-feel-period="all" data-i18n="feel.period.all" class="btn" type="button">All</button>
+    <button data-feel-period="custom" data-i18n="feel.period.custom" class="btn" type="button">Custom</button>
+   </div>
+   <div class="feelCustom" id="feelCustom" hidden>
+    <label><span data-i18n="feel.from">From</span> <input id="feelFrom" type="date"/></label>
+    <label><span data-i18n="feel.to">To</span> <input id="feelTo" type="date"/></label>
    </div>
    <div class="feelBody" id="feelBody"></div>
    <div class="feelFooter">

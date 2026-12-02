@@ -121,6 +121,15 @@ export function absToYMD(dobStr, abs) {
   return date ? formatYMD(date, "local") : "";
 }
 
+/** Abs day of a calendar date (YYYY-MM-DD); the inverse of absToYMD. */
+export function ymdToAbs(dobStr, ymd) {
+  const dob = parseDob(dobStr);
+  const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dob || !m) return null;
+  const utc = (y, mo, d) => Date.UTC(y, mo, d);
+  return Math.round((utc(+m[1], +m[2] - 1, +m[3]) - utc(dob.getFullYear(), dob.getMonth(), dob.getDate())) / 86400000);
+}
+
 /** Readable date of an abs day, e.g. "Saturday, 5 December". */
 export function absToLongDate(dobStr, abs) {
   const date = absToDate(dobStr, abs);

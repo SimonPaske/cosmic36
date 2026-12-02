@@ -2860,17 +2860,38 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
     font-size: 17px;
 }
 
-.feelScope {
+.feelPeriods {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
+    margin: -4px 0 12px;
 }
 
-.feelScope .btn {
+.feelPeriods .btn {
     font-size: 12px;
     padding: 6px 10px;
 }
 
-.feelScope .btn[aria-pressed="true"] {
+.feelCustom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.feelCustom[hidden] {
+    display: none;
+}
+
+.feelCustom label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.feelPeriods .btn[aria-pressed="true"] {
     background: color-mix(in oklab, var(--text) 14%, var(--panel2));
     border-color: color-mix(in oklab, var(--text) 40%, transparent);
 }
@@ -2907,14 +2928,24 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 }
 
 .feelStatValue[data-value] {
-    justify-self: center;
-    display: inline-block;
-    background: var(--c);
-    color: oklch(0.22 0.03 260);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: normal;
+    word-break: keep-all;
+}
+
+.feelStatValue[data-value]::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
     border-radius: 999px;
-    padding: 0 12px;
-    font-size: 16px;
-    line-height: 1.5;
+    background: var(--c);
 }
 
 .feelStats.compact .feelStatValue {
@@ -3054,3 +3085,108 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
         height: 24px;
     }
 }
+
+/* Calendar views (week / month / custom ≤ 62 days) */
+.feelMonth {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.feelWeekday {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.feelMonth .feelCell {
+    position: relative;
+    height: 40px;
+    border-radius: 8px;
+    grid-template-rows: 1fr 9px;
+}
+
+.feelDate {
+    position: absolute;
+    inset: 0 0 10px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 850;
+    color: var(--text);
+    pointer-events: none;
+}
+
+.feelCellEnergy[data-value] ~ .feelDate,
+.feelCellBody[data-value] ~ .feelDate {
+    color: oklch(0.22 0.03 260);
+}
+
+.feelCell.blank {
+    visibility: hidden;
+}
+
+.feelCell.isToday {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+}
+
+/* Year / long ranges: 7 rows (Mon–Sun), one column per week */
+.feelHeat {
+    display: grid;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+    gap: 2px;
+}
+
+.feelHeat .feelCell {
+    height: auto;
+    aspect-ratio: 1;
+    grid-template-rows: 1fr;
+    border-radius: 2px;
+}
+
+.feelRange {
+    margin-top: 6px;
+}
+
+.feelHow {
+    margin-top: 18px;
+    font-size: 12px;
+}
+
+.feelHow summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 850;
+}
+
+.feelHow p {
+    white-space: pre-line;
+    margin: 8px 0 0;
+}
+
+/* Header chip: average energy, next to the hours lived */
+.energyChip {
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+}
+
+.energyChip[hidden] {
+    display: none;
+}
+
+.energyChipDot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--c, var(--muted));
+}
+
+.energyChip[data-level="1"] { --c: var(--energy-1); }
+.energyChip[data-level="2"] { --c: var(--energy-2); }
+.energyChip[data-level="3"] { --c: var(--energy-3); }
+.energyChip[data-level="4"] { --c: var(--energy-4); }
+.energyChip[data-level="5"] { --c: var(--energy-5); }
