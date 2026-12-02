@@ -446,7 +446,7 @@ export default {
     "aria.partner": "šiandienos pora",
     "aria.mirrors": "atspindi {day} dieną",
     "aria.echoesOn": "aidas {day} dieną",
-    "decl.saved": "Prisegta. Ji bus viršuje kiekvieną dieną.",
+    "decl.saved": "Prisegta. Ji bus virš užrašo tomis dienomis, kurios jos prašo.",
     "decl.needNote": "Pirmiausia parašykite sakinį užraše.",
     "decl.label": "Jūsų deklaracija",
     "decl.pinned": "Prisegta ✓",
@@ -481,6 +481,13 @@ export default {
     "hint.declare": "Parašykite vieną sakinį, kurį kartosite 36 dienas.",
     "checkin.title": "Savijauta",
     "checkin.energy": "Energija",
+    "decl.pinnedOn": "Prisegta 1-ąją dieną",
+    "decl.repeated": "Pridėta ✓",
+    "decl.repeat": "Pakartoti užraše",
+    "checkin.high": "didelė",
+    "checkin.low": "maža",
+    "checkin.bodyQ": "Vienas žodis, kaip jis jaučiasi",
+    "checkin.energyQ": "Kiek jos turite?",
     "checkin.body": "Kūnas",
     "checkin.energyValue": "Energija {n} iš 5",
     "checkin.word.tense": "įsitempęs",
@@ -611,7 +618,7 @@ export default {
     "memo.quality.auto": "Automatiškai (didelis tikslumas visomis kalbomis)",
     "memo.quality.standard": "Standartinė — greita, apie 80 MB",
     "memo.quality.high": "Didelis tikslumas — apie 620 MB, geriausia naujesniuose įrenginiuose",
-    "checkin.help": "Asmeninė savijauta: kokia jūsų energija ir ką sako kūnas? Diena nepažymima. Per 36 dienas energijos linija parodo, ar jaučiatės kitaip siųsdami ir priimdami."
+    "checkin.help": "Asmeniška. Diena nepažymima."
   },
   guidance: {
     "1": "Pasakykite, ko norite, aiškiai ir paprastai.",
@@ -681,7 +688,8 @@ export default {
       { "label": "◆ Inkaro dienos (3, 6, 9, 12, 15, 18).", "text": "Veikimo dienos. Kiekviena prašo vieno aiškaus veiksmo, tarnaujančio jūsų deklaracijai. Įrašykite jį viena eilute į „Šiandienos veiksmas“ ir paspauskite „Atlikta“. Kiekvienas inkaras po 18 dienų turi savo aidą." },
     { "label": "◎ Aido dienos (21, 24, 27, 30, 33, 36).", "text": "Pastebėjimo dienos. Kiekviena atspindi inkarą, buvusį 18 dienų anksčiau: 21-oji diena yra 3-iosios aidas, 24-oji — 6-osios ir taip toliau. Programėlė parodo, ką tada padarėte, ir klausia: ar sugrįžo? Sugrįžo, iš dalies ar dar ne." },
     { "label": "● Tolygios dienos (visos kitos).", "text": "Kartojimo dienos. Atlikite savo mažą kasdienį pakartojimą, paspauskite „Pakartota“ ir kvėpuokite. Jų ramus pastovumas suteikia svorio inkarams ir aidams." },
-    { "label": "✦ Etapai (1, 18, 19, 36).", "text": "Keturi lūžio taškai, pažymėti auksiniu žiedu. 1 diena, „Deklaruoti“: parašykite savo sakinį ir prisekite jį — jis bus viršuje kiekvieną dieną. 18 diena, „Posūkis“: paskutinis inkaras; pakartokite viską ir paleiskite siuntimą. 19 diena, „Priimti“: pradėkite klausytis, kas atsiliepia. 36 diena, „Užbaigimas“: pasilikite tai, kas pasitvirtino, o kita paleiskite." },
+    { "label": "✦ Etapai (1, 18, 19, 36).", "text": "Keturi lūžio taškai, pažymėti auksiniu žiedu. 1 diena, „Deklaruoti“: parašykite savo sakinį ir prisekite jį. Kitomis dienomis jis rodomas virš užrašo: atvertas inkaro ir aido dienomis bei 19-ąją dieną, suskleistas tolygiomis dienomis (palieskite, kad atvertumėte). 18 diena, „Posūkis“: paskutinis inkaras; pakartokite viską ir paleiskite siuntimą. 19 diena, „Priimti“: pradėkite klausytis, kas atsiliepia. 36 diena, „Užbaigimas“: pasilikite tai, kas pasitvirtino, o kita paleiskite." },
+    { "label": "Savijauta.", "text": "Po užrašu: kiek turite energijos (1 maža, 5 didelė) ir vienas žodis apie kūną. Tai asmeniška, diena nepažymima, o duomenys keliauja į „Kaip jaučiausi“." },
       { "label": "Jei praleidžiate dienų.", "text": "Niekas nesugenda. Tęskite, kada norite. Jei ilgai nebuvote, galite pradėti iš naujo artimiausią 1-ąją ar 18-ąją dieną — programėlė tai pasiūlys." },
       { "label": "Jūsų privatumas.", "text": "Užrašai, savijautos įrašai ir balso įrašai lieka šiame įrenginyje, nebent patys nuspręsite sukurti atsarginę kopiją. Balso įrašai taip pat transkribuojami šiame įrenginyje." }
     ]

@@ -446,7 +446,7 @@ export default {
     "aria.partner": "heutiges Paar",
     "aria.mirrors": "spiegelt Tag {day}",
     "aria.echoesOn": "Echo an Tag {day}",
-    "decl.saved": "Angeheftet. Sie bleibt jeden Tag oben.",
+    "decl.saved": "Angeheftet. Sie steht an den Tagen, die danach fragen, über deiner Notiz.",
     "decl.needNote": "Schreib deinen Satz zuerst in die Notiz.",
     "decl.label": "Deine Erklärung",
     "decl.pinned": "Angeheftet ✓",
@@ -481,6 +481,13 @@ export default {
     "hint.declare": "Schreib den einen Satz, den du 36 Tage lang wiederholst.",
     "checkin.title": "Check-in",
     "checkin.energy": "Energie",
+    "decl.pinnedOn": "An Tag 1 angeheftet",
+    "decl.repeated": "Hinzugefügt ✓",
+    "decl.repeat": "In die Notiz übernehmen",
+    "checkin.high": "hoch",
+    "checkin.low": "niedrig",
+    "checkin.bodyQ": "Ein Wort dafür, wie er sich anfühlt",
+    "checkin.energyQ": "Wie viel hast du?",
     "checkin.body": "Körper",
     "checkin.energyValue": "Energie {n} von 5",
     "checkin.word.tense": "angespannt",
@@ -611,7 +618,7 @@ export default {
     "memo.quality.auto": "Automatisch (hohe Genauigkeit in allen Sprachen)",
     "memo.quality.standard": "Standard — schnell, etwa 80 MB",
     "memo.quality.high": "Hohe Genauigkeit — etwa 620 MB, am besten auf neueren Geräten",
-    "checkin.help": "Ein privater Check-in: Wie ist deine Energie, und was sagt dein Körper? Er markiert den Tag nicht. Über 36 Tage zeigt die Energielinie, ob du dich beim Senden und Empfangen anders fühlst."
+    "checkin.help": "Privat. Markiert den Tag nicht."
   },
   guidance: {
     "1": "Sag klar und einfach, was du willst.",
@@ -681,7 +688,8 @@ export default {
       { "label": "◆ Ankertage (3, 6, 9, 12, 15, 18).", "text": "Tage zum Handeln. Jeder verlangt einen klaren Schritt, der deiner Erklärung dient. Schreib ihn in einer Zeile unter „Heutiger Schritt“ und tippe auf Erledigt. Jeder Anker hat 18 Tage später ein Echo." },
     { "label": "◎ Echotage (21, 24, 27, 30, 33, 36).", "text": "Tage zum Bemerken. Jeder spiegelt den Anker 18 Tage davor: Tag 21 ist das Echo von Tag 3, Tag 24 von Tag 6 und so weiter. Die App zeigt, was du damals getan hast, und fragt: Kam es zurück? Ja, teilweise oder noch nicht." },
     { "label": "● Stete Tage (alle anderen).", "text": "Tage zum Wiederholen. Mach deine kleine tägliche Wiederholung, tippe auf Wiederholt und atme durch. Ihre ruhige Beständigkeit gibt den Ankern und Echos ihr Gewicht." },
-    { "label": "✦ Meilensteine (1, 18, 19, 36).", "text": "Die vier Wendepunkte, mit einem goldenen Ring markiert. Tag 1, Erklären: schreib deinen einen Satz und hefte ihn an; er bleibt jeden Tag oben. Tag 18, Wende: der letzte Anker; wiederhole alles und lass das Senden los. Tag 19, Empfangen: hör hin, was antwortet. Tag 36, Abschluss: behalte, was sich als echt erwies, und lass den Rest los." },
+    { "label": "✦ Meilensteine (1, 18, 19, 36).", "text": "Die vier Wendepunkte, mit einem goldenen Ring markiert. Tag 1, Erklären: schreib deinen einen Satz und hefte ihn an. An späteren Tagen steht er über deiner Notiz: geöffnet an Anker- und Echotagen und an Tag 19, eingeklappt an steten Tagen (zum Öffnen tippen). Tag 18, Wende: der letzte Anker; wiederhole alles und lass das Senden los. Tag 19, Empfangen: hör hin, was antwortet. Tag 36, Abschluss: behalte, was sich als echt erwies, und lass den Rest los." },
+    { "label": "Check-in.", "text": "Unter deiner Notiz: wie viel Energie du hast (1 niedrig, 5 hoch) und ein Wort für deinen Körper. Privat, markiert den Tag nicht und fließt in „Wie ich mich fühlte“ ein." },
       { "label": "Wenn du Tage verpasst.", "text": "Nichts geht kaputt. Mach weiter, wann du willst. Wenn du weg warst, kannst du am nächsten Tag 1 oder Tag 18 neu beginnen, und die App bietet es dir an." },
       { "label": "Deine Privatsphäre.", "text": "Deine Notizen, Check-ins und Sprachnotizen bleiben auf diesem Gerät, außer du entscheidest dich für eine Sicherung. Auch die Sprachnotizen werden auf diesem Gerät transkribiert." }
     ]

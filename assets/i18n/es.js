@@ -446,7 +446,7 @@ export default {
     "aria.partner": "pareja de hoy",
     "aria.mirrors": "refleja el día {day}",
     "aria.echoesOn": "eco el día {day}",
-    "decl.saved": "Fijada. Quedará arriba cada día.",
+    "decl.saved": "Fijada. Aparecerá encima de tu nota los días que la piden.",
     "decl.needNote": "Escribe primero tu frase en la nota.",
     "decl.label": "Tu declaración",
     "decl.pinned": "Fijada ✓",
@@ -481,6 +481,13 @@ export default {
     "hint.declare": "Escribe la frase que repetirás durante 36 días.",
     "checkin.title": "Registro",
     "checkin.energy": "Energía",
+    "decl.pinnedOn": "Fijada el día 1",
+    "decl.repeated": "Añadida ✓",
+    "decl.repeat": "Repetir en la nota",
+    "checkin.high": "alta",
+    "checkin.low": "baja",
+    "checkin.bodyQ": "Una palabra para cómo se siente",
+    "checkin.energyQ": "¿Cuánta tienes?",
     "checkin.body": "Cuerpo",
     "checkin.energyValue": "Energía {n} de 5",
     "checkin.word.tense": "tenso",
@@ -611,7 +618,7 @@ export default {
     "memo.quality.auto": "Automático (alta precisión en todos los idiomas)",
     "memo.quality.standard": "Estándar — rápida, unos 80 MB",
     "memo.quality.high": "Alta precisión — unos 620 MB, mejor en dispositivos nuevos",
-    "checkin.help": "Un registro privado: ¿cómo está tu energía y qué dice tu cuerpo? No marca el día. En 36 días, la línea de energía muestra si te sientes distinto al enviar y al recibir."
+    "checkin.help": "Privado. No marca el día."
   },
   guidance: {
     "1": "Declara lo que quieres, con claridad y sencillez.",
@@ -681,7 +688,8 @@ export default {
       { "label": "◆ Días ancla (3, 6, 9, 12, 15, 18).", "text": "Días para actuar. Cada uno pide una acción limpia al servicio de tu declaración. Escríbela en una línea en «Acción de hoy» y toca Hecho. Cada ancla tiene su eco 18 días después." },
     { "label": "◎ Días eco (21, 24, 27, 30, 33, 36).", "text": "Días para observar. Cada uno refleja el ancla de 18 días antes: el día 21 es eco del día 3, el 24 del 6, y así sucesivamente. La app te muestra lo que hiciste entonces y pregunta: ¿volvió? Volvió, en parte o aún no." },
     { "label": "● Días constantes (todos los demás).", "text": "Días para repetir. Haz tu pequeña repetición diaria, toca Repetido y respira. Su constancia tranquila es lo que da peso a las anclas y los ecos." },
-    { "label": "✦ Hitos (1, 18, 19, 36).", "text": "Los cuatro puntos de giro, marcados con un anillo dorado. Día 1, Declarar: escribe tu frase y fíjala; queda arriba cada día. Día 18, Giro: la última ancla; repite todo y suelta el envío. Día 19, Recibir: empieza a escuchar lo que responde. Día 36, Cierre: quédate con lo que resultó real y suelta el resto." },
+    { "label": "✦ Hitos (1, 18, 19, 36).", "text": "Los cuatro puntos de giro, marcados con un anillo dorado. Día 1, Declarar: escribe tu frase y fíjala. Los días siguientes aparece encima de tu nota: abierta en los días ancla y eco y el día 19, plegada en los días constantes (tócala para abrirla). Día 18, Giro: la última ancla; repite todo y suelta el envío. Día 19, Recibir: empieza a escuchar lo que responde. Día 36, Cierre: quédate con lo que resultó real y suelta el resto." },
+    { "label": "Registro.", "text": "Debajo de tu nota: cuánta energía tienes (1 baja, 5 alta) y una palabra para tu cuerpo. Es privado, no marca el día y alimenta «Cómo me sentí»." },
       { "label": "Si te saltas días.", "text": "No se rompe nada. Continúa cuando quieras. Si has estado fuera, puedes empezar de nuevo en el próximo Día 1 o Día 18, y la app te lo ofrecerá." },
       { "label": "Tu privacidad.", "text": "Tus notas, registros y notas de voz se quedan en este dispositivo salvo que decidas hacer una copia. Las notas de voz también se transcriben en este dispositivo." }
     ]

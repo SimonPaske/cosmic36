@@ -456,7 +456,7 @@ export default {
   "aria.partner": "today's pair",
   "aria.mirrors": "mirrors Day {day}",
   "aria.echoesOn": "echoes on Day {day}",
-  "decl.saved": "Pinned. It will stay at the top of every day.",
+  "decl.saved": "Pinned. It will sit above your note on the days that ask for it.",
   "decl.needNote": "Write your sentence in the note first.",
   "decl.label": "Your declaration",
   "decl.pinned": "Pinned ✓",
@@ -491,6 +491,13 @@ export default {
   "hint.declare": "Write the one sentence you will repeat for 36 days.",
   "checkin.title": "Check-in",
   "checkin.energy": "Energy",
+  "decl.pinnedOn": "Pinned on Day 1",
+  "decl.repeated": "Added ✓",
+  "decl.repeat": "Repeat in note",
+  "checkin.high": "high",
+  "checkin.low": "low",
+  "checkin.bodyQ": "One word for how it feels",
+  "checkin.energyQ": "How much do you have?",
   "checkin.body": "Body",
   "checkin.energyValue": "Energy {n} of 5",
   "checkin.word.tense": "tense",
@@ -621,7 +628,7 @@ export default {
   "memo.quality.auto": "Auto (high accuracy in every language)",
   "memo.quality.standard": "Standard — fast, about 80 MB",
   "memo.quality.high": "High accuracy — about 620 MB, best on newer devices",
-  "checkin.help": "A private check-in: how is your energy, and what does your body say? It doesn't mark the day. Over 36 days, the energy line shows whether you feel different while sending and receiving."
+  "checkin.help": "Private. It doesn't mark the day."
 },
   guidance: {
   "1": "Declare what you want, clearly and simply.",
@@ -703,7 +710,8 @@ export default {
     { "label": "◆ Anchor days (3, 6, 9, 12, 15, 18).", "text": "Days to act. Each asks for one clean action that serves your declaration. Write it in one line under “Today's action” and tap Done. Every anchor has an echo 18 days later." },
     { "label": "◎ Echo days (21, 24, 27, 30, 33, 36).", "text": "Days to notice. Each mirrors the anchor 18 days before it: Day 21 echoes Day 3, Day 24 echoes Day 6, and so on. The app shows what you did then and asks: did it come back? Returned, partly, or not yet." },
     { "label": "● Steady days (all the others).", "text": "Days to repeat. Do your small daily repetition, tap Repeated, and breathe. Their quiet consistency is what gives the anchors and echoes their weight." },
-    { "label": "✦ Milestones (1, 18, 19, 36).", "text": "The four turning points, marked with a gold ring. Day 1, Declare: write your one sentence and pin it; it stays on top of every later day. Day 18, Turn: the last anchor; repeat everything and let the sending go. Day 19, Receive: start listening for what answers. Day 36, Close: keep what proved real and release the rest." },
+    { "label": "✦ Milestones (1, 18, 19, 36).", "text": "The four turning points, marked with a gold ring. Day 1, Declare: write your one sentence and pin it. On later days it sits above your note: open on anchor and echo days and on Day 19, folded on steady days (tap to open). Day 18, Turn: the last anchor; repeat everything and let the sending go. Day 19, Receive: start listening for what answers. Day 36, Close: keep what proved real and release the rest." },
+    { "label": "Check-in.", "text": "Under your note: how much energy you have (1 low, 5 high) and one word for your body. It's private, doesn't mark the day, and feeds How I felt." },
     {
       "label": "If you miss days.",
       "text": "Nothing breaks. Carry on whenever you like. If you've been away, you can start fresh on the next Day 1 or Day 18, and the app will offer it."

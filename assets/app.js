@@ -9,7 +9,7 @@ import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
 import { initPause, renderPauseButton } from "./features/pause.js";
 import { initCheckin, renderCheckin } from "./features/checkin.js";
 import { initFeelings, renderEnergyChip } from "./features/feelings.js";
-import { initDayAction, renderDayKind, renderDeclaration } from "./features/day-action.js";
+import { initDayAction, initDeclaration, renderDayKind, renderDeclaration } from "./features/day-action.js";
 import { initMemos } from "./features/memos.js";
 import { initWelcome, renderPendingDeclaration } from "./features/welcome.js";
 import { renderMain, setDoneUI } from "./features/render.js";
@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   initFeelings(state, store);
+  initDeclaration(state);
   dayActionApi = initDayAction(state, {
     persist: notesApi.persistCycle,
     afterChange: () => {

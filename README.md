@@ -56,7 +56,7 @@ Every anchor has an echo exactly 18 days later (3 ↔ 21, 6 ↔ 24 … 18 ↔ 36
 
 Four days are **milestones**, marked with a gold ring:
 
-- **Day 1 — Declare:** write the one sentence you'll repeat and tap **Pin as my declaration**. It stays at the top of every later day.
+- **Day 1 — Declare:** write the one sentence you'll repeat and tap **Pin as my declaration**. On every later day it sits just above your note as a slim gold bar (see [Your declaration](#your-declaration)).
 - **Day 18 — Turn:** the last anchor. Repeat the full stack, then let the sending go.
 - **Day 19 — Receive:** sending is done. From now on, listen for what answers.
 - **Day 36 — Close:** keep what proved real and release the rest. The Close section (lesson, carry forward, release) is shown on this day in every mode.
@@ -111,7 +111,7 @@ Each kind of day has one small job on the Today card.
 - **Steady day ●:** do your small repetition and tap **Repeated today**. The dots show how many days until the next anchor or echo.
 - **Anchor day ◆:** write **today's action** in one line and tap **Done**. Under it you see on which day this anchor echoes.
 - **Echo day ◎:** the card shows what you did on the anchor day 18 days earlier. Answer **Did it come back?** with Returned, Partly or Not yet.
-- **Milestones ✦:** on **Day 1** write your sentence and tap **Pin as my declaration**; it then stays at the top of every day. Days 18 (Turn), 19 (Receive) and 36 (Close) get their own questions.
+- **Milestones ✦:** on **Day 1** write your sentence and tap **Pin as my declaration**. From then on it sits above your note. Days 18 (Turn), 19 (Receive) and 36 (Close) get their own questions.
 
 ### 4. Write one honest line (or speak it)
 
@@ -120,7 +120,8 @@ Each kind of day has one small job on the Today card.
 - Type in the note box. It **saves by itself**.
 - Or tap **Record** to leave a **voice memo**, then **Transcribe** it to text (see [Voice memos](#voice-memos)).
 - **Insert template** gives you a short structure for the day; **Expand** makes the box bigger.
-- **Check in** (optional): tap your **energy** 1–5 and one **body** word.
+- Above the note is **your declaration**. It is folded on steady days and opens by itself on anchor and echo days; **Repeat in note** adds it to today's note.
+- **Check in** (optional), below the note: one panel for **energy** (1 low – 5 high) and one for a **body** word. **How I felt →** at the top of the check-in opens your statistics.
 
 <br clear="right">
 
@@ -337,6 +338,17 @@ It does not affect other saved patterns. Clearing your first pattern also forget
 
 ---
 
+## Your declaration
+
+The sentence you pin on Day 1 sits **just above the note box** on every later day, as one slim gold bar: **✦ Your declaration · I paint every morning and…**
+
+- **Open by itself** on every **anchor** day (you act on it), every **echo** day (you compare what came back with what you declared) and on **Day 19, Receive**. That's 13 of the 36 days.
+- **Folded** on steady days, so it stays out of the way. Tap the bar to open or fold it; your choice holds for the rest of that day.
+- Open, it shows the whole sentence and **Repeat in note**, which adds it to the start of today's note.
+- It isn't shown on Day 1 (there you write and pin it) or before a pattern starts.
+
+---
+
 ## One-minute pause (breathe bubble)
 
 The **Pause · 1 min** button next to the note opens a short breathing exercise based on the "breathe bubble" ([Calm Sage, *1 Minute Breathing Exercise*](https://www.youtube.com/watch?v=e3T9bkt0-7I)):
@@ -350,7 +362,7 @@ The **Pause · 1 min** button next to the note opens a short breathing exercise 
 
 ## Check-in and "How I felt"
 
-Under the note there's a private **check-in**: tap an **energy** level (1–5) and a **body** word (tense, calm, open, tired, heavy, light). Each value has its own colour. A check-in doesn't mark the day.
+Under the note there's a private **check-in** with two separate panels: **Energy** ("How much do you have?", 1 low to 5 high) and **Body** ("One word for how it feels": tense, calm, open, tired, heavy, light). Each value has its own colour. A check-in doesn't mark the day.
 
 **How I felt** shows statistics from your check-ins:
 

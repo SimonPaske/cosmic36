@@ -88,15 +88,78 @@ export function renderDayKind(state) {
   }
 }
 
-/** The declaration pinned at the top of every day after Day 1. */
+// ---- Declaration above the note --------------------------------------------
+// One slim bar that unfolds to the full sentence. It opens by itself on the
+// days that ask for it (every anchor and echo day, and Day 19 Receive) and
+// stays folded on steady days. A tap overrides that for the rest of the day.
+const DECL_OPEN_KEY = "cosmic36_decl_open_v1";
+
+/** Should the declaration be open by default on this pattern day? */
+export function declarationOpensOn(day) {
+  if (day == null || day <= 1) return false;
+  return getDayType(day) !== "light" || day === 19;
+}
+
+function todaysChoice(state) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DECL_OPEN_KEY) || "null");
+    return saved && saved.key === `${state.cycleKey}|${state.dayKey}` ? !!saved.open : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveChoice(state, open) {
+  try {
+    localStorage.setItem(DECL_OPEN_KEY, JSON.stringify({ key: `${state.cycleKey}|${state.dayKey}`, open }));
+  } catch {
+    // Only a convenience.
+  }
+}
+
+const noteHas = (text) => String($("noteBox")?.value || "").includes(text);
+
 export function renderDeclaration(state) {
-  const line = $("declLine");
-  const text = $("declText");
-  if (!line || !text) return;
-  const decl = state.dayInCycle != null && state.dayInCycle > 1 ? declarationOf(state.cycle) : "";
-  line.hidden = !decl;
-  text.textContent = decl;
-  line.title = decl ? t("decl.label") : "";
+  const box = $("declBox");
+  if (!box) return;
+  const day = state.dayInCycle;
+  const decl = day != null && day > 1 ? declarationOf(state.cycle) : "";
+  box.hidden = !decl;
+  if (!decl) return;
+  const choice = todaysChoice(state);
+  const open = choice ?? declarationOpensOn(day);
+  const bar = $("declBar");
+  const body = $("declBody");
+  bar.setAttribute("aria-expanded", String(open));
+  body.hidden = !open;
+  $("declPeek").textContent = decl;
+  $("declText").textContent = decl;
+  const repeat = $("declRepeat");
+  const added = noteHas(decl);
+  repeat.textContent = added ? t("decl.repeated") : t("decl.repeat");
+  repeat.disabled = added;
+}
+
+export function initDeclaration(state) {
+  const bar = $("declBar");
+  const repeat = $("declRepeat");
+  if (!bar || !repeat) return;
+  bar.addEventListener("click", () => {
+    const open = bar.getAttribute("aria-expanded") !== "true";
+    saveChoice(state, open);
+    renderDeclaration(state);
+  });
+  // Put the sentence at the start of today's note, through the normal typing path.
+  repeat.addEventListener("click", () => {
+    const noteBox = $("noteBox");
+    const decl = declarationOf(state.cycle);
+    if (!noteBox || !decl || noteHas(decl)) return;
+    noteBox.value = noteBox.value.trim() ? `${decl}\n\n${noteBox.value.trimStart()}` : decl;
+    noteBox.dispatchEvent(new Event("input", { bubbles: true }));
+    noteBox.dispatchEvent(new Event("blur"));
+    renderDeclaration(state);
+  });
+  $("noteBox")?.addEventListener("input", () => renderDeclaration(state));
 }
 
 export function initDayAction(state, { persist, afterChange }) {

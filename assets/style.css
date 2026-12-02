@@ -2233,13 +2233,6 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
     display: none;
 }
 
-.checkinGroup {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
 .checkinLabel {
     font-size: 12px;
     font-weight: 950;
@@ -2336,8 +2329,12 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 }
 
 .feelBtn {
-    justify-self: start;
     font-size: 12px;
+    padding: 6px 12px;
+}
+
+.feelBtn::after {
+    content: " →";
 }
 
 .checkinHelp {
@@ -3228,30 +3225,6 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 /* ================================================================
    Day types: kind line, declaration, the day's one job, milestones
    ================================================================ */
-.declLine {
-    position: relative;
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-    margin: 0 0 10px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: color-mix(in oklab, var(--milestone) 10%, var(--panel2));
-    border: 1px solid color-mix(in oklab, var(--milestone) 35%, var(--border));
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.declLine[hidden] {
-    display: none;
-}
-
-.declStar {
-    color: var(--milestone);
-    flex: none;
-}
-
 .dayKind {
     position: relative;
     display: flex;
@@ -3514,4 +3487,161 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
     border-radius: 6px;
     flex: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+/* ================================================================
+   Declaration bar above the note (folds; opens on anchor/echo days)
+   ================================================================ */
+.declBox {
+    margin: 2px 0 12px;
+}
+
+.declBox[hidden] {
+    display: none;
+}
+
+.declBar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in oklab, var(--milestone) 38%, var(--border));
+    background: color-mix(in oklab, var(--milestone) 9%, var(--panel2));
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.declBar[aria-expanded="true"] {
+    border-radius: 12px 12px 0 0;
+    border-bottom-color: transparent;
+}
+
+.declStar {
+    color: var(--milestone);
+}
+
+.declTitle {
+    font-weight: 850;
+    color: var(--milestone);
+    white-space: nowrap;
+}
+
+.declPeek {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.declBar[aria-expanded="true"] .declPeek {
+    visibility: hidden;
+}
+
+.declChev {
+    color: var(--milestone);
+    transition: transform .2s ease;
+}
+
+.declBar[aria-expanded="true"] .declChev {
+    transform: rotate(180deg);
+}
+
+.declBody {
+    padding: 0 12px 12px;
+    border: 1px solid color-mix(in oklab, var(--milestone) 38%, var(--border));
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: color-mix(in oklab, var(--milestone) 9%, var(--panel2));
+}
+
+.declBody[hidden] {
+    display: none;
+}
+
+.declText {
+    margin: 0 0 10px;
+    font-weight: 750;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.declActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.declRepeat {
+    font-size: 12px;
+    border-color: color-mix(in oklab, var(--milestone) 55%, var(--border));
+}
+
+/* ================================================================
+   Check-in: a header and one panel per question
+   ================================================================ */
+.checkinHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkinTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.checkinPanel {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+}
+
+.checkinPanelHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+
+.checkinPanelHead .checkinLabel {
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.checkinQ {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.energyWrap {
+    display: inline-grid;
+    gap: 4px;
+    justify-self: start;
+}
+
+.energyScale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+}
+
+.checkin .checkinHelp {
+    font-size: 12px;
 }

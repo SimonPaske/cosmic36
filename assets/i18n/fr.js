@@ -446,7 +446,7 @@ export default {
     "aria.partner": "paire du jour",
     "aria.mirrors": "reflète le jour {day}",
     "aria.echoesOn": "écho au jour {day}",
-    "decl.saved": "Épinglée. Elle restera en haut chaque jour.",
+    "decl.saved": "Épinglée. Elle apparaîtra au-dessus de votre note les jours qui la demandent.",
     "decl.needNote": "Écrivez d’abord votre phrase dans la note.",
     "decl.label": "Votre déclaration",
     "decl.pinned": "Épinglée ✓",
@@ -481,6 +481,13 @@ export default {
     "hint.declare": "Écrivez la phrase que vous répéterez pendant 36 jours.",
     "checkin.title": "Bilan",
     "checkin.energy": "Énergie",
+    "decl.pinnedOn": "Épinglée le jour 1",
+    "decl.repeated": "Ajoutée ✓",
+    "decl.repeat": "Répéter dans la note",
+    "checkin.high": "élevée",
+    "checkin.low": "faible",
+    "checkin.bodyQ": "Un mot pour ce que vous ressentez",
+    "checkin.energyQ": "Combien en avez-vous ?",
     "checkin.body": "Corps",
     "checkin.energyValue": "Énergie {n} sur 5",
     "checkin.word.tense": "tendu",
@@ -611,7 +618,7 @@ export default {
     "memo.quality.auto": "Auto (haute précision dans toutes les langues)",
     "memo.quality.standard": "Standard — rapide, environ 80 Mo",
     "memo.quality.high": "Haute précision — environ 620 Mo, idéal sur les appareils récents",
-    "checkin.help": "Un bilan privé : comment est votre énergie, et que dit votre corps ? Il ne marque pas la journée. Sur 36 jours, la courbe d’énergie montre si vous vous sentez différent en émettant et en recevant."
+    "checkin.help": "Privé. Ne marque pas le jour."
   },
   guidance: {
     "1": "Déclarez ce que vous voulez, clairement et simplement.",
@@ -681,7 +688,8 @@ export default {
       { "label": "◆ Jours d’ancrage (3, 6, 9, 12, 15, 18).", "text": "Des jours pour agir. Chacun demande une action nette au service de votre déclaration. Écrivez-la en une ligne dans « Action du jour » et touchez Fait. Chaque ancrage a son écho 18 jours plus tard." },
     { "label": "◎ Jours d’écho (21, 24, 27, 30, 33, 36).", "text": "Des jours pour remarquer. Chacun reflète l’ancrage de 18 jours plus tôt : le jour 21 fait écho au jour 3, le 24 au 6, et ainsi de suite. L’app montre ce que vous avez fait alors et demande : est-ce revenu ? Revenu, en partie ou pas encore." },
     { "label": "● Jours réguliers (tous les autres).", "text": "Des jours pour répéter. Faites votre petite répétition quotidienne, touchez Répété et respirez. Leur constance tranquille donne leur poids aux ancrages et aux échos." },
-    { "label": "✦ Jalons (1, 18, 19, 36).", "text": "Les quatre tournants, marqués d’un anneau doré. Jour 1, Déclarer : écrivez votre phrase et épinglez-la ; elle reste en haut chaque jour. Jour 18, Bascule : le dernier ancrage ; répétez tout et laissez partir l’émission. Jour 19, Recevoir : commencez à écouter ce qui répond. Jour 36, Clôture : gardez ce qui s’est révélé vrai, laissez le reste." },
+    { "label": "✦ Jalons (1, 18, 19, 36).", "text": "Les quatre tournants, marqués d’un anneau doré. Jour 1, Déclarer : écrivez votre phrase et épinglez-la. Les jours suivants, elle se trouve au-dessus de votre note : ouverte les jours d’ancrage et d’écho et le jour 19, repliée les jours réguliers (touchez pour l’ouvrir). Jour 18, Bascule : le dernier ancrage ; répétez tout et laissez partir l’émission. Jour 19, Recevoir : commencez à écouter ce qui répond. Jour 36, Clôture : gardez ce qui s’est révélé vrai, laissez le reste." },
+    { "label": "Check-in.", "text": "Sous votre note : votre niveau d’énergie (1 faible, 5 élevée) et un mot pour votre corps. C’est privé, cela ne marque pas le jour et alimente « Mon ressenti »." },
       { "label": "Si vous manquez des jours.", "text": "Rien ne casse. Reprenez quand vous voulez. Si vous vous êtes absenté, vous pouvez repartir à neuf au prochain Jour 1 ou Jour 18, et l’app vous le proposera." },
       { "label": "Votre vie privée.", "text": "Vos notes, check-ins et mémos vocaux restent sur cet appareil, sauf si vous choisissez de les sauvegarder. Les mémos vocaux sont aussi transcrits sur cet appareil." }
     ]

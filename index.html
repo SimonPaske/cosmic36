@@ -203,10 +203,6 @@
       <!-- LEFT -->
       <section data-i18n-attr="aria-label:attr.todayGuidanceAndWriting.arialabel" aria-label="Today guidance and writing">
        <section data-i18n-attr="aria-label:attr.todayCard.arialabel" aria-label="Today guidance" class="today light" id="todayCard">
-        <p class="declLine" hidden="" id="declLine">
-         <span aria-hidden="true" class="declStar">✦</span>
-         <span class="declText" id="declText"></span>
-        </p>
         <div class="dayKind" id="dayKind">
         </div>
         <header class="todayTop">
@@ -284,6 +280,22 @@
          <p class="echoMirrorAsk" id="echoMirrorAsk">
          </p>
         </aside>
+        <!-- Declaration: folds above the note; opens by itself on anchor/echo days and Day 19 -->
+        <div class="declBox" hidden="" id="declBox">
+         <button aria-controls="declBody" aria-expanded="false" class="declBar" id="declBar" type="button">
+          <span aria-hidden="true" class="declStar">✦</span>
+          <span data-i18n="decl.label" class="declTitle">Your declaration</span>
+          <span class="declPeek" id="declPeek"></span>
+          <span aria-hidden="true" class="declChev">⌄</span>
+         </button>
+         <div class="declBody" hidden="" id="declBody">
+          <p class="declText" id="declText"></p>
+          <div class="declActions">
+           <button class="btn declRepeat" id="declRepeat" type="button">Repeat in note</button>
+           <span data-i18n="decl.pinnedOn" class="tiny">Pinned on Day 1</span>
+          </div>
+         </div>
+        </div>
         <label class="noteLabel" for="noteBox" id="notePrompt">
          Mindful note
         </label>
@@ -321,22 +333,37 @@
         </div>
        </section>
        <section data-i18n-attr="aria-label:checkin.title" aria-label="Check-in" class="checkin" hidden="" id="checkinRow">
-        <p data-i18n="checkin.help" class="tiny checkinHelp">
-         A private check-in: how is your energy, and what does your body say? It doesn't mark the day. Over 36 days, the energy line shows whether you feel different while sending and receiving.
-        </p>
-        <div class="checkinGroup">
-         <span data-i18n="checkin.energy" class="checkinLabel" id="energyLabel">Energy</span>
-         <div aria-labelledby="energyLabel" class="energyDots" id="energyDots" role="radiogroup">
+        <div class="checkinHead">
+         <h3 data-i18n="checkin.title" class="checkinTitle">Check-in</h3>
+         <button data-i18n="feel.button" class="btn feelBtn" id="feelBtn" type="button">
+          How I felt
+         </button>
+        </div>
+        <div class="checkinPanel">
+         <div class="checkinPanelHead">
+          <span data-i18n="checkin.energy" class="checkinLabel" id="energyLabel">Energy</span>
+          <span data-i18n="checkin.energyQ" class="checkinQ">How much do you have?</span>
+         </div>
+         <div class="energyWrap">
+          <div aria-labelledby="energyLabel" class="energyDots" id="energyDots" role="radiogroup">
+          </div>
+          <div aria-hidden="true" class="energyScale">
+           <span data-i18n="checkin.low">low</span>
+           <span data-i18n="checkin.high">high</span>
+          </div>
          </div>
         </div>
-        <div class="checkinGroup">
-         <span data-i18n="checkin.body" class="checkinLabel" id="bodyLabel">Body</span>
+        <div class="checkinPanel">
+         <div class="checkinPanelHead">
+          <span data-i18n="checkin.body" class="checkinLabel" id="bodyLabel">Body</span>
+          <span data-i18n="checkin.bodyQ" class="checkinQ">One word for how it feels</span>
+         </div>
          <div aria-labelledby="bodyLabel" class="bodyWords" id="bodyWords" role="radiogroup">
          </div>
         </div>
-        <button data-i18n="feel.button" class="btn feelBtn" id="feelBtn" type="button">
-         How I felt
-        </button>
+        <p data-i18n="checkin.help" class="tiny checkinHelp">
+         Private. It doesn't mark the day.
+        </p>
        </section>
        <!-- COMPLETE WRITING (collapsible) -->
        <section data-i18n-attr="aria-label:attr.extrasWrap.arialabel" aria-label="Complete writing sections" hidden="" id="extrasWrap">
