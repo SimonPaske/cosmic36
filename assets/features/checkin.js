@@ -35,11 +35,26 @@ function build(state, onChange) {
   return true;
 }
 
+let unfolded = false;
+
+/** Silent: the check-in folds into one line until tapped. */
+function renderFold(state) {
+  const row = $("checkinRow");
+  const toggle = $("checkinToggle");
+  if (!row || !toggle) return;
+  const silent = state.density === "silent";
+  const folded = silent && !unfolded;
+  toggle.hidden = !silent;
+  toggle.setAttribute("aria-expanded", String(!folded));
+  row.classList.toggle("isFolded", folded);
+}
+
 export function renderCheckin(state) {
   const row = $("checkinRow");
   if (!row) return;
   row.hidden = !state.cycle || !state.dayKey;
   if (row.hidden) return;
+  renderFold(state);
 
   const energy = Number(state.cycle.energy?.[state.dayKey] || 0);
   const body = state.cycle.body?.[state.dayKey] || "";
@@ -59,6 +74,10 @@ export function renderCheckin(state) {
 
 export function initCheckin(state, { persist, afterChange }) {
   if (built) return;
+  $("checkinToggle")?.addEventListener("click", () => {
+    unfolded = !unfolded;
+    renderFold(state);
+  });
   built = build(state, (field, value) => {
     if (!state.cycle || !state.dayKey) return;
     const map = (state.cycle[field] ||= {});

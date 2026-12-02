@@ -7,8 +7,6 @@ export function applyLayout(state) {
   if (layoutBtn) layoutBtn.textContent = state.layout === "desktop" ? t("layout.mobile") : t("layout.desktop");
   const lifeAside = $("lifeAside");
   if (lifeAside) lifeAside.hidden = state.layout !== "desktop";
-  const swipeHint = $("swipeHint");
-  if (swipeHint) swipeHint.style.display = state.layout === "desktop" ? "none" : "flex";
 }
 
 export function applyExperience(state) {

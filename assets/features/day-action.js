@@ -140,7 +140,9 @@ export function renderDeclaration(state) {
   if (!mode) return;
   const day = state.dayInCycle;
   const choice = todaysChoice(state);
-  const open = editing || (choice ?? (mode === "pattern" ? declarationOpensOn(day) : false));
+  // Silent keeps it folded unless you open it yourself.
+  const auto = mode === "pattern" && state.density !== "silent" ? declarationOpensOn(day) : false;
+  const open = editing || (choice ?? auto);
   $("declBar").setAttribute("aria-expanded", String(open));
   $("declBody").hidden = !open;
   $("declPeek").textContent = text || t("decl.empty");

@@ -24,9 +24,60 @@ function ensureProgressBarMount() {
   historySectionEl = $("historySection");
 }
 
+/** The thin 36-day strip under the top bar: past, today, anchors, echoes, milestones. */
+export function renderStrip(state) {
+  const strip = $("dayStrip");
+  if (!strip) return;
+  const today = state.dayInCycle ?? 0;
+  const done = (today && state.cycle?.done) || {};
+  let html = "";
+  for (let d = 1; d <= CYCLE_DAYS; d++) {
+    // Strip-only class names (s-*), so card styles like .today or .anchor never apply.
+    const type = getDayType(d);
+    const cls = [`s-${type === "light" ? "st" : type === "anchor" ? "an" : "ec"}`, d < today ? "s-past" : "", d === today ? "s-now" : "", done[String(d)] ? "s-done" : "", milestoneFor(d) ? "s-ms" : ""].filter(Boolean).join(" ");
+    html += `<i class="${cls}"></i>`;
+  }
+  strip.innerHTML = html;
+  strip.classList.toggle("isWaiting", !today);
+}
+
+/** Grid · Wheel · Rhythm tabs inside "Your pattern" (same setting as Settings → Progress view). */
+export function initViewTabs(state, { saveSettings, onChange }) {
+  const tabs = $("viewTabs");
+  if (!tabs) return;
+  tabs.addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-view]");
+    if (!tab || tab.dataset.view === state.progressView) return;
+    state.progressView = tab.dataset.view;
+    saveSettings?.(state);
+    const select = $("progressView");
+    if (select) select.value = state.progressView;
+    onChange?.();
+  });
+  tabs.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const list = [...tabs.querySelectorAll("[data-view]")];
+    const i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = list[(i + (event.key === "ArrowRight" ? 1 : list.length - 1)) % list.length];
+    next.focus();
+    next.click();
+  });
+}
+
+function renderTabs(view) {
+  document.querySelectorAll("#viewTabs [data-view]").forEach((tab) => {
+    const on = tab.dataset.view === view;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+  });
+}
+
 export function renderProgressBar(state, store, { onSelectDay } = {}) {
   ensureProgressBarMount();
   const view = state.progressView || "overview";
+  renderTabs(view);
+  renderStrip(state);
   if (progressSectionEl && historySectionEl) {
     progressSectionEl.hidden = view === "history";
     historySectionEl.hidden = view !== "history";
@@ -129,18 +180,23 @@ function computeCurrentStreak(state, today) {
   return streak;
 }
 
+/** Longest run, by the same gentle rule as the current run: up to two missed
+ *  days in a row are carried; the third resets it. So current ≤ best always. */
 function computeBestStreak(state, today) {
   let best = 0;
   let run = 0;
+  let missRun = 0;
   for (let d = 1; d <= today; d++) {
     if (state.cycle?.done?.[String(d)]) {
       run += 1;
+      missRun = 0;
       if (run > best) best = run;
     } else {
-      run = 0;
+      missRun += 1;
+      if (missRun >= 3) run = 0;
     }
   }
-  return best;
+  return Math.max(best, computeCurrentStreak(state, today));
 }
 
 function countWords(text) {
@@ -199,7 +255,7 @@ function renderHistory(state, store, { onSelectDay } = {}) {
   if (streakBestEl) streakBestEl.textContent = t("streak.best", { n: streakBest });
   if (markedCountEl) markedCountEl.textContent = t("streak.marked", { n: doneCount });
   const streakCountBig = $("streakCountBig");
-  if (streakCountBig) streakCountBig.textContent = `${streakNow} / 36`;
+  if (streakCountBig) streakCountBig.textContent = `${doneCount} / 36`; // days marked: a missed day never resets it
   const streakSub = $("streakSub");
   if (streakSub) {
     streakSub.textContent = streakNow >= 7 ? t("streak.fullWeek") : t("streak.keepRhythm");

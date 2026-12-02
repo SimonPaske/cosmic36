@@ -77,7 +77,7 @@ const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (ch) => ESCA
  * `paragraphs` is a list of { label, text } (label shown in bold). `body` is
  * the older plain-text form: paragraphs separated by blank lines.
  */
-export function openTooltip(anchorEl, { title, body, paragraphs: items, guide }) {
+export function openTooltip(anchorEl, { title, body, paragraphs: items, guide, graphics = "" }) {
   closeTooltip();
 
   const tip = document.createElement("div");
@@ -103,6 +103,7 @@ export function openTooltip(anchorEl, { title, body, paragraphs: items, guide })
     <div class="tooltipInner">
       <div class="tooltipTitle">${escapeHtml(title)}</div>
       ${guideHtml}
+      ${graphics}
       <div class="tooltipBody">${paragraphs}</div>
     </div>
   `;
@@ -117,7 +118,9 @@ export function openTooltip(anchorEl, { title, body, paragraphs: items, guide })
   tip.style.bottom = "";
   tip.style.transform = "";
 
-  const mobile = isMobile();
+  // Long help (with infographics) opens as a sheet that scrolls inside itself on
+  // every screen size; next to the button it would close as soon as the page scrolls.
+  const mobile = isMobile() || !!graphics;
 
   if (mobile) {
     tip.classList.add("tooltip--mobile");

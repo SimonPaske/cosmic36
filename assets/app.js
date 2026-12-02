@@ -7,6 +7,7 @@ import { loadSettings, saveSettings } from "./settings/settings.js";
 import { applyLayout, applyExperience, applyAppearance } from "./features/layout.js";
 import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
 import { initPause, renderPauseButton } from "./features/pause.js";
+import { initViewTabs } from "./features/progress.js";
 import { initCheckin, renderCheckin } from "./features/checkin.js";
 import { initFeelings, renderEnergyChip } from "./features/feelings.js";
 import { initDayAction, initDeclaration, renderDayKind, renderDeclaration } from "./features/day-action.js";
@@ -183,6 +184,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   const notesApi = initNotes(state, store, { renderProgressBar: renderProgress, renderAside, render: renderAll });
   initEchoMirror(state);
   initPause(state, { saveSettings });
+  initViewTabs(state, { saveSettings, onChange: renderProgress });
+  // "⋯ More" closes after a choice, and when tapping elsewhere.
+  const moreMenu = document.getElementById("moreMenu");
+  if (moreMenu) {
+    moreMenu.addEventListener("click", (event) => {
+      if (event.target.closest(".moreList button")) moreMenu.open = false;
+    });
+    document.addEventListener("click", (event) => {
+      if (moreMenu.open && !moreMenu.contains(event.target)) moreMenu.open = false;
+    });
+  }
   initCheckin(state, {
     persist: notesApi.persistCycle,
     afterChange: () => {

@@ -34,47 +34,28 @@
   </div>
   <header class="container appHeader">
    <div class="brand">
-    <h1 data-i18n="html.cosmic36MdashToday">
-     Cosmic 36 &mdash; Today
-    </h1>
-    <p data-i18n="header.subLine" id="subLine">
-     One screen. One day. One note.
-    </p>
+    <h1 data-i18n="html.cosmic36">Cosmic 36</h1>
+    <p class="topMeta"><span id="headerTitle">Day — / 36</span><span aria-hidden="true" class="topSep" id="topSep"> · </span><span id="headerPhaseShort"></span></p>
    </div>
    <nav data-i18n-attr="aria-label:attr.appActions.arialabel" aria-label="App actions" class="headerActions">
-    <button class="topBtn" id="layoutBtn" type="button">
-     Desktop view
-    </button>
-    <button data-i18n="html.openReview" aria-controls="reviewDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openReview" type="button">
-     Review notes
-    </button>
-    <button data-i18n="html.openSettings" aria-controls="settingsDialog" aria-expanded="false" aria-haspopup="dialog" class="topBtn" id="openSettings" type="button">
-     Settings
-    </button>
+    <button data-i18n-attr="aria-label:html.openReview;title:html.openReview" aria-label="Review notes" title="Review notes" aria-controls="reviewDialog" aria-expanded="false" aria-haspopup="dialog" class="iconBtn" id="openReview" type="button"><span aria-hidden="true">☰</span></button>
+    <button data-i18n-attr="aria-label:html.openSettings;title:html.openSettings" aria-label="Settings" title="Settings" aria-controls="settingsDialog" aria-expanded="false" aria-haspopup="dialog" class="iconBtn" id="openSettings" type="button"><span aria-hidden="true">⚙</span></button>
    </nav>
   </header>
   <main class="container">
    <article data-i18n-attr="aria-label:attr.todayOverview.arialabel" aria-label="Today overview" class="card">
-    <header class="cardHeader">
-     <h2 id="headerTitle">
-      Day &mdash; / 36
-     </h2>
-     <p id="headerPhase">
-      Open Settings and enter your date of birth.
-     </p>
-     <div data-i18n-attr="aria-label:attr.chipRow.arialabel" aria-label="Today badges" class="chips" id="chipRow">
+
+
+
+    <!-- Thin 36-day strip: where you are, and what's next -->
+    <section data-i18n-attr="aria-label:strip.aria" aria-label="Your 36 days at a glance" class="stripSection" id="stripSection">
+     <div aria-hidden="true" class="dayStrip" id="dayStrip"></div>
+     <div class="stripRow">
+      <span id="stripNext"></span>
+      <a class="stripAll" data-i18n="strip.all" href="#patternSection" id="stripAll">All 36 days ↓</a>
      </div>
-     <!-- Pattern start callout row -->
-     <div data-i18n-attr="aria-label:attr.patternStartRow.arialabel" aria-label="Pattern start row" class="patternRow">
-      <div class="patternChipWrap">
-       <div class="patternChip" id="patternLine">
-       </div>
-       <button data-i18n-attr="aria-label:attr.patternInfoBtn.arialabel" aria-label="Pattern info" class="miniInfoBtn" id="patternInfoBtn" type="button">
-        ⓘ
-       </button>
-      </div>
-     </div>
-     <!-- Returning on a start day after a break: offer a fresh Day 1 -->
+    </section>
+    <!-- Returning on a start day after a break: offer a fresh Day 1 -->
      <div data-i18n-attr="aria-label:attr.restartOffer.arialabel" aria-label="Start a new pattern" class="restartOffer" hidden="" id="restartOffer" role="region">
       <p class="restartOfferText" id="restartOfferText">
       </p>
@@ -87,125 +68,14 @@
        </button>
       </div>
      </div>
-    </header>
-    <!-- PROGRESS (36 days) -->
-    <section data-i18n-attr="aria-label:attr.progressSection.arialabel" aria-label="Pattern progress" class="progressSection" id="progressSection">
-     <div class="progressHead">
-      <div data-i18n="html.patternProgress" class="progressTitle">
-       Pattern progress
-      </div>
-      <div class="progressMeta" hidden="" id="reminderMeta">
-      </div>
-     </div>
-     <div data-i18n-attr="aria-label:attr.progressBar.arialabel" aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
-     </div>
-     <div class="progressCircle" hidden="" id="progressCircle">
-     </div>
-     <div aria-hidden="true" class="progressLegend">
-      <span class="legendItem">
-       <span class="legendDot anchor">
-       </span>
-       <span data-i18n="html.anchor">Anchor</span>
-      </span>
-      <span class="legendItem">
-       <span class="legendDot echo">
-       </span>
-       <span data-i18n="html.echo">Echo</span>
-      </span>
-      <span class="legendItem">
-       <span class="legendDot light">
-       </span>
-       <span data-i18n="html.light">Steady</span>
-      </span>
-      <span class="legendItem">
-       <span class="legendDot milestone">
-       </span>
-       <span data-i18n="legend.milestone">Milestone</span>
-      </span>
-      <span class="legendItem">
-       <span class="legendDot done">
-       </span>
-       <span data-i18n="html.marked">Marked</span>
-      </span>
-     </div>
-    </section>
-    <section data-i18n-attr="aria-label:attr.historySection.arialabel" aria-label="Streak and recent history" class="historySection" hidden="" id="historySection">
-     <div class="historyHead">
-      <div data-i18n="html.streakAmpHistory" class="historyTitle">
-       Streak &amp; history
-      </div>
-      <div class="historyStats">
-       <span id="streakNow">
-        Streak: &mdash;
-       </span>
-       <span id="streakBest">
-        Best: &mdash;
-       </span>
-       <span id="markedCount">
-        Marked: &mdash;
-       </span>
-      </div>
-     </div>
-     <div class="historyHero">
-      <div class="streakBadge" aria-hidden="true">
-       <span class="streakBadgeIcon">
-        🪷
-       </span>
-      </div>
-      <div class="streakHeroText">
-       <div class="streakHeroCount" id="streakCountBig">
-        &mdash;
-       </div>
-       <div data-i18n="html.36DayStreak" class="streakHeroLabel">
-        36-day streak
-       </div>
-       <div class="tiny" id="streakSub">
-        Keep the rhythm.
-       </div>
-      </div>
-     </div>
-     <div class="historyMetrics">
-      <div class="metricCard">
-       <div data-i18n="html.timeInApp" class="metricLabel">
-        Time in app
-       </div>
-       <div class="metricValue" id="timeInApp">
-        &mdash;
-       </div>
-      </div>
-      <div class="metricCard">
-       <div data-i18n="html.wordsWritten" class="metricLabel">
-        Words written
-       </div>
-       <div class="metricValue" id="wordsWritten">
-        &mdash;
-       </div>
-      </div>
-      <div class="metricCard">
-       <div data-i18n="html.notesLeft" class="metricLabel">
-        Notes left
-       </div>
-       <div class="metricValue" id="notesLeft">
-        &mdash;
-       </div>
-      </div>
-     </div>
-     <div class="energyLine" hidden="" id="energyLine">
-     </div>
-     <div class="historyRow" id="historyRow" role="list">
-     </div>
-     <div data-i18n="html.tapAPastDayTo" class="tiny">
-      Tap a past day to view notes and spot gaps.
-     </div>
-    </section>
     <div class="cardBody">
      <div class="layout">
       <!-- LEFT -->
       <section data-i18n-attr="aria-label:attr.todayGuidanceAndWriting.arialabel" aria-label="Today guidance and writing">
        <section data-i18n-attr="aria-label:attr.todayCard.arialabel" aria-label="Today guidance" class="today light" id="todayCard">
-        <div class="dayKind" id="dayKind">
-        </div>
         <header class="todayTop">
+         <div class="dayKind" id="dayKind">
+         </div>
          <h3 id="bigDay">
           Day &mdash;
           <small>
@@ -223,6 +93,7 @@
         <p class="guidance" id="guidanceLine">
          &mdash;
         </p>
+        <p class="whyLine" hidden="" id="whyLine"></p>
         <p class="hint" id="hintLine">
          &mdash;
         </p>
@@ -309,6 +180,7 @@
          Mindful note
         </label>
         <textarea data-i18n-attr="placeholder:attr.noteBox.placeholder" id="noteBox" placeholder="What did I do? What did I notice? What will I carry forward?" rows="6"></textarea>
+        <div class="starters" hidden="" id="starters"></div>
         <p aria-live="polite" class="micLive" hidden="" id="micLive">
         </p>
         <div aria-label="Voice memos" data-i18n-attr="aria-label:memo.listAria" class="memoList" hidden="" id="memoList" role="list">
@@ -329,6 +201,9 @@
           <button data-i18n="pause.button" class="btn pauseBtn" id="pauseBtn" type="button">
            Pause · 1 min
           </button>
+          <details class="moreMenu" id="moreMenu">
+           <summary class="btn moreBtn" data-i18n="more.button">⋯ More</summary>
+           <div class="moreList">
           <button aria-expanded="false" class="btn" id="expandBtn" type="button">
            Expand
           </button>
@@ -338,10 +213,18 @@
           <button data-i18n="html.clearNoteBtn" class="btn" id="clearNoteBtn" type="button">
            Clear
           </button>
+           </div>
+          </details>
          </div>
         </div>
        </section>
+       <div class="quoteSlot" id="quoteSlotWriting"></div>
        <section data-i18n-attr="aria-label:checkin.title" aria-label="Check-in" class="checkin" hidden="" id="checkinRow">
+        <button aria-expanded="false" class="checkinToggle" hidden="" id="checkinToggle" type="button">
+         <b data-i18n="checkin.title">Check-in</b>
+         <span data-i18n="checkin.foldHint" class="tiny">Energy · Body</span>
+         <span aria-hidden="true">›</span>
+        </button>
         <div class="checkinHead">
          <h3 data-i18n="checkin.title" class="checkinTitle">Check-in</h3>
          <button data-i18n="feel.button" class="btn feelBtn" id="feelBtn" type="button">
@@ -469,8 +352,139 @@
          </div>
         </details>
        </section>
+       <div class="quoteSlot" id="quoteSlotEnd"></div>
       </section>
       <!-- RIGHT (Desktop aside) -->
+      <!-- YOUR PATTERN: grid / wheel / rhythm + facts (below on phones, right column on desktop) -->
+      <section data-i18n-attr="aria-label:pattern.title" aria-label="Your pattern" class="patternSection" id="patternSection">
+       <div class="patternHead">
+        <h2 data-i18n="pattern.title" class="patternTitle">Your pattern</h2>
+        <button data-i18n-attr="aria-label:attr.patternInfoBtn.arialabel" aria-label="Pattern info" class="miniInfoBtn" id="patternInfoBtn" type="button">
+         ⓘ
+        </button>
+       </div>
+       <div data-i18n-attr="aria-label:view.label" aria-label="Show" class="viewTabs" id="viewTabs" role="tablist">
+        <button aria-selected="true" class="viewTab" data-view="overview" data-i18n="view.grid" role="tab" type="button">Grid</button>
+        <button aria-selected="false" class="viewTab" data-view="circle" data-i18n="view.wheel" role="tab" type="button">Wheel</button>
+        <button aria-selected="false" class="viewTab" data-view="history" data-i18n="view.rhythm" role="tab" type="button">Rhythm</button>
+       </div>
+    <!-- PROGRESS (36 days) -->
+    <section data-i18n-attr="aria-label:attr.progressSection.arialabel" aria-label="Pattern progress" class="progressSection" id="progressSection">
+     <div class="progressHead">
+      <div data-i18n="html.patternProgress" class="progressTitle">
+       Pattern progress
+      </div>
+      <div class="progressMeta" hidden="" id="reminderMeta">
+      </div>
+     </div>
+     <div data-i18n-attr="aria-label:attr.progressBar.arialabel" aria-label="Pattern day buttons" class="progressBar" id="progressBar" role="navigation">
+     </div>
+     <div class="progressCircle" hidden="" id="progressCircle">
+     </div>
+     <div aria-hidden="true" class="progressLegend">
+      <span class="legendItem">
+       <span class="legendDot anchor">
+       </span>
+       <span data-i18n="html.anchor">Anchor</span>
+      </span>
+      <span class="legendItem">
+       <span class="legendDot echo">
+       </span>
+       <span data-i18n="html.echo">Echo</span>
+      </span>
+      <span class="legendItem">
+       <span class="legendDot light">
+       </span>
+       <span data-i18n="html.light">Steady</span>
+      </span>
+      <span class="legendItem">
+       <span class="legendDot milestone">
+       </span>
+       <span data-i18n="legend.milestone">Milestone</span>
+      </span>
+      <span class="legendItem">
+       <span class="legendDot done">
+       </span>
+       <span data-i18n="html.marked">Marked</span>
+      </span>
+     </div>
+    </section>
+    <section data-i18n-attr="aria-label:attr.historySection.arialabel" aria-label="Streak and recent history" class="historySection" hidden="" id="historySection">
+     <div class="historyHead">
+      <div data-i18n="html.streakAmpHistory" class="historyTitle">
+       Streak &amp; history
+      </div>
+      <div class="historyStats">
+       <span id="streakNow">
+        Streak: &mdash;
+       </span>
+       <span id="streakBest">
+        Best: &mdash;
+       </span>
+       <span id="markedCount">
+        Marked: &mdash;
+       </span>
+      </div>
+     </div>
+     <div class="historyHero">
+      <div class="streakBadge" aria-hidden="true">
+       <span class="streakBadgeIcon">
+        🪷
+       </span>
+      </div>
+      <div class="streakHeroText">
+       <div class="streakHeroCount" id="streakCountBig">
+        &mdash;
+       </div>
+       <div data-i18n="html.36DayStreak" class="streakHeroLabel">
+        days marked of 36
+       </div>
+       <div class="tiny" id="streakSub">
+        Keep the rhythm.
+       </div>
+      </div>
+     </div>
+     <div class="historyMetrics">
+      <div class="metricCard">
+       <div data-i18n="html.timeInApp" class="metricLabel">
+        Time in app
+       </div>
+       <div class="metricValue" id="timeInApp">
+        &mdash;
+       </div>
+      </div>
+      <div class="metricCard">
+       <div data-i18n="html.wordsWritten" class="metricLabel">
+        Words written
+       </div>
+       <div class="metricValue" id="wordsWritten">
+        &mdash;
+       </div>
+      </div>
+      <div class="metricCard">
+       <div data-i18n="html.notesLeft" class="metricLabel">
+        Notes left
+       </div>
+       <div class="metricValue" id="notesLeft">
+        &mdash;
+       </div>
+      </div>
+     </div>
+     <div class="energyLine" hidden="" id="energyLine">
+     </div>
+     <div class="historyRow" id="historyRow" role="list">
+     </div>
+     <div data-i18n="html.tapAPastDayTo" class="tiny">
+      Tap a past day to view notes and spot gaps.
+     </div>
+    </section>
+       <p class="patternDesc" id="headerPhase">
+       </p>
+       <div class="patternChip" id="patternLine">
+       </div>
+       <div data-i18n-attr="aria-label:attr.chipRow.arialabel" aria-label="Today badges" class="chips factTiles" id="chipRow">
+       </div>
+      </section>
       <aside data-i18n-attr="aria-label:attr.lifeAside.arialabel" aria-label="Life snapshot" class="asideCard" hidden="" id="lifeAside">
        <h2 data-i18n="html.lifeOnEarth">
         Life on Earth
@@ -564,6 +578,12 @@
       <div data-i18n="appearance.atmosphereHelp" class="tiny">
        A soft background colour that follows the day: warm on anchor days, cool on echo days.
       </div>
+     </div>
+     <div class="field">
+      <span data-i18n="appearance.layout" class="fieldLabel">Layout</span>
+      <button class="topBtn" id="layoutBtn" type="button">
+     Desktop view
+    </button>
      </div>
     </section>
     <section data-i18n-attr="aria-label:attr.identity.arialabel" aria-label="Identity" class="settingsGroup">

@@ -3690,3 +3690,690 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
     border-color: var(--milestone);
     background: color-mix(in oklab, var(--milestone) 22%, var(--panel2));
 }
+
+/* ================================================================
+   Calmer layout: today first, the overview after
+   ================================================================ */
+/* Slim top bar */
+.appHeader {
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.brand h1 {
+    font-size: 17px;
+}
+
+.topMeta {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.topSep[hidden] {
+    display: none;
+}
+
+.headerActions {
+    gap: 8px;
+    align-items: center;
+}
+
+.iconBtn {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.iconBtn:hover,
+.iconBtn:focus-visible {
+    border-color: color-mix(in oklab, var(--text) 40%, var(--border));
+}
+
+.fieldLabel {
+    display: block;
+    font-weight: 850;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+/* Thin 36-day strip */
+.stripSection {
+    padding: 12px 14px 4px;
+}
+
+.dayStrip {
+    display: grid;
+    grid-template-columns: repeat(36, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.dayStrip i {
+    height: 9px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--lightSolid) 22%, var(--panel2));
+}
+
+.dayStrip i.s-an {
+    background: color-mix(in oklab, var(--anchorSolid) 45%, var(--panel2));
+}
+
+.dayStrip i.s-ec {
+    background: color-mix(in oklab, var(--echoSolid) 45%, var(--panel2));
+}
+
+.dayStrip i.s-past {
+    opacity: .45;
+}
+
+.dayStrip i.s-done {
+    opacity: 1;
+    box-shadow: inset 0 -3px 0 color-mix(in oklab, var(--ok) 80%, transparent);
+}
+
+.dayStrip i.s-now {
+    opacity: 1;
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+    height: 11px;
+    margin-top: -1px;
+}
+
+.dayStrip.isWaiting i {
+    opacity: .55;
+}
+
+.stripRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+#stripNext {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stripAll {
+    color: var(--text);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.stripAll:hover {
+    text-decoration: underline;
+}
+
+.restartOffer {
+    margin: 8px 14px 0;
+}
+
+/* Today card: kind + status in one row; the big number only before a pattern */
+.todayTop {
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.todayTop .dayKind {
+    margin: 0;
+    flex: 1 1 auto;
+}
+
+.today:not(.isWaiting) #bigDay {
+    display: none;
+}
+
+.today.isWaiting #bigDay {
+    order: 3;
+    flex-basis: 100%;
+}
+
+.today .guidance {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.whyLine {
+    position: relative;
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--text) 6%, transparent);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.whyLine[hidden],
+.swipeHint[hidden],
+.starters[hidden] {
+    display: none;
+}
+
+html[data-layout="desktop"] .swipeHint {
+    display: none;
+}
+
+/* Writing tools: Record, Pause, ⋯ More */
+.moreMenu {
+    position: relative;
+}
+
+.moreMenu > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.moreMenu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.moreList {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 20;
+    display: grid;
+    gap: 6px;
+    min-width: 190px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    box-shadow: var(--shadowStrong);
+}
+
+.moreList .btn {
+    width: 100%;
+    text-align: left;
+}
+
+/* Supportive: starter questions */
+.starters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.starter {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px dashed color-mix(in oklab, var(--text) 30%, var(--border));
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.starter:hover,
+.starter:focus-visible {
+    color: var(--text);
+    border-style: solid;
+}
+
+/* Quote of the day outside the card */
+.quoteSlot:empty {
+    display: none;
+}
+
+.quoteSlot .insight {
+    margin-top: 0;
+    background: transparent;
+    border-style: dashed;
+}
+
+#quoteSlotEnd {
+    margin-top: 6px;
+}
+
+/* Check-in: one card, a divider between the two questions */
+.checkin {
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+}
+
+.checkinPanel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.checkinPanel + .checkinPanel {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.checkinToggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.checkinToggle .tiny {
+    flex: 1;
+}
+
+.checkinToggle[hidden] {
+    display: none;
+}
+
+.checkinToggle[aria-expanded="true"] span[aria-hidden] {
+    transform: rotate(90deg);
+}
+
+.checkin.isFolded > :not(.checkinToggle) {
+    display: none;
+}
+
+html[data-density="silent"] .checkin:not(.isFolded) .checkinHead .checkinTitle {
+    display: none;
+}
+
+/* Your pattern: tabs, grid / wheel / rhythm, facts */
+.patternSection {
+    display: grid;
+    gap: 12px;
+    padding: 16px 14px 6px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 12px;
+}
+
+.patternHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.patternTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.viewTabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    justify-self: start;
+}
+
+.viewTab {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.viewTab[aria-selected="true"] {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.patternSection .progressSection {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.patternSection .progressTitle {
+    display: none;
+}
+
+.patternSection .historySection {
+    margin: 0;
+}
+
+.patternSection .progressLegend {
+    gap: 4px 12px;
+}
+
+.patternSection .legendItem {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    gap: 6px;
+}
+
+.patternDesc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.patternSection .patternChip {
+    font-size: 13px;
+}
+
+.factTiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.factTiles .chip {
+    border-radius: 12px;
+    justify-content: flex-start;
+}
+
+.factTiles .chip[hidden] {
+    display: none;
+}
+
+/* Wheel: only today's pair stands out */
+.circlePair {
+    stroke: color-mix(in oklab, var(--text) 7%, transparent);
+}
+
+/* Desktop: today and writing on the left, your pattern on the right */
+html[data-layout="desktop"] .layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+}
+
+html[data-layout="desktop"] .patternSection {
+    position: sticky;
+    top: 12px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 16px;
+}
+
+#lifeAside {
+    display: none !important;
+}
+
+.patternSection {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.patternSection .patternChip.hasText {
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: none;
+    backdrop-filter: none;
+    letter-spacing: 0;
+}
+
+/* Top bar sits close to the card */
+.appHeader.container {
+    padding-bottom: 4px;
+    margin-bottom: 0;
+}
+
+main.container {
+    padding-top: 8px;
+}
+
+/* Rhythm (and every panel) stays inside the column on phones */
+.layout > *,
+.patternSection > *,
+.historySection > * {
+    min-width: 0;
+}
+
+.patternSection .historySection {
+    overflow: hidden;
+}
+
+.patternSection .historyRow {
+    overflow-x: auto;
+}
+
+/* Desktop: the grid in the right column, 9 per row (anchors line up in columns 3, 6, 9) */
+html[data-layout="desktop"] .patternSection .progressBar {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+html[data-layout="desktop"] .patternSection .dayBtn {
+    height: 34px;
+}
+
+/* ================================================================
+   ⓘ info infographics
+   ================================================================ */
+.igWrap {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+.ig {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    display: grid;
+    gap: 8px;
+}
+
+.ig figcaption {
+    font-weight: 850;
+    font-size: 13px;
+}
+
+.ig p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.igRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+.igStrip {
+    display: grid;
+    grid-template-columns: repeat(36, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.igCell {
+    height: 22px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    font-size: 8px;
+    font-weight: 900;
+    color: var(--text);
+}
+
+.igCell.st, .igKey i.st { background: color-mix(in oklab, var(--lightSolid) 30%, var(--panel)); }
+.igCell.an, .igKey i.an { background: var(--anchorSolid); }
+.igCell.ec, .igKey i.ec { background: var(--echoSolid); }
+.igCell.ms { box-shadow: inset 0 0 0 1.5px var(--milestone); }
+.igCell.half { margin-left: 4px; }
+.igKey i.ms { background: transparent; box-shadow: inset 0 0 0 1.5px var(--milestone); }
+
+.igHalves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.igHalves span:last-child {
+    text-align: right;
+}
+
+.igKey {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.igKey span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.igKey i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.igWheel {
+    width: 96px;
+    height: 96px;
+}
+
+.igWheel line {
+    stroke: color-mix(in oklab, var(--text) 14%, transparent);
+    stroke-width: 1;
+}
+
+.igWheel line.on {
+    stroke: var(--echoSolid);
+    stroke-width: 2;
+}
+
+.igWheel circle.st { fill: color-mix(in oklab, var(--lightSolid) 55%, var(--panel)); }
+.igWheel circle.an { fill: var(--anchorSolid); }
+.igWheel circle.ec { fill: var(--echoSolid); }
+.igWheel circle.ms { stroke: var(--milestone); stroke-width: 1.2; }
+
+.igWheel text {
+    font-size: 9px;
+    font-weight: 900;
+    fill: var(--text);
+}
+
+.igSteps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.igSteps li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.25;
+}
+
+.igSteps li i {
+    position: absolute;
+    right: -8px;
+    top: 9px;
+    font-style: normal;
+    color: var(--muted);
+}
+
+.igIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-weight: 900;
+}
+
+.igPhone {
+    width: 46px;
+    padding: 5px 4px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    display: grid;
+    gap: 3px;
+}
+
+.igPhone i {
+    display: block;
+    border-radius: 2px;
+    height: 7px;
+}
+
+.igPhone .bar { height: 4px; width: 60%; background: var(--muted); }
+.igPhone .strip { height: 3px; background: linear-gradient(90deg, var(--anchorSolid), var(--lightSolid), var(--echoSolid)); }
+.igPhone .p1, .igList b.p1 { background: var(--anchorSolid); height: 14px; }
+.igPhone .p2, .igList b.p2 { background: var(--milestone); height: 11px; }
+.igPhone .p3, .igList b.p3 { background: var(--lightSolid); }
+.igPhone .p4, .igList b.p4 { background: var(--echoSolid); }
+
+.igList {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 12.5px;
+}
+
+.igList li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.igList b {
+    width: 18px;
+    height: 18px !important;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 10.5px;
+    color: #15120c;
+    flex: none;
+}
+
+/* The info sheet, centred on wide screens */
+@media (min-width: 521px) {
+    .tooltip--mobile {
+        left: 50% !important;
+        right: auto !important;
+        width: min(560px, calc(100vw - 24px)) !important;
+        transform: translateX(-50%);
+    }
+}

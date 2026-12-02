@@ -1,6 +1,7 @@
 import { getDayType, getPhase, milestoneFor } from "../core/cycle.js";
 import { nextSpecialAfter } from "./day-action.js";
 import {
+  absToDate,
   absToLongDate,
   absToYMD,
   cosmicDayForAbs,
@@ -10,7 +11,7 @@ import {
   resolveToday
 } from "../core/pattern.js";
 import { guidanceFor, mindfulPrompt, mindfulTemplate, quoteFor } from "../core/content.js";
-import { formatNumber, t } from "../i18n/index.js";
+import { formatDate, formatNumber, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 
 export function setDoneUI(state, done) {
@@ -117,6 +118,13 @@ export function renderMain(state, store) {
 
   const dayType = waiting ? "light" : getDayType(day);
 
+  const phaseShort = $("headerPhaseShort");
+  const topSep = $("topSep");
+  if (phaseShort) phaseShort.textContent = waiting ? "" : shortPhaseName(day);
+  if (topSep) topSep.hidden = waiting;
+  const todayCardEl = $("todayCard");
+  if (todayCardEl) todayCardEl.classList.toggle("isWaiting", waiting);
+
   if (waiting) {
     if (headerTitle) {
       headerTitle.textContent = nextStartIn === 1
@@ -151,25 +159,24 @@ export function renderMain(state, store) {
   });
   if (closeOnly && detailsClose) detailsClose.setAttribute("open", "");
 
-  let specialChip = "";
-  if (!waiting) {
-    // The next anchor or echo after today (never "in 0d" on the day itself).
-    const next = nextSpecialAfter(day);
-    specialChip = `<span class="chip"><span class="dot ${next.kind}"></span> ${t(`chip.next.${next.kind}`, { day: next.day, count: next.count })}</span>`;
+  // The strip under the top bar says what's next (never "in 0d" on the day itself).
+  const stripNext = $("stripNext");
+  if (stripNext) {
+    if (waiting) stripNext.textContent = t("strip.waiting", { date: nextStartLong });
+    else {
+      const next = nextSpecialAfter(day);
+      stripNext.innerHTML = `<span class="dot ${next.kind}"></span> ${t(`chip.next.${next.kind}`, { day: next.day, count: next.count })}`;
+    }
   }
 
   if (chipRow) {
-    const typeChip = waiting
-      ? ""
-      : `<span class="chip"><span class="dot ${dayType}"></span> ${t(`dayType.${dayType}`)}</span>`;
+    // Facts under "Your pattern" (the day type and what's next live in the card and the strip).
     chipRow.innerHTML = [
-      typeChip,
       `<span class="chip">${t("chip.cycleDay", { day: meta.cosmicDay })}</span>`,
       `<span class="chip">${t("chip.daysOnEarth", { n: formatNumber(state.daysLived) })}</span>`,
       `<span class="chip">${t("chip.hours", { n: formatNumber(state.hoursLived) })}</span>`,
       // Filled in by renderEnergyChip (feelings.js); hidden until there is a check-in.
-      `<button type="button" class="chip energyChip" id="energyChip" hidden><span class="energyChipDot" aria-hidden="true"></span><span class="energyChipText"></span></button>`,
-      specialChip
+      `<button type="button" class="chip energyChip" id="energyChip" hidden><span class="energyChipDot" aria-hidden="true"></span><span class="energyChipText"></span></button>`
     ].filter(Boolean).join("");
   }
 
@@ -187,10 +194,26 @@ export function renderMain(state, store) {
     patternLine.classList.toggle("hasText", !!patternMsg);
   }
 
-  const showGuidance = state.density !== "silent";
-  const showHint = state.density !== "silent";
-  // Quote of the day: shown unless density is Silent.
-  const showInsight = state.density !== "silent";
+  const density = state.density || "minimal";
+  const supportive = density === "supportive";
+  const showGuidance = density !== "silent";
+  // Supportive's "why today" replaces the one-line hint; Minimal keeps it for milestones.
+  const showHint = density !== "silent" && (waiting || (!supportive && !!milestone));
+  // Quote of the day: near the writing in Supportive, at the end in Minimal, none in Silent.
+  const showInsight = density !== "silent";
+  if (insightBox) {
+    const slot = $(supportive ? "quoteSlotWriting" : "quoteSlotEnd");
+    if (slot && insightBox.parentElement !== slot) slot.appendChild(insightBox);
+  }
+  renderWhy(state, { waiting, day, milestone, dayType, show: supportive && !waiting });
+  renderStarters(state, { show: supportive && !waiting, dayType });
+
+  // The swipe hint is for learning: only until a few days have been marked.
+  const swipeHint = $("swipeHint");
+  if (swipeHint) {
+    const marks = Object.values(state.cycle?.done || {}).filter(Boolean).length;
+    swipeHint.hidden = density === "silent" || marks >= 5;
+  }
 
   if (guidanceLine) {
     guidanceLine.style.display = showGuidance ? "block" : "none";
@@ -247,4 +270,65 @@ export function renderMain(state, store) {
   if (yearNow) yearNow.textContent = String(new Date().getFullYear());
 
   return true;
+}
+
+/** "Sending" / "Receiving" from "Phase 1: Sending". */
+function shortPhaseName(day) {
+  const name = getPhase(day).name;
+  return name.includes(":") ? name.split(":").slice(1).join(":").trim() : name;
+}
+
+/** Supportive: a short "why today" under the guidance line. */
+function renderWhy(state, { waiting, day, milestone, dayType, show }) {
+  const el = $("whyLine");
+  if (!el) return;
+  el.hidden = !show;
+  if (!show) return;
+  let text;
+  if (milestone === "declare") text = t("why.declare");
+  else if (milestone === "turn") text = t("why.turn");
+  else if (milestone === "receive") text = t("why.receive");
+  else if (milestone === "close") text = t("why.close");
+  else if (dayType === "anchor") {
+    const date = state.instanceStart != null ? formatDate(absToDate(state.dobStr, state.instanceStart + day + 17), { weekday: "short", day: "numeric", month: "short" }) : "";
+    text = t("why.anchor", { echo: day + 18, date });
+  } else if (dayType === "echo") text = t("why.echo", { day, anchor: day - 18 });
+  else {
+    const next = nextSpecialAfter(day);
+    text = `${t("why.light")} ${t(`why.next.${next.kind}`, { day: next.day })}`;
+  }
+  el.textContent = text;
+}
+
+/** Supportive: two starter questions under the note; a tap adds one to the note. */
+function renderStarters(state, { show, dayType }) {
+  const box = $("starters");
+  if (!box) return;
+  box.hidden = !show;
+  if (!show) return;
+  const kind = dayType === "anchor" || dayType === "echo" ? dayType : "light";
+  if (box.dataset.kind === `${kind}|${getLanguageSafe()}`) return;
+  box.dataset.kind = `${kind}|${getLanguageSafe()}`;
+  box.replaceChildren();
+  [1, 2].forEach((n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "starter";
+    b.textContent = t(`starter.${kind}.${n}`);
+    b.addEventListener("click", () => {
+      const noteBox = $("noteBox");
+      if (!noteBox) return;
+      const q = b.textContent;
+      if (noteBox.value.includes(q)) return noteBox.focus();
+      noteBox.value = noteBox.value.trim() ? `${noteBox.value.trimEnd()}\n\n${q}\n` : `${q}\n`;
+      noteBox.dispatchEvent(new Event("input", { bubbles: true }));
+      noteBox.focus();
+      noteBox.setSelectionRange(noteBox.value.length, noteBox.value.length);
+    });
+    box.appendChild(b);
+  });
+}
+
+function getLanguageSafe() {
+  return document.documentElement.lang || "en";
 }
