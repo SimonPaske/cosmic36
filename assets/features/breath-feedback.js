@@ -239,14 +239,14 @@ export function makeSampleSounds(ctx, out, buffer) {
   };
 }
 
-// ---- Healing tones (solfeggio): 285 Hz in-breath, 528 Hz out-breath, 963 Hz finish
-
-export const HEALING_TONES_HZ = { in: 285, out: 528, done: 963 };
+// ---- Healing tone (solfeggio): a soft 285 Hz under each in-breath.
+// The 528 Hz (out-breath) and 963 Hz (finish) tones were removed: as pure
+// sines above the bowl they came through as a thin, metallic high pitch.
+export const HEALING_TONES_HZ = { in: 285 };
 
 /**
- * Pure, soft tones layered over the bowl. Each is a sine with a faint twin
- * 0.3 Hz apart (a slow, living pulse) and no overtones, so nothing metallic.
- * Higher tones sound louder to the ear, so they are set progressively softer.
+ * A pure, soft tone layered under the bowl: a sine with a faint twin 0.3 Hz
+ * apart (a slow, living pulse) and no overtones.
  */
 export function makeHealingTones(ctx, out) {
   function tone(when, frequency, { level, length, fadeIn = 1.2, fadeOut = 1.6 }) {
@@ -268,9 +268,7 @@ export function makeHealingTones(ctx, out) {
     });
   }
   return {
-    in: (when) => tone(when, HEALING_TONES_HZ.in, { level: 0.11, length: 4.6 }),
-    out: (when) => tone(when, HEALING_TONES_HZ.out, { level: 0.075, length: 4.6 }),
-    done: (when) => tone(when, HEALING_TONES_HZ.done, { level: 0.045, length: 12, fadeIn: 2, fadeOut: 5 })
+    in: (when) => tone(when, HEALING_TONES_HZ.in, { level: 0.11, length: 4.6 })
   };
 }
 

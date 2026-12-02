@@ -270,7 +270,7 @@ The **Pause · 1 min** button next to the note opens a short breathing exercise 
 
 - A bubble floats over a calm sea. **Breathe in as it grows, breathe out as it shrinks**, and think nothing.
 - There are no holds and nothing to count: in for 5 seconds, out for 5 seconds, six breaths, one minute.
-- Optional **sound** (a recorded Tibetan singing bowl with soft 285 Hz, 528 Hz and 963 Hz tones) and, on phones that support it, **vibration** follow each breath. Both can be switched off in the pause window.
+- Optional **sound** (a recorded Tibetan singing bowl with a soft, low 285 Hz tone under each in-breath) and, on phones that support it, **vibration** follow each breath. Both can be switched off in the pause window.
 - The button is highlighted on anchor and echo days, but the pause never starts by itself. You can skip it at any time.
 
 ---
