@@ -320,6 +320,9 @@
          <div aria-labelledby="bodyLabel" class="bodyWords" id="bodyWords" role="radiogroup">
          </div>
         </div>
+        <button data-i18n="feel.button" class="btn feelBtn" id="feelBtn" type="button">
+         How I felt
+        </button>
        </section>
        <!-- COMPLETE WRITING (collapsible) -->
        <section data-i18n-attr="aria-label:attr.extrasWrap.arialabel" aria-label="Complete writing sections" hidden="" id="extrasWrap">
@@ -846,6 +849,20 @@
    <button data-i18n="pause.skip" class="btn" id="pauseSkip" type="button">
     Skip
    </button>
+  </dialog>
+  <!-- HOW I FELT (check-in statistics) -->
+  <dialog aria-labelledby="feelTitle" class="feelDialog" id="feelDialog">
+   <div class="feelHeader">
+    <h2 data-i18n="feel.title" class="feelTitle" id="feelTitle">How you felt</h2>
+    <div class="feelScope" role="group" data-i18n-attr="aria-label:feel.scopeLabel" aria-label="Show">
+     <button data-feel-scope="current" data-i18n="feel.scope.current" class="btn" type="button">This pattern</button>
+     <button data-feel-scope="all" data-i18n="feel.scope.all" class="btn" type="button">All patterns</button>
+    </div>
+   </div>
+   <div class="feelBody" id="feelBody"></div>
+   <div class="feelFooter">
+    <button data-i18n="common.close" class="btn" id="feelClose" type="button">Close</button>
+   </div>
   </dialog>
   <!-- WELCOME (first run) -->
   <dialog aria-labelledby="welcomeTitle" class="welcomeDialog" id="welcomeDialog">

@@ -8,6 +8,7 @@ import { applyLayout, applyExperience, applyAppearance } from "./features/layout
 import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
 import { initPause, renderPauseButton } from "./features/pause.js";
 import { initCheckin, renderCheckin } from "./features/checkin.js";
+import { initFeelings } from "./features/feelings.js";
 import { initMemos } from "./features/memos.js";
 import { initWelcome, renderPendingDeclaration } from "./features/welcome.js";
 import { renderMain, setDoneUI } from "./features/render.js";
@@ -174,6 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initEchoMirror(state);
   initPause(state, { saveSettings });
   initCheckin(state, { persist: notesApi.persistCycle, afterChange: renderProgress });
+  initFeelings(state, store);
   memosApi = initMemos(state, {
     persist: notesApi.persistCycle,
     afterChange: () => {
