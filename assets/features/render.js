@@ -1,5 +1,5 @@
-import { ANCHORS, ECHOES } from "../core/constants.js";
-import { getDayType, getPhase, nextSpecialDay } from "../core/cycle.js";
+import { getDayType, getPhase, milestoneFor } from "../core/cycle.js";
+import { nextSpecialAfter } from "./day-action.js";
 import {
   absToLongDate,
   absToYMD,
@@ -26,11 +26,14 @@ export function setDoneUI(state, done) {
     : (done ? t("status.done") : t("status.notDone"));
 }
 
-function setCardType(type) {
+function setCardType(type, milestone = null) {
   const todayCard = $("todayCard");
   if (!todayCard) return;
-  todayCard.classList.remove("light", "anchor", "echo");
+  todayCard.classList.remove("light", "anchor", "echo", "milestone");
   todayCard.classList.add(type);
+  if (milestone) todayCard.classList.add("milestone");
+  if (milestone) todayCard.dataset.milestone = milestone;
+  else delete todayCard.dataset.milestone;
 }
 
 export function renderMain(state, store) {
@@ -134,22 +137,25 @@ export function renderMain(state, store) {
     if (headerPhase) headerPhase.textContent = `${phase.name} • ${phase.desc}`;
     if (bigDay) bigDay.innerHTML = `${t("day.label", { day })} <small>/ 36</small>`;
   }
-  setCardType(dayType);
+  const milestone = waiting ? null : milestoneFor(day);
+  setCardType(dayType, milestone);
   document.documentElement.dataset.dayType = waiting ? "waiting" : dayType;
 
   if (detailsClose) detailsClose.hidden = day !== 36;
+  // Day 36 (Close) shows Lesson / Carry / Release to everyone, also in Compact.
+  const closeOnly = day === 36 && state.experience !== "complete";
+  if (extrasWrap) extrasWrap.hidden = state.experience !== "complete" && !closeOnly;
+  ["detailsIntention", "detailsReflection"].forEach((id) => {
+    const el = $(id);
+    if (el) el.hidden = closeOnly;
+  });
+  if (closeOnly && detailsClose) detailsClose.setAttribute("open", "");
 
   let specialChip = "";
   if (!waiting) {
-    const nextA = nextSpecialDay(day, ANCHORS);
-    const nextE = nextSpecialDay(day, ECHOES);
-    const nextSpecial =
-      (nextA && nextE)
-        ? (nextA.inDays <= nextE.inDays ? { kind: "anchor", ...nextA } : { kind: "echo", ...nextE })
-        : (nextA ? { kind: "anchor", ...nextA } : (nextE ? { kind: "echo", ...nextE } : null));
-    specialChip = nextSpecial
-      ? `<span class="chip"><span class="dot ${nextSpecial.kind}"></span> ${t(`chip.next.${nextSpecial.kind}`, { day: nextSpecial.day, count: nextSpecial.inDays })}</span>`
-      : "";
+    // The next anchor or echo after today (never "in 0d" on the day itself).
+    const next = nextSpecialAfter(day);
+    specialChip = `<span class="chip"><span class="dot ${next.kind}"></span> ${t(`chip.next.${next.kind}`, { day: next.day, count: next.count })}</span>`;
   }
 
   if (chipRow) {
@@ -196,7 +202,9 @@ export function renderMain(state, store) {
     if (showHint) {
       hintLine.textContent = waiting
         ? t("hint.waiting")
-        : t(`hint.${dayType}`);
+        : milestone
+          ? t(`hint.${milestone}`)
+          : t(`hint.${dayType}`);
     }
   }
 

@@ -1,5 +1,5 @@
 import { CYCLE_DAYS } from "../core/constants.js";
-import { getDayType } from "../core/cycle.js";
+import { getDayType, milestoneFor, partnerDay } from "../core/cycle.js";
 import { isEntryKey } from "../core/pattern.js";
 import { formatNumber, t } from "../i18n/index.js";
 import { renderCircle } from "./circle.js";
@@ -44,7 +44,6 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
   const cycle = (!waiting && state.cycle) || { done: {}, notes: {}, intention: {}, reflection: {}, close: {} };
   const today = state.dayInCycle ?? 0;
   const frag = document.createDocumentFragment();
-  let lightIndex = 0;
 
   for (let d = 1; d <= CYCLE_DAYS; d++) {
     const btn = document.createElement("button");
@@ -52,13 +51,7 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
     btn.className = "dayBtn";
 
     const type = getDayType(d);
-    if (type === "light") {
-      btn.classList.add("light");
-      lightIndex += 1;
-      btn.classList.add(lightIndex % 2 ? "odd" : "even");
-    } else {
-      btn.classList.add(type);
-    }
+    btn.classList.add(type);
 
     const isToday = d === today;
     const isPast = d < today;
@@ -71,10 +64,27 @@ export function renderProgressBar(state, store, { onSelectDay } = {}) {
     if (hasNote) btn.classList.add("hasNote");
     const isUpcomingStart = waiting && d === 1;
     if (isUpcomingStart) btn.classList.add("upcomingStart");
+    const milestone = milestoneFor(d);
+    if (milestone) btn.classList.add("milestone");
+    // Today's anchor/echo partner glows, so the pair is visible on the grid.
+    const partner = partnerDay(d);
+    const isPartner = !waiting && today && partnerDay(today) === d;
+    if (isPartner) btn.classList.add("partner");
+    const pairText = partner ? t(type === "anchor" ? "aria.echoesOn" : "aria.mirrors", { day: partner }) : "";
+    if (pairText) btn.title = pairText;
 
     btn.setAttribute(
       "aria-label",
-      [t("day.label", { day: d }), isToday && t("aria.today"), isDone && t("aria.marked"), isUpcomingStart && t("aria.startsHere")].filter(Boolean).join(", ")
+      [
+        t("day.label", { day: d }),
+        t(`dayType.${type}`),
+        milestone && t(`milestone.${milestone}`),
+        pairText,
+        isPartner && t("aria.partner"),
+        isToday && t("aria.today"),
+        isDone && t("aria.marked"),
+        isUpcomingStart && t("aria.startsHere")
+      ].filter(Boolean).join(", ")
     );
 
     btn.innerHTML = `
@@ -203,7 +213,6 @@ function renderHistory(state, store, { onSelectDay } = {}) {
   if (notesLeft) notesLeft.textContent = formatNumber(notesCount);
 
   const frag = document.createDocumentFragment();
-  let lightIndex = 0;
   let missRun = 0;
   for (let d = today; d >= 1; d--) {
     const btn = document.createElement("button");
@@ -211,13 +220,7 @@ function renderHistory(state, store, { onSelectDay } = {}) {
     btn.className = "historyDayBtn";
 
     const type = getDayType(d);
-    if (type === "light") {
-      btn.classList.add("light");
-      lightIndex += 1;
-      btn.classList.add(lightIndex % 2 ? "odd" : "even");
-    } else {
-      btn.classList.add(type);
-    }
+    btn.classList.add(type);
 
     const isToday = d === today;
     const isPast = d < today;

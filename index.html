@@ -115,7 +115,12 @@
       <span class="legendItem">
        <span class="legendDot light">
        </span>
-       <span data-i18n="html.light">Light</span>
+       <span data-i18n="html.light">Steady</span>
+      </span>
+      <span class="legendItem">
+       <span class="legendDot milestone">
+       </span>
+       <span data-i18n="legend.milestone">Milestone</span>
       </span>
       <span class="legendItem">
        <span class="legendDot done">
@@ -198,6 +203,12 @@
       <!-- LEFT -->
       <section data-i18n-attr="aria-label:attr.todayGuidanceAndWriting.arialabel" aria-label="Today guidance and writing">
        <section data-i18n-attr="aria-label:attr.todayCard.arialabel" aria-label="Today guidance" class="today light" id="todayCard">
+        <p class="declLine" hidden="" id="declLine">
+         <span aria-hidden="true" class="declStar">✦</span>
+         <span class="declText" id="declText"></span>
+        </p>
+        <div class="dayKind" id="dayKind">
+        </div>
         <header class="todayTop">
          <h3 id="bigDay">
           Day &mdash;
@@ -219,6 +230,9 @@
         <p class="hint" id="hintLine">
          &mdash;
         </p>
+        <!-- The day's one job: steady = repeated, anchor = action, echo = did it return -->
+        <div class="dayAction" hidden="" id="dayAction">
+        </div>
         <!-- Minimal guidance = insight box stays hidden unless Supportive density -->
         <aside data-i18n-attr="aria-label:attr.insightBox.arialabel" aria-label="Quote of the day" class="insight" hidden="" id="insightBox">
          <h4 data-i18n="html.spiritualInsightForToday">

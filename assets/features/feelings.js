@@ -9,6 +9,7 @@ import { formatDate, formatNumber, getLanguage, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog, refreshFocusTrap } from "../ui/dialog.js";
 import { BODY_WORDS } from "./checkin.js";
+import { ECHO_ANSWERS } from "./day-action.js";
 
 const DAYS = 36;
 export const PERIODS = ["pattern", "week", "month", "year", "all", "custom"];
@@ -91,6 +92,28 @@ export function periodRange(period, todayAbs, custom = {}) {
     return custom.from <= custom.to ? { from: custom.from, to: custom.to } : { from: custom.to, to: custom.from };
   }
   return null;
+}
+
+/** Echo-day answers ("Did it come back?") as [{ key, abs, day, answer }]. */
+export function collectEchoAnswers(state, store) {
+  if (!state.dobStr) return [];
+  const out = [];
+  for (const p of listPatterns(store, state.dobStr, state.mode)) {
+    const bucket = state.cycleKey === p.key && state.cycle ? state.cycle : getBucket(store, p.key);
+    for (const [day, answer] of Object.entries(bucket?.returned || {})) {
+      if (ECHO_ANSWERS.includes(answer)) out.push({ key: p.key, abs: p.startAbs + Number(day) - 1, day: Number(day), answer });
+    }
+  }
+  return out;
+}
+
+function echoSection(echoes) {
+  const sec = el("section", "feelSection");
+  sec.append(el("h3", "feelSectionTitle", t("feel.echoes")));
+  const counts = Object.fromEntries(ECHO_ANSWERS.map((a) => [a, echoes.filter((e) => e.answer === a).length]));
+  const max = Math.max(...Object.values(counts));
+  ECHO_ANSWERS.forEach((a) => sec.append(bar(t(`echo.answer.${a}`), counts[a], max, "echoBar", a)));
+  return sec;
 }
 
 export const formatAvg = (v) =>
@@ -229,13 +252,20 @@ export function renderFeelings(state, store, view) {
   const list =
     period === "pattern" ? current : range ? all.filter((c) => c.abs >= range.from && c.abs <= range.to) : all;
   const s = summarize(list);
+  const echoes = collectEchoAnswers(state, store).filter((e) =>
+    period === "pattern" ? e.key === state.cycleKey : range ? e.abs >= range.from && e.abs <= range.to : true
+  );
 
   if (period === "custom" && !range) {
     body.append(el("p", "feelEmpty", t("feel.pickDates")));
     return;
   }
-  if (!s.days) {
+  if (!s.days && !echoes.length) {
     body.append(el("p", "feelEmpty", period === "pattern" || period === "all" ? t("feel.empty") : t("feel.emptyPeriod")));
+    return;
+  }
+  if (!s.days) {
+    body.append(echoSection(echoes));
     return;
   }
 
@@ -274,6 +304,8 @@ export function renderFeelings(state, store, view) {
     days.append(calendar(state, new Map(list.map((c) => [c.abs, c])), range.from, range.to));
   }
   body.append(days);
+
+  if (echoes.length) body.append(echoSection(echoes));
 
   // Body words
   if (s.bodyTotal) {

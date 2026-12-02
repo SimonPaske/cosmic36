@@ -13,6 +13,21 @@ export function getPhase(day) {
   return { name: t(`phase.${n}.name`), desc: t(`phase.${n}.desc`) };
 }
 
+/** Days that turn the pattern: declare, turn (last anchor), receive, close. */
+export const MILESTONES = { 1: "declare", 18: "turn", 19: "receive", 36: "close" };
+
+export function milestoneFor(day) {
+  return MILESTONES[day] || null;
+}
+
+/** An anchor's echo (3 → 21) or an echo's anchor (21 → 3); null on steady days. */
+export function partnerDay(day) {
+  const type = getDayType(day);
+  if (type === "anchor") return day + 18;
+  if (type === "echo") return day - 18;
+  return null;
+}
+
 export function nextSpecialDay(fromDay, set) {
   for (let i = 0; i < CYCLE_DAYS; i++) {
     const d = ((fromDay - 1 + i) % CYCLE_DAYS) + 1;

@@ -111,6 +111,8 @@ export function countEntries(store) {
     countMap(cycle.intention);
     countMap(cycle.reflection);
     countMap(cycle.close);
+    countMap(cycle.action);
+    countMap(cycle.returned);
     if (isPlainObject(cycle.voice)) Object.values(cycle.voice).forEach((list) => (count += Array.isArray(list) ? list.length : 0));
   });
   return count;
@@ -120,7 +122,7 @@ export function countEntries(store) {
 function mergeCycle(a, b) {
   const [newer, older] = (a.updatedAt || 0) >= (b.updatedAt || 0) ? [a, b] : [b, a];
   const out = { ...older, ...newer };
-  for (const field of ["notes", "intention", "reflection", "close", "energy", "body"]) {
+  for (const field of ["notes", "intention", "reflection", "close", "energy", "body", "action", "returned"]) {
     const merged = { ...(older[field] || {}) };
     for (const [k, v] of Object.entries(newer[field] || {})) {
       if (typeof v !== "string" || v.trim() || !merged[k]) merged[k] = v;
@@ -128,6 +130,7 @@ function mergeCycle(a, b) {
     out[field] = merged;
   }
   out.done = { ...(older.done || {}), ...(newer.done || {}) };
+  out.declaration = String(newer.declaration || "").trim() ? newer.declaration : older.declaration || "";
   // Voice memo lists: union by id per day (newer metadata wins, e.g. transcripts).
   const voice = {};
   for (const src of [older.voice || {}, newer.voice || {}]) {

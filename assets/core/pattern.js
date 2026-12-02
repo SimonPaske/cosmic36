@@ -47,12 +47,15 @@ export function emptyBucket() {
     energy: {},
     body: {},
     voice: {},
+    action: {}, // anchor days: the one clean action (one line)
+    returned: {}, // echo days: "yes" | "partly" | "no"
+    declaration: "", // pinned on Day 1, shown at the top of every day
     close: { lesson: "", carry: "", release: "" }
   };
 }
 
 const isFilled = (v) => typeof v === "string" && !!v.trim();
-const DAY_FIELDS = ["notes", "intention", "reflection"];
+const DAY_FIELDS = ["notes", "intention", "reflection", "action", "returned"];
 
 // Non-text entries: energy is 1..5, body is a word key, voice is a list of memos.
 const isCheckIn = (field, v) =>

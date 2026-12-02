@@ -8,16 +8,34 @@ import { openDialog, closeDialog } from "../ui/dialog.js";
 import { createBreathFeedback, hapticsSupported, preloadBowlSample } from "./breath-feedback.js";
 
 const PHASES = ["in", "hold", "out", "rest"];
-const PHASE_SECONDS = 4;
 const ROUNDS = 4;
-export const PAUSE_TOTAL_SECONDS = PHASES.length * PHASE_SECONDS * ROUNDS;
+// Box breathing (4-4-4-4) by default; on echo days a longer out-breath
+// (4-2-6-2) for listening. Seconds per phase, in PHASES order.
+export const BREATH_PATTERNS = { box: [4, 4, 4, 4], listen: [4, 2, 6, 2] };
+const roundSeconds = (pattern) => pattern.reduce((a, b) => a + b, 0);
+export const PAUSE_TOTAL_SECONDS = roundSeconds(BREATH_PATTERNS.box) * ROUNDS;
+
+export function breathPatternFor(day) {
+  return day != null && getDayType(day) === "echo" ? "listen" : "box";
+}
+
+/** Phase at second `elapsed` of a pattern: { phase, start } (start = phase begins now). */
+export function phaseAt(pattern, elapsed) {
+  let t = elapsed % roundSeconds(pattern);
+  for (let i = 0; i < pattern.length; i++) {
+    if (t < pattern[i]) return { phase: PHASES[i], start: t === 0, seconds: pattern[i] };
+    t -= pattern[i];
+  }
+  return { phase: PHASES[0], start: true, seconds: pattern[0] };
+}
 
 export function renderPauseButton(state) {
   const btn = $("pauseBtn");
   if (!btn) return;
-  const isAnchor = state.dayInCycle != null && getDayType(state.dayInCycle) === "anchor";
-  btn.classList.toggle("isAnchor", isAnchor);
-  btn.title = isAnchor ? t("pause.anchorHint") : "";
+  const type = state.dayInCycle != null ? getDayType(state.dayInCycle) : null;
+  btn.classList.toggle("isAnchor", type === "anchor");
+  btn.classList.toggle("isEcho", type === "echo");
+  btn.title = type === "anchor" ? t("pause.anchorHint") : type === "echo" ? t("pause.echoHint") : "";
 }
 
 export function initPause(state, { saveSettings } = {}) {
@@ -31,6 +49,8 @@ export function initPause(state, { saveSettings } = {}) {
 
   let timer = null;
   let elapsed = 0;
+  let pattern = BREATH_PATTERNS.box;
+  let total = PAUSE_TOTAL_SECONDS;
   let lastPhase = "";
   if (state?.breathSound !== false) preloadBowlSample();
   const feedback = createBreathFeedback();
@@ -63,7 +83,7 @@ export function initPause(state, { saveSettings } = {}) {
   }
 
   function show() {
-    if (elapsed >= PAUSE_TOTAL_SECONDS) {
+    if (elapsed >= total) {
       cue("done");
       circle.dataset.phase = "done";
       text.textContent = t("pause.done");
@@ -71,15 +91,16 @@ export function initPause(state, { saveSettings } = {}) {
       skip.textContent = t("pause.continue");
       return;
     }
-    const phase = PHASES[Math.floor(elapsed / PHASE_SECONDS) % PHASES.length];
+    const { phase, start, seconds } = phaseAt(pattern, elapsed);
+    circle.style.setProperty("--phase-s", `${seconds}s`);
     circle.dataset.phase = phase;
     // A new cue at every phase change (and again each round).
-    if (elapsed % PHASE_SECONDS === 0) {
+    if (start) {
       lastPhase = "";
       cue(phase);
     }
     text.textContent = t(`pause.phase.${phase}`);
-    count.textContent = t("pause.remaining", { s: PAUSE_TOTAL_SECONDS - elapsed });
+    count.textContent = t("pause.remaining", { s: total - elapsed });
   }
 
   function stop() {
@@ -94,6 +115,8 @@ export function initPause(state, { saveSettings } = {}) {
 
   btn.addEventListener("click", () => {
     elapsed = 0;
+    pattern = BREATH_PATTERNS[breathPatternFor(state?.dayInCycle)];
+    total = roundSeconds(pattern) * ROUNDS;
     lastPhase = "";
     if (prefs().sound) feedback.unlock();
     skip.textContent = t("pause.skip");
@@ -104,7 +127,7 @@ export function initPause(state, { saveSettings } = {}) {
     timer = setInterval(() => {
       elapsed += 1;
       show();
-      if (elapsed >= PAUSE_TOTAL_SECONDS) {
+      if (elapsed >= total) {
         clearInterval(timer);
         timer = null;
       }

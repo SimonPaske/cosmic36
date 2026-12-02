@@ -1,5 +1,5 @@
 import { STORE_KEY } from "../core/constants.js";
-import { getDayType } from "../core/cycle.js";
+import { getDayType, partnerDay } from "../core/cycle.js";
 import { absToYMD, listPatterns, preKey } from "../core/pattern.js";
 import { t } from "../i18n/index.js";
 import { formatDuration, togglePlayMemo } from "./memos.js";
@@ -98,7 +98,8 @@ export function initReview(state, store, { render, openSettingsDialog }) {
   const ENTRY_KINDS = [
     { kind: "note", field: "notes", filter: "daily", badge: false },
     { kind: "intention", field: "intention", filter: "extra", badge: true },
-    { kind: "reflection", field: "reflection", filter: "extra", badge: true }
+    { kind: "reflection", field: "reflection", filter: "extra", badge: true },
+    { kind: "action", field: "action", filter: "daily", badge: false }
   ];
 
   function buildReviewItems() {
@@ -246,6 +247,27 @@ export function initReview(state, store, { render, openSettingsDialog }) {
       });
     }
 
+    const action = escapePlain(state.cycle.action?.[dayKey]);
+    if (action) items.push({ label: t("review.kind.action"), badge: "anchor", text: action });
+    const answer = state.cycle.returned?.[dayKey];
+    if (answer) items.push({ label: t("review.kind.answer"), badge: "echo", text: t(`echo.answer.${answer}`) });
+
+    // Anchor ↔ echo: show both days side by side.
+    const partner = partnerDay(day);
+    if (partner) {
+      const side = (d) => {
+        const k = String(d);
+        const bits = [
+          escapePlain(state.cycle.action?.[k]),
+          state.cycle.returned?.[k] ? `${t("review.kind.answer")} ${t(`echo.answer.${state.cycle.returned[k]}`)}` : "",
+          escapePlain(state.cycle.notes?.[k])
+        ].filter(Boolean);
+        return { type: getDayType(d), title: t(getDayType(d) === "anchor" ? "review.pair.anchor" : "review.pair.echo", { day: d }), text: bits.join("\n\n") || "—" };
+      };
+      const [a, e] = getDayType(day) === "anchor" ? [day, partner] : [partner, day];
+      items.push({ pair: [side(a), side(e)] });
+    }
+
     const intention = escapePlain(state.cycle.intention?.[dayKey]);
     if (intention) {
       items.push({
@@ -307,6 +329,11 @@ export function initReview(state, store, { render, openSettingsDialog }) {
 
     noteList.innerHTML = items
       .map((it) => {
+        if (it.pair) {
+          return `<div class="notePair">${it.pair
+            .map((p) => `<div class="notePairSide ${escapeHtml(p.type)}"><b>${escapeHtml(p.title)}</b><span>${escapeHtml(p.text).replace(/\n/g, "<br>")}</span></div>`)
+            .join("")}</div>`;
+        }
         const text = escapeHtml(it.text).replace(/\n/g, "<br>");
         return `
           <div class="noteItem"${it.memoId ? ` data-memo="${escapeHtml(it.memoId)}" role="button" tabindex="0"` : ""}>
@@ -403,6 +430,12 @@ export function initReview(state, store, { render, openSettingsDialog }) {
     if (kind === "reflection") {
       if (!cycle.reflection) cycle.reflection = {};
       cycle.reflection[String(day)] = reviewEditor.value || "";
+    }
+    if (kind === "action") {
+      if (!cycle.action) cycle.action = {};
+      const v = (reviewEditor.value || "").trim();
+      if (v) cycle.action[String(day)] = v;
+      else delete cycle.action[String(day)];
     }
     cycle.updatedAt = Date.now();
     store[storeKey] = cycle;

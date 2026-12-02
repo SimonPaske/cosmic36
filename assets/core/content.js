@@ -9,6 +9,10 @@ export function guidanceFor(day) {
 function contentKind(day) {
   if (day === 1) return "day1";
   if (day === 2) return "day2";
+  // Milestones (18 turn, 19 receive, 36 close) get their own prompt.
+  if (day === 18) return "turn";
+  if (day === 19) return "receive";
+  if (day === 36) return "close";
   return getDayType(day);
 }
 

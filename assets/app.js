@@ -9,6 +9,7 @@ import { initEchoMirror, renderEchoMirror } from "./features/echo-mirror.js";
 import { initPause, renderPauseButton } from "./features/pause.js";
 import { initCheckin, renderCheckin } from "./features/checkin.js";
 import { initFeelings, renderEnergyChip } from "./features/feelings.js";
+import { initDayAction, renderDayKind, renderDeclaration } from "./features/day-action.js";
 import { initMemos } from "./features/memos.js";
 import { initWelcome, renderPendingDeclaration } from "./features/welcome.js";
 import { renderMain, setDoneUI } from "./features/render.js";
@@ -81,6 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let reviewApi = null;
   let notificationsApi = null;
   let memosApi = null;
+  let dayActionApi = null;
   let usageStart = null;
 
   // Surface failed writes instead of silently showing "Saved".
@@ -137,7 +139,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const intention = (state.cycle.intention?.[dayKey] || "").trim();
     const reflection = (state.cycle.reflection?.[dayKey] || "").trim();
     const memos = state.cycle.voice?.[dayKey]?.length || 0;
-    if (!note && !intention && !reflection && !memos) {
+    const action = (state.cycle.action?.[dayKey] || "").trim();
+    const answer = state.cycle.returned?.[dayKey] || "";
+    if (!note && !intention && !reflection && !memos && !action && !answer) {
       showNotice({ title: t("notice.noNotes.title"), message: t("notice.noNotes.message") });
       return;
     }
@@ -146,6 +150,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderProgress() {
     renderProgressBar(state, store, { onSelectDay: handleSelectDay });
+    dayActionApi?.render();
     // Runs on every save too, so these update as soon as they write.
     renderRestartOffer(state, store);
     renderPendingDeclaration(state);
@@ -156,6 +161,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     applyExperience(state);
     applyAppearance(state);
     renderMain(state, store);
+    renderDayKind(state);
+    renderDeclaration(state);
+    dayActionApi?.render();
     renderEchoMirror(state);
     renderCheckin(state);
     renderEnergyChip(state);
@@ -183,6 +191,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   initFeelings(state, store);
+  dayActionApi = initDayAction(state, {
+    persist: notesApi.persistCycle,
+    afterChange: () => {
+      renderProgress();
+      renderAside(state);
+    }
+  });
   memosApi = initMemos(state, {
     persist: notesApi.persistCycle,
     afterChange: () => {
