@@ -217,12 +217,13 @@ export function renderMain(state, store) {
     }
   }
 
-  if (notePrompt) notePrompt.textContent = mindfulPrompt(day || 1);
+  // Before a pattern the note is a free "before pattern" note, not Day 1's declaration.
+  if (notePrompt) notePrompt.textContent = waiting ? t("note.waitingPrompt") : mindfulPrompt(day || 1);
 
   if (noteBox) {
     const existing = state.cycle.notes?.[state.dayKey] || "";
     if (document.activeElement !== noteBox && noteBox.value !== existing) noteBox.value = existing;
-    noteBox.placeholder = mindfulTemplate(day || 1).split("\n").slice(0, 3).join("\n");
+    noteBox.placeholder = waiting ? t("note.waitingPlaceholder") : mindfulTemplate(day || 1).split("\n").slice(0, 3).join("\n");
   }
 
   if (intentionBox) {

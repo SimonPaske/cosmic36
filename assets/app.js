@@ -191,9 +191,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   initFeelings(state, store);
-  initDeclaration(state);
+  initDeclaration(state, { persist: notesApi.persistCycle, saveSettings });
   dayActionApi = initDayAction(state, {
     persist: notesApi.persistCycle,
+    saveSettings,
     afterChange: () => {
       renderProgress();
       renderAside(state);

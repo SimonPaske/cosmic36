@@ -345,7 +345,9 @@ The sentence you pin on Day 1 sits **just above the note box** on every later da
 - **Open by itself** on every **anchor** day (you act on it), every **echo** day (you compare what came back with what you declared) and on **Day 19, Receive**. That's 13 of the 36 days.
 - **Folded** on steady days, so it stays out of the way. Tap the bar to open or fold it; your choice holds for the rest of that day.
 - Open, it shows the whole sentence and **Repeat in note**, which adds it to the start of today's note.
-- It isn't shown on Day 1 (there you write and pin it) or before a pattern starts.
+- Open, there's also **Edit** to change the sentence.
+- **Before your pattern starts**, the bar is there too: write your sentence now and it becomes your declaration on Day 1, where **Pin as my declaration** uses it even if the note is still empty.
+- On Day 1 itself the bar steps aside: you write and pin the sentence on the Today card.
 
 ---
 

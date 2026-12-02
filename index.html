@@ -290,10 +290,19 @@
          </button>
          <div class="declBody" hidden="" id="declBody">
           <p class="declText" id="declText"></p>
-          <div class="declActions">
+          <div class="declActions" id="declActions">
            <button class="btn declRepeat" id="declRepeat" type="button">Repeat in note</button>
-           <span data-i18n="decl.pinnedOn" class="tiny">Pinned on Day 1</span>
+           <button data-i18n="decl.edit" class="btn declEditBtn" id="declEditBtn" type="button">Edit</button>
+           <span class="tiny" id="declNote"></span>
           </div>
+          <form class="declEdit" hidden="" id="declEdit">
+           <label class="sr-only" data-i18n="decl.label" for="declInput">Your declaration</label>
+           <textarea data-i18n-attr="placeholder:decl.placeholder" id="declInput" maxlength="240" placeholder="One clear sentence you will repeat" rows="2"></textarea>
+           <div class="declActions">
+            <button data-i18n="decl.save" class="btn declSave" id="declSave" type="submit">Save</button>
+            <button data-i18n="common.cancel" class="btn" id="declCancel" type="button">Cancel</button>
+           </div>
+          </form>
          </div>
         </div>
         <label class="noteLabel" for="noteBox" id="notePrompt">

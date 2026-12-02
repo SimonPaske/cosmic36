@@ -3645,3 +3645,48 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 .checkin .checkinHelp {
     font-size: 12px;
 }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.declPeek.isEmpty {
+    font-style: italic;
+}
+
+.declActions[hidden],
+.declEdit[hidden],
+.declText[hidden] {
+    display: none;
+}
+
+.declEdit {
+    display: grid;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.declEdit textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in oklab, var(--milestone) 45%, var(--border));
+    background: var(--panel);
+    color: var(--text);
+    resize: vertical;
+}
+
+.declSave {
+    border-color: var(--milestone);
+    background: color-mix(in oklab, var(--milestone) 22%, var(--panel2));
+}

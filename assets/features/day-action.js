@@ -7,7 +7,7 @@
 
 import { ANCHORS, ECHOES } from "../core/constants.js";
 import { getDayType, milestoneFor, nextSpecialDay, partnerDay } from "../core/cycle.js";
-import { absToDate } from "../core/pattern.js";
+import { absToDate, absToLongDate } from "../core/pattern.js";
 import { formatDate, t } from "../i18n/index.js";
 import { $ } from "../ui/dom.js";
 import { showToast } from "../ui/toast.js";
@@ -89,9 +89,11 @@ export function renderDayKind(state) {
 }
 
 // ---- Declaration above the note --------------------------------------------
-// One slim bar that unfolds to the full sentence. It opens by itself on the
-// days that ask for it (every anchor and echo day, and Day 19 Receive) and
-// stays folded on steady days. A tap overrides that for the rest of the day.
+// One slim bar that unfolds to the full sentence. Inside a pattern it opens by
+// itself on the days that ask for it (every anchor and echo day, and Day 19)
+// and stays folded on steady days; a tap overrides that for the rest of the
+// day. Before a pattern it shows the sentence kept for Day 1 (or lets you
+// write one now). On Day 1 itself the card's "Pin" button takes over.
 const DECL_OPEN_KEY = "cosmic36_decl_open_v1";
 
 /** Should the declaration be open by default on this pattern day? */
@@ -117,52 +119,107 @@ function saveChoice(state, open) {
   }
 }
 
-const noteHas = (text) => String($("noteBox")?.value || "").includes(text);
+const noteHas = (text) => !!text && String($("noteBox")?.value || "").includes(text);
+
+/** What the bar shows today: { mode: "pattern" | "waiting" | null, text }. */
+export function declarationView(state) {
+  if (!state.dobStr || !state.cycle) return { mode: null, text: "" };
+  const day = state.dayInCycle;
+  if (day == null) return { mode: "waiting", text: String(state.pendingDeclaration || "").trim() };
+  if (day <= 1) return { mode: null, text: "" };
+  return { mode: "pattern", text: declarationOf(state.cycle) };
+}
+
+let editing = false;
 
 export function renderDeclaration(state) {
   const box = $("declBox");
   if (!box) return;
+  const { mode, text } = declarationView(state);
+  box.hidden = !mode;
+  if (!mode) return;
   const day = state.dayInCycle;
-  const decl = day != null && day > 1 ? declarationOf(state.cycle) : "";
-  box.hidden = !decl;
-  if (!decl) return;
   const choice = todaysChoice(state);
-  const open = choice ?? declarationOpensOn(day);
-  const bar = $("declBar");
-  const body = $("declBody");
-  bar.setAttribute("aria-expanded", String(open));
-  body.hidden = !open;
-  $("declPeek").textContent = decl;
-  $("declText").textContent = decl;
+  const open = editing || (choice ?? (mode === "pattern" ? declarationOpensOn(day) : false));
+  $("declBar").setAttribute("aria-expanded", String(open));
+  $("declBody").hidden = !open;
+  $("declPeek").textContent = text || t("decl.empty");
+  $("declPeek").classList.toggle("isEmpty", !text);
+  const shown = $("declText");
+  shown.textContent = text;
+  shown.hidden = !text || editing;
+  $("declActions").hidden = editing || !text;
+  $("declEdit").hidden = !editing && !!text;
   const repeat = $("declRepeat");
-  const added = noteHas(decl);
+  const added = noteHas(text);
   repeat.textContent = added ? t("decl.repeated") : t("decl.repeat");
   repeat.disabled = added;
+  $("declNote").textContent =
+    mode === "waiting" && state.nextStartAbs != null
+      ? t("decl.startsOn", { date: absToLongDate(state.dobStr, state.nextStartAbs) })
+      : t("decl.pinnedOn");
 }
 
-export function initDeclaration(state) {
+export function initDeclaration(state, { persist, saveSettings }) {
   const bar = $("declBar");
   const repeat = $("declRepeat");
-  if (!bar || !repeat) return;
+  const form = $("declEdit");
+  const input = $("declInput");
+  if (!bar || !repeat || !form || !input) return;
+
   bar.addEventListener("click", () => {
     const open = bar.getAttribute("aria-expanded") !== "true";
+    if (!open) editing = false;
     saveChoice(state, open);
     renderDeclaration(state);
   });
+
   // Put the sentence at the start of today's note, through the normal typing path.
   repeat.addEventListener("click", () => {
     const noteBox = $("noteBox");
-    const decl = declarationOf(state.cycle);
-    if (!noteBox || !decl || noteHas(decl)) return;
-    noteBox.value = noteBox.value.trim() ? `${decl}\n\n${noteBox.value.trimStart()}` : decl;
+    const { text } = declarationView(state);
+    if (!noteBox || !text || noteHas(text)) return;
+    noteBox.value = noteBox.value.trim() ? `${text}\n\n${noteBox.value.trimStart()}` : text;
     noteBox.dispatchEvent(new Event("input", { bubbles: true }));
     noteBox.dispatchEvent(new Event("blur"));
     renderDeclaration(state);
   });
+
+  $("declEditBtn")?.addEventListener("click", () => {
+    editing = true;
+    input.value = declarationView(state).text;
+    renderDeclaration(state);
+    input.focus();
+  });
+
+  $("declCancel")?.addEventListener("click", () => {
+    editing = false;
+    renderDeclaration(state);
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.replace(/\s+/g, " ").trim();
+    const { mode } = declarationView(state);
+    if (mode === "waiting") {
+      // Kept for Day 1: the start card offers it, and Pin uses it.
+      state.pendingDeclaration = text;
+      saveSettings?.(state);
+      if (text) showToast(t("decl.savedPending"), "success");
+    } else if (mode === "pattern" && state.cycle) {
+      state.cycle.declaration = text;
+      persist?.();
+      if (text) showToast(t("decl.updated"), "success");
+    }
+    editing = false;
+    input.value = "";
+    renderDeclaration(state);
+  });
+
   $("noteBox")?.addEventListener("input", () => renderDeclaration(state));
 }
 
-export function initDayAction(state, { persist, afterChange }) {
+export function initDayAction(state, { persist, afterChange, saveSettings }) {
   const box = $("dayAction");
   if (!box) return { render() {} };
   let actionTimer = null;
@@ -268,8 +325,16 @@ export function initDayAction(state, { persist, afterChange }) {
       // Commit whatever is in the note box first, then pin its first line.
       const noteBox = $("noteBox");
       noteBox?.dispatchEvent(new Event("blur"));
-      const bucket = { notes: { 1: noteBox ? noteBox.value : state.cycle?.notes?.["1"] } };
-      const decl = declarationOf(bucket);
+      const fromNote = declarationOf({ notes: { 1: noteBox ? noteBox.value : state.cycle?.notes?.["1"] } });
+      const pending = String(state.pendingDeclaration || "").trim();
+      const decl = fromNote || pending;
+      // A sentence kept from before the pattern, with an empty note: write it
+      // into the note first (the normal typing path, which starts the pattern).
+      if (!fromNote && pending && noteBox) {
+        noteBox.value = pending;
+        noteBox.dispatchEvent(new Event("input", { bubbles: true }));
+        noteBox.dispatchEvent(new Event("blur"));
+      }
       if (!decl) {
         showToast(t("decl.needNote"), "warn");
         noteBox?.focus();
@@ -277,6 +342,10 @@ export function initDayAction(state, { persist, afterChange }) {
       }
       state.cycle.declaration = decl;
       persist();
+      if (state.pendingDeclaration) {
+        state.pendingDeclaration = "";
+        saveSettings?.(state);
+      }
       showToast(t("decl.saved"), "success");
       render();
     }, { pressed: !!pinned }));
