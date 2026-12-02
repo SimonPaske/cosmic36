@@ -436,6 +436,7 @@ export default {
     "pause.phase.rest": "Halten",
     "pause.remaining": "Noch {s} s",
     "pause.anchorHint": "Ankertag — eine Minute Stille vorher hilft.",
+    "info.guideLink": "Einseitige Anleitung öffnen (auf Englisch)",
     "pause.echoHint": "Echotag — eine stille Minute vorher hilft beim Wahrnehmen.",
     "review.pair.echo": "Echo · Tag {day}",
     "review.pair.anchor": "Anker · Tag {day}",

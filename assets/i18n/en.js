@@ -446,6 +446,7 @@ export default {
   "pause.phase.rest": "Hold",
   "pause.remaining": "{s} s left",
   "pause.anchorHint": "Anchor day — a minute of stillness first helps.",
+  "info.guideLink": "Open the one-page guide",
   "pause.echoHint": "Echo day — a quiet minute first helps you notice.",
   "review.pair.echo": "Echo · Day {day}",
   "review.pair.anchor": "Anchor · Day {day}",

@@ -436,6 +436,7 @@ export default {
     "pause.phase.rest": "Retenez",
     "pause.remaining": "Encore {s} s",
     "pause.anchorHint": "Jour d’ancrage — une minute de calme avant aide.",
+    "info.guideLink": "Ouvrir le guide d’une page (en anglais)",
     "pause.echoHint": "Jour d’écho — une minute de calme avant aide à remarquer.",
     "review.pair.echo": "Écho · Jour {day}",
     "review.pair.anchor": "Ancrage · Jour {day}",

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Cosmic 36 — How to use it</title>
+<meta name="description" content="One-page guide to Cosmic 36: the 36-day rhythm, the daily minute, the kinds of days and where your data lives."/>
+<link href="./icons/icon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+/* One-page poster. Paper-light so it prints well; prints on one A4 page. */
+:root {
+  --paper: #f6f3ee; --ink: #1d1b19; --muted: #5d5852; --line: #d9d3ca; --card: #fffdf9;
+  --anchor: #d9722b; --echo: #7c6cf0; --steady: #3fa77a; --gold: #c9971a; --sea: #3a86a8;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: #e9e4dc; color: var(--ink); }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); }
+.sheet { max-width: 210mm; margin: 0 auto; background: var(--paper); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.12); padding: 26px 26px 18px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1; letter-spacing: -.02em; margin: 0; font-weight: 900; }
+.tag { color: var(--muted); font-size: 15px; margin: 6px 0 0; }
+.back { font-size: 13px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--card); white-space: nowrap; }
+h2 { font-size: 15px; margin: 0 0 8px; font-weight: 900; letter-spacing: -.01em; }
+p { margin: 0 0 6px; }
+.muted { color: var(--muted); }
+
+/* The 36-day strip */
+.rhythm { margin: 18px 0 6px; }
+.halves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+.halves span:last-child { text-align: right; }
+.strip { display: grid; grid-template-columns: repeat(36, minmax(0, 1fr)); gap: 3px; }
+.d { aspect-ratio: .7; border-radius: 5px; display: grid; place-items: center; font-size: 10px; font-weight: 800; position: relative; }
+.d.st { background: color-mix(in oklab, var(--steady) 22%, var(--card)); color: #24684b; }
+.d.an { background: var(--anchor); color: #fff; }
+.d.ec { background: var(--echo); color: #fff; }
+.d.ms { box-shadow: 0 0 0 2px var(--gold); }
+.arcs { height: 34px; }
+.arcs svg { width: 100%; height: 100%; display: block; }
+.caption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.gold { color: var(--gold); white-space: nowrap; }
+
+/* Layout */
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 7px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
+ol.steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: 999px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 12px; font-weight: 900; }
+ol.steps li.opt::before { content: "+"; background: var(--sea); }
+b { font-weight: 850; }
+.types { display: grid; gap: 7px; }
+.type { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+.ic { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff; }
+.ic.an { background: var(--anchor); } .ic.ec { background: var(--echo); } .ic.st { background: var(--steady); }
+.ic.ms { background: var(--card); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.note { margin-top: 6px; padding: 7px 9px; border-radius: 8px; background: color-mix(in oklab, var(--anchor) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--anchor) 35%, var(--line)); font-size: 12.5px; }
+.foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+ul.plain { margin: 0; padding-left: 16px; } ul.plain li { margin: 2px 0; }
+
+@media (max-width: 720px) {
+  .sheet { padding: 18px 14px 14px; }
+  .grid, .row3 { grid-template-columns: minmax(0, 1fr); }
+  .d { font-size: 0; border-radius: 3px; } .strip { gap: 2px; }
+}
+@page { size: A4; margin: 9mm; }
+@media print {
+  html, body { background: #fff; padding: 0; }
+  body { font-size: 11.6px; }
+  .sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; background: #fff; }
+  .back { display: none; }
+  h1 { font-size: 34px; }
+  .card { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="top">
+    <div>
+      <h1>Cosmic 36</h1>
+      <p class="tag">How to use it: one screen, one day, one honest line. Hold one intention for 36 days and notice what comes back.</p>
+    </div>
+    <a class="back" href="./index.html">← Back to the app</a>
+  </header>
+
+  <section class="rhythm" aria-label="The 36-day rhythm">
+    <div class="halves"><span>Sending · Days 1–18: declare and repeat</span><span>Receiving · Days 19–36: notice what returns</span></div>
+    <div class="strip" id="strip"></div>
+    <div class="arcs" id="arcs" aria-hidden="true"></div>
+    <p class="caption">Every anchor ◆ has an echo ◎ exactly 18 days later (3 → 21, 6 → 24 … 18 → 36). Gold rings mark the four milestones: <b class="gold">✦ 1 Declare · 18 Turn · 19 Receive · 36 Close</b>.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Your daily minute</h2>
+      <ol class="steps">
+        <li><span><b>Open Today.</b> See your pattern day (Day 1–36), its kind of day and a short guidance line.</span></li>
+        <li><span><b>Do the day’s one job</b> on the Today card: <b>Steady</b>, tap Repeated. <b>Anchor</b>, write today’s action in one line and tap Done. <b>Echo</b>, answer “Did it come back?”</span></li>
+        <li><span><b>Write one honest line</b> in the note, or tap <b>Record</b> for a voice memo. It saves by itself.</span></li>
+        <li><span><b>Check in</b> (optional): tap your energy 1–5 and one body word.</span></li>
+        <li><span><b>Mark the day:</b> swipe the Today card right, or tap Not marked. Swipe left to undo.</span></li>
+        <li class="opt"><span><b>Pause · 1 min</b> (optional): follow the bubble. Breathe in as it grows, out as it shrinks, think nothing.</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Kinds of days</h2>
+      <div class="types">
+        <div class="type"><span class="ic an">◆</span><span><b>Anchor · act</b> (3, 6, 9, 12, 15, 18). One clean action that serves your declaration.</span></div>
+        <div class="type"><span class="ic ec">◎</span><span><b>Echo · notice</b> (21, 24 … 36). Mirrors its anchor: you see what you did then and say whether it came back.</span></div>
+        <div class="type"><span class="ic st">●</span><span><b>Steady · repeat</b> (all others). The small daily repetition, then breathe.</span></div>
+        <div class="type"><span class="ic ms">✦</span><span><b>Milestones.</b> Day 1 <b>Declare</b> (pin your sentence), 18 <b>Turn</b>, 19 <b>Receive</b>, 36 <b>Close</b> (keep what proved real, release the rest).</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="row3">
+    <section class="card">
+      <h2>How a pattern starts</h2>
+      <ul class="plain">
+        <li>Set your <b>date of birth</b>; it sets your 36-day cycle.</li>
+        <li>A pattern starts on <b>cycle Day 1 or 18</b>, the first time you write. That day becomes your Day 1.</li>
+        <li>After Day 36 the next pattern begins. Missed days break nothing.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>See what changes</h2>
+      <ul class="plain">
+        <li><b>How I felt:</b> energy and body words by pattern, week, month, year or dates you pick.</li>
+        <li><b>Review notes:</b> search, edit, export; anchor and echo side by side.</li>
+        <li><b>36-day circle</b> in Settings → Progress view.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Voice memos</h2>
+      <p>Record, play back, and tap <b>Transcribe</b> to turn a memo into text on your device. Audio is never uploaded.</p>
+      <p class="note"><b>Works best in English.</b> In other languages the text can contain mistakes, so read it before adding it to your note.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Settings worth a look</h2>
+      <p>Language (6), theme, Compact or Complete writing, guidance density, reminders, and the day boundary (UTC-safe is recommended).</p>
+    </section>
+    <section class="card">
+      <h2>Your data stays with you</h2>
+      <p>No account, no tracking. Everything is saved on this device. Back up to a file or your Google Drive in <b>Settings → Backup</b>; installing the app to your home screen keeps it safest.</p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Cosmic 36 is a journaling and pattern-tracking tool, not a medical tool.</span>
+    <span>Repeat · observe · carry forward only what proves real.</span>
+  </footer>
+</main>
+<script>
+{
+  const A = [3, 6, 9, 12, 15, 18], E = [21, 24, 27, 30, 33, 36];
+  const M = { 1: "Declare", 18: "Turn", 19: "Receive", 36: "Close" };
+  const kind = (d) => (A.includes(d) ? "an" : E.includes(d) ? "ec" : "st");
+  const strip = document.getElementById("strip");
+  for (let d = 1; d <= 36; d++) {
+    const cell = document.createElement("div");
+    cell.className = `d ${kind(d)}${M[d] ? " ms" : ""}`;
+    cell.textContent = String(d);
+    strip.append(cell);
+  }
+  const box = document.getElementById("arcs");
+  const draw = () => {
+    const cells = strip.children, r = box.getBoundingClientRect();
+    if (!r.width) return;
+    const H = r.height;
+    box.innerHTML = `<svg viewBox="0 0 ${r.width} ${H}">${A.map((a, k) => {
+      const c1 = cells[a - 1].getBoundingClientRect(), c2 = cells[E[k] - 1].getBoundingClientRect();
+      const x1 = c1.left + c1.width / 2 - r.left, x2 = c2.left + c2.width / 2 - r.left, y = H * (0.45 + k * 0.1);
+      return `<path d="M${x1} 0 C${x1} ${y * 1.3},${x2} ${y * 1.3},${x2} 0" fill="none" stroke="#7c6cf0" stroke-opacity="${0.35 + k * 0.08}" stroke-width="1.4"/>`;
+    }).join("")}</svg>`;
+  };
+  new ResizeObserver(draw).observe(box);
+  window.addEventListener("beforeprint", draw);
+  draw();
+}
+</script>
+</body>
+</html>

@@ -436,6 +436,7 @@ export default {
     "pause.phase.rest": "Задержка",
     "pause.remaining": "Осталось {s} с",
     "pause.anchorHint": "День-якорь — минута тишины перед записью помогает.",
+    "info.guideLink": "Открыть руководство на одной странице (на английском)",
     "pause.echoHint": "День-эхо — минута тишины перед записью помогает заметить.",
     "review.pair.echo": "Эхо · День {day}",
     "review.pair.anchor": "Якорь · День {day}",

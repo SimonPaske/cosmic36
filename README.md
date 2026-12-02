@@ -67,21 +67,93 @@ If you miss a day, the pattern doesn't break. You just lose some clarity and mom
 
 ---
 
-## Quick start
+## How to use the app
 
-1. Open **Settings**.
-2. Set your **Date of birth** (DOB).
-3. Choose your **Day boundary mode** (UTC-safe is recommended).
-4. Pick your **Guidance density** and **Experience** (compact or complete).
-5. Go back to Today, write your note, and optionally **mark** the day.
+> **The one-page guide:** [`guide.html`](guide.html) is a printable poster (one A4 page) of everything below. In the app, open it from the **ⓘ** info button.
+>
+> <a href="guide.html"><img src="docs/poster.png" alt="Cosmic 36 one-page guide poster" width="520"></a>
 
-On the main screen you'll always see:
+Screenshots show the app on a phone in the dark theme, with a made-up sample pattern.
 
-- Your **current pattern day** (Day 1–36), with the real **cycle day** as a small chip
-- A **guidance line and hint** for the day (depending on density)
-- Your daily **note field**
-- The **36-day progress grid**, showing which days you've written on or marked
-- A **Review notes** dialog where you can search, edit and export
+### 1. Set up (once)
+
+<img src="docs/screenshots/00-welcome.png" alt="Welcome: a 36-day rhythm, with a language picker" width="300" align="right">
+
+1. Open the app. The **welcome** walks you through three short steps: the rhythm (and your **language**), your **date of birth**, and an optional first sentence.
+2. Your date of birth sets your 36-day cycle. The welcome tells you when your next pattern can start: on **cycle Day 1 or Day 18**.
+3. Optional, in **Settings**: theme, **Compact** or **Complete** writing, guidance density, reminders, and the day boundary (UTC-safe is recommended).
+4. Install it to your home screen (Share → Add to Home Screen, or the browser's Install button). It then works like an app, offline too, and your notes are kept more safely.
+
+<br clear="right">
+
+### 2. Read today
+
+<img src="docs/screenshots/01-today.png" alt="Today screen: day number, chips, pattern line and the 36-day grid" width="300" align="right">
+
+At the top you see **Day N / 36** and its phase: sending (Days 1–18) or receiving (Days 19–36). Below that:
+
+- **Chips:** the kind of day, the real cycle day, days and hours lived, your **average energy**, and the next anchor or echo.
+- **Pattern line:** when your pattern started and when the next one can begin. Tap **ⓘ** for the explanations and the one-page guide.
+- **36-day grid:** amber ◆ anchors, violet ◎ echoes, sage steady days, gold-ringed milestones. Today's partner day glows. Tap a past day to read what you wrote.
+
+<br clear="right">
+
+### 3. Do the day's one job
+
+Each kind of day has one small job on the Today card.
+
+<p>
+<img src="docs/screenshots/02-steady.png" alt="Steady day card with Repeated today" width="260">
+<img src="docs/screenshots/03-anchor.png" alt="Anchor day card with Today's action and Done" width="260">
+<img src="docs/screenshots/04-echo.png" alt="Echo day card asking Did it come back?" width="260">
+</p>
+
+- **Steady day ●:** do your small repetition and tap **Repeated today**. The dots show how many days until the next anchor or echo.
+- **Anchor day ◆:** write **today's action** in one line and tap **Done**. Under it you see on which day this anchor echoes.
+- **Echo day ◎:** the card shows what you did on the anchor day 18 days earlier. Answer **Did it come back?** with Returned, Partly or Not yet.
+- **Milestones ✦:** on **Day 1** write your sentence and tap **Pin as my declaration**; it then stays at the top of every day. Days 18 (Turn), 19 (Receive) and 36 (Close) get their own questions.
+
+### 4. Write one honest line (or speak it)
+
+<img src="docs/screenshots/05-note-checkin.png" alt="Note box with Record, Pause and the check-in" width="300" align="right">
+
+- Type in the note box. It **saves by itself**.
+- Or tap **Record** to leave a **voice memo**, then **Transcribe** it to text (see [Voice memos](#voice-memos)).
+- **Insert template** gives you a short structure for the day; **Expand** makes the box bigger.
+- **Check in** (optional): tap your **energy** 1–5 and one **body** word.
+
+<br clear="right">
+
+### 5. Mark the day
+
+**Swipe the Today card to the right**, or tap **Not marked**. Swipe left to undo. Repeated, Done and the echo answers also mark the day for you.
+
+### 6. Take a breath (optional)
+
+<img src="docs/screenshots/06-pause.png" alt="One-minute pause: a bubble over a calm sea" width="300" align="right">
+
+Tap **Pause · 1 min** and follow the bubble: **breathe in as it grows, out as it shrinks, think nothing**. Six slow breaths, one minute. Sound and vibration can be switched off; **Skip** ends it at any time.
+
+<br clear="right">
+
+### 7. Look back
+
+<p>
+<img src="docs/screenshots/07-how-i-felt.png" alt="How I felt statistics" width="300">
+<img src="docs/screenshots/08-review-pair.png" alt="Review of Day 21 with its anchor Day 3 side by side" width="300">
+</p>
+
+- **How I felt** (under the check-in, or tap the energy chip): energy and body words for this pattern, a week, a month, a year or dates you choose.
+- **Review notes:** search and edit everything, export to a text file, and see each **anchor and its echo side by side**.
+- After **Day 36** a new pattern begins. Missed days break nothing; if you've been away, the app offers a fresh start on the next Day 1 or 18.
+
+### 8. Need a reminder of how it works?
+
+<img src="docs/screenshots/09-info.png" alt="Info panel with the one-page guide and explanations of anchor, echo, steady and milestone" width="300" align="right">
+
+Tap **ⓘ** next to the pattern line. It explains anchor, echo, steady and milestone days, and opens the **one-page guide**.
+
+<br clear="right">
 
 ---
 
@@ -111,11 +183,12 @@ Your own 36-day pattern starts automatically **the first time you write (or mark
 
 ### The ⓘ info icon
 
-The ⓘ button explains:
+The ⓘ button opens the **one-page guide** (a printable poster) and explains:
 
-- why Day 1 and Day 18 matter
-- what the app is meant to do
-- what happens if you skip crucial start days
+- what the app is for and how a pattern starts on Day 1 or Day 18
+- the two halves: sending and receiving
+- **anchor**, **echo**, **steady** and **milestone** days, one entry each
+- what happens if you miss days, and where your data is kept
 
 ---
 
@@ -198,7 +271,7 @@ There is one quote for every calendar date (366, including 29 February). The sam
 
 ## Language
 
-**Settings → Language** switches the whole app (buttons, guidance, prompts, templates, quotes, help text, reminders and exports) between **English, Español, Deutsch, Français, Русский and Lietuvių**. **Auto** follows your device language. Your notes are never translated or changed. The privacy and terms pages are in English only.
+**Settings → Language** switches the whole app (buttons, guidance, prompts, templates, quotes, help text, reminders and exports) between **English, Español, Deutsch, Français, Русский and Lietuvių**. **Auto** follows your device language. Your notes are never translated or changed. The one-page guide and the privacy and terms pages are in English only.
 
 ---
 
@@ -296,7 +369,9 @@ Averages only count days that have a value; days without a check-in are skipped,
 Instead of typing, you can **record** a voice memo (up to 5 minutes). Memos stay as audio you can play back, and you can **transcribe** any memo to text and add it to the note.
 
 - Transcription runs **on your device** with an open speech model (Whisper). Your audio is never uploaded.
-- It works in all six app languages. **Auto** quality uses the **high-accuracy** model in every language. In tests with real recorded speech it got 95–100 % of words right in English, Spanish, German and Russian, about 88 % in French and about 66 % in Lithuanian.
+> **Note:** transcription works best in **English**. Other languages are often not transcribed correctly, with wrong or missing words (Lithuanian most of all), so always read the text before you add it to your note. Your recording is kept either way, so you can listen to it again.
+
+- You can choose any of the six app languages for transcription. **Auto** quality uses the **high-accuracy** model.
 - The high-accuracy model is a one-time download of about **620 MB** (Wi-Fi recommended). If you'd rather not download it, choose the **quick model** (about 80 MB) when asked, or set the quality in **Settings**.
 - A voice memo counts as the day's entry, like writing.
 

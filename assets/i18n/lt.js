@@ -436,6 +436,7 @@ export default {
     "pause.phase.rest": "Sulaikykite",
     "pause.remaining": "Liko {s} s",
     "pause.anchorHint": "Inkaro diena — minutė ramybės prieš rašant padeda.",
+    "info.guideLink": "Atidaryti vieno puslapio gidą (anglų k.)",
     "pause.echoHint": "Aido diena — tyli minutė prieš rašant padeda pastebėti.",
     "review.pair.echo": "Aidas · {day} diena",
     "review.pair.anchor": "Inkaras · {day} diena",

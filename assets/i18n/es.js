@@ -436,6 +436,7 @@ export default {
     "pause.phase.rest": "Mantén",
     "pause.remaining": "Quedan {s} s",
     "pause.anchorHint": "Día ancla: un minuto de calma antes ayuda.",
+    "info.guideLink": "Abrir la guía de una página (en inglés)",
     "pause.echoHint": "Día eco: un minuto de calma antes te ayuda a notar.",
     "review.pair.echo": "Eco · Día {day}",
     "review.pair.anchor": "Ancla · Día {day}",

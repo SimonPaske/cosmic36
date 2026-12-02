@@ -77,7 +77,7 @@ const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (ch) => ESCA
  * `paragraphs` is a list of { label, text } (label shown in bold). `body` is
  * the older plain-text form: paragraphs separated by blank lines.
  */
-export function openTooltip(anchorEl, { title, body, paragraphs: items }) {
+export function openTooltip(anchorEl, { title, body, paragraphs: items, guide }) {
   closeTooltip();
 
   const tip = document.createElement("div");
@@ -95,9 +95,14 @@ export function openTooltip(anchorEl, { title, body, paragraphs: items }) {
       .map((p) => `<p>${escapeHtml(String(p).trim())}</p>`)
       .join("");
 
+  const guideHtml = guide
+    ? `<a class="tooltipGuide" href="${escapeHtml(guide.href)}">${guide.img ? `<img src="${escapeHtml(guide.img)}" alt="" loading="lazy" width="120" height="180">` : ""}<span>${escapeHtml(guide.text)} →</span></a>`
+    : "";
+
   tip.innerHTML = `
     <div class="tooltipInner">
       <div class="tooltipTitle">${escapeHtml(title)}</div>
+      ${guideHtml}
       <div class="tooltipBody">${paragraphs}</div>
     </div>
   `;

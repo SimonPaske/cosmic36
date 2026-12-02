@@ -3487,3 +3487,31 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
 .notePairSide b {
     font-size: 12px;
 }
+
+/* ⓘ info: link to the one-page guide, with a small preview of the poster */
+.tooltipGuide {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 12px;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 850;
+}
+
+.tooltipGuide:hover,
+.tooltipGuide:focus-visible {
+    border-color: color-mix(in oklab, var(--text) 40%, var(--border));
+}
+
+.tooltipGuide img {
+    width: 64px;
+    height: auto;
+    border-radius: 6px;
+    flex: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}

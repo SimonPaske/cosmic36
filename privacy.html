@@ -69,7 +69,13 @@
        Usage stats such as time in app, words written, and notes count
       </li>
       <li>
-       Backup metadata: last backup and restore timestamps, and a Google connection flag
+       Backup metadata: last backup and restore timestamps, a Google connection flag and, if you connect Google Drive, your Google account email address (see below)
+      </li>
+      <li>
+       Safety copies kept only on this device: a copy from just before your last restore or import (for “Undo last restore”), and a one-time copy made before older data was converted to personal patterns
+      </li>
+      <li>
+       Small app states, such as whether you dismissed the “start a new pattern” offer, finished the welcome, and which speech model is already downloaded
       </li>
       <li>
        Offline cache of app files (service worker cache)
@@ -97,13 +103,22 @@
       Google Drive backup (optional)
      </h3>
      <p>
-      If you connect Google Drive, the app uses Google OAuth and the Google Drive API to store your backup in your Drive app data folder, a private folder only this app can read: the latest backup plus daily snapshots of the last 14 days. The backup includes your settings and pattern data (notes, marks, check-ins, actions, answers and voice memo transcripts). The audio recordings are included only if you turn on “Include voice memos in backups”. With auto-backup on, data is sent to Google shortly after you write; otherwise only when you choose to back up or restore.
+      If you connect Google Drive, the app loads Google’s sign-in script from accounts.google.com (only then, not before) and uses Google OAuth and the Google Drive API to store your backup in your Drive app data folder, a private folder only this app can read: the latest backup plus daily snapshots of the last 14 days. The backup includes your settings and pattern data (notes, marks, check-ins, actions, answers and voice memo transcripts). The audio recordings are included only if you turn on “Include voice memos in backups”. With auto-backup on, data is sent to Google shortly after you write; otherwise only when you choose to back up or restore.
+     </p>
+     <p>
+      To show which account is connected and to reconnect without asking again, the app reads your Google account email address from Drive and keeps it on this device. It is not sent anywhere else and is deleted when you disconnect Google Drive in Settings.
      </p>
      <h3>
       Backup files
      </h3>
      <p>
       “Download backup file” saves the same data as a .json file on your device. Where it goes after that is up to you. It includes audio only if you turned on “Include voice memos in backups”.
+     </p>
+     <h3>
+      The one-page guide
+     </h3>
+     <p>
+      The guide (poster) linked from the ⓘ info is a plain page that is part of the app. It stores nothing and loads nothing from other websites.
      </p>
      <h3>
       Data sharing
@@ -115,7 +130,7 @@
       Delete your data
      </h3>
      <p>
-      You can clear the current pattern’s data from the Settings dialog and delete voice memos one by one. You can also clear all site data from your browser to remove local storage, voice memos (IndexedDB), downloaded speech models and cached files. If you used Google Drive backup, you can delete the backup from the app, which removes the file from your Drive app data folder.
+      You can clear the current pattern’s data from the Settings dialog and delete voice memos one by one. You can also clear all site data from your browser to remove local storage, voice memos (IndexedDB), downloaded speech models and cached files. If you used Google Drive backup, you can delete the backup from the app, which removes the files from your Drive app data folder, and disconnect Google Drive, which also forgets your email address on this device. You can also remove the app’s access at any time in your Google Account settings.
      </p>
      <h3>
       Contact
