@@ -1,5 +1,7 @@
-// One-minute pause: box breathing (4-4-4-4) for 4 rounds before writing.
-// Optional and never automatic; anchor days just highlight the button.
+// One-minute pause: the "breathe bubble" (after Calm Sage's 1 Minute
+// Breathing Exercise). A bubble grows as you breathe in and shrinks as you
+// breathe out — no holds, nothing to count, think nothing. In 5 s, out 5 s,
+// six breaths: one minute. Optional and never automatic.
 
 import { getDayType } from "../core/cycle.js";
 import { t } from "../i18n/index.js";
@@ -7,26 +9,20 @@ import { $ } from "../ui/dom.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
 import { createBreathFeedback, hapticsSupported, preloadBowlSample } from "./breath-feedback.js";
 
-const PHASES = ["in", "hold", "out", "rest"];
-const ROUNDS = 4;
-// Box breathing (4-4-4-4) by default; on echo days a longer out-breath
-// (4-2-6-2) for listening. Seconds per phase, in PHASES order.
-export const BREATH_PATTERNS = { box: [4, 4, 4, 4], listen: [4, 2, 6, 2] };
-const roundSeconds = (pattern) => pattern.reduce((a, b) => a + b, 0);
-export const PAUSE_TOTAL_SECONDS = roundSeconds(BREATH_PATTERNS.box) * ROUNDS;
+/** One breath: [phase, seconds]. Change the seconds here to retune the bubble. */
+export const BREATH = [["in", 5], ["out", 5]];
+const ROUNDS = 6;
+const breathSeconds = BREATH.reduce((a, [, s]) => a + s, 0);
+export const PAUSE_TOTAL_SECONDS = breathSeconds * ROUNDS;
 
-export function breathPatternFor(day) {
-  return day != null && getDayType(day) === "echo" ? "listen" : "box";
-}
-
-/** Phase at second `elapsed` of a pattern: { phase, start } (start = phase begins now). */
-export function phaseAt(pattern, elapsed) {
-  let t = elapsed % roundSeconds(pattern);
-  for (let i = 0; i < pattern.length; i++) {
-    if (t < pattern[i]) return { phase: PHASES[i], start: t === 0, seconds: pattern[i] };
-    t -= pattern[i];
+/** Phase at second `elapsed`: { phase, start (phase begins now), seconds }. */
+export function phaseAt(elapsed) {
+  let t = elapsed % breathSeconds;
+  for (const [phase, seconds] of BREATH) {
+    if (t < seconds) return { phase, start: t === 0, seconds };
+    t -= seconds;
   }
-  return { phase: PHASES[0], start: true, seconds: pattern[0] };
+  return { phase: BREATH[0][0], start: true, seconds: BREATH[0][1] };
 }
 
 export function renderPauseButton(state) {
@@ -49,8 +45,7 @@ export function initPause(state, { saveSettings } = {}) {
 
   let timer = null;
   let elapsed = 0;
-  let pattern = BREATH_PATTERNS.box;
-  let total = PAUSE_TOTAL_SECONDS;
+  const total = PAUSE_TOTAL_SECONDS;
   let lastPhase = "";
   if (state?.breathSound !== false) preloadBowlSample();
   const feedback = createBreathFeedback();
@@ -91,7 +86,7 @@ export function initPause(state, { saveSettings } = {}) {
       skip.textContent = t("pause.continue");
       return;
     }
-    const { phase, start, seconds } = phaseAt(pattern, elapsed);
+    const { phase, start, seconds } = phaseAt(elapsed);
     circle.style.setProperty("--phase-s", `${seconds}s`);
     circle.dataset.phase = phase;
     // A new cue at every phase change (and again each round).
@@ -115,8 +110,6 @@ export function initPause(state, { saveSettings } = {}) {
 
   btn.addEventListener("click", () => {
     elapsed = 0;
-    pattern = BREATH_PATTERNS[breathPatternFor(state?.dayInCycle)];
-    total = roundSeconds(pattern) * ROUNDS;
     lastPhase = "";
     if (prefs().sound) feedback.unlock();
     skip.textContent = t("pause.skip");

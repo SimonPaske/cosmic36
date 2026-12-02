@@ -426,6 +426,7 @@ export default {
     "toast.languageChanged": "Sprache: {name}",
     "pause.button": "Pause · 1 Min.",
     "pause.title": "Eine Minute Pause",
+    "pause.bubbleHint": "Folge der Blase: ein, wenn sie wächst, aus, wenn sie schrumpft. Denk an nichts.",
     "pause.skip": "Überspringen",
     "pause.continue": "Weiter schreiben",
     "pause.done": "Gut gemacht. Schreib jetzt eine ehrliche Zeile.",
@@ -435,7 +436,7 @@ export default {
     "pause.phase.rest": "Halten",
     "pause.remaining": "Noch {s} s",
     "pause.anchorHint": "Ankertag — eine Minute Stille vorher hilft.",
-    "pause.echoHint": "Echotag: ein längeres Ausatmen hilft beim Hinhören.",
+    "pause.echoHint": "Echotag — eine stille Minute vorher hilft beim Wahrnehmen.",
     "review.pair.echo": "Echo · Tag {day}",
     "review.pair.anchor": "Anker · Tag {day}",
     "review.kind.answer": "Kam es zurück?",
@@ -603,9 +604,10 @@ export default {
     "memo.hq.title": "Hochgenaues Modell herunterladen?",
     "memo.hq.message": "Für die beste Transkription lädt dieses Gerät einmal ein Sprachmodell herunter (etwa {mb} MB). WLAN wird empfohlen. Dein Audio verlässt das Gerät weiterhin nie.",
     "memo.hq.ok": "Herunterladen und transkribieren",
+    "memo.hq.useStandard": "Schnelles Modell nutzen ({mb} MB)",
     "memo.again": "Erneut transkribieren",
     "memo.qualityLabel": "Transkriptionsqualität",
-    "memo.quality.auto": "Automatisch (hohe Genauigkeit für Litauisch)",
+    "memo.quality.auto": "Automatisch (hohe Genauigkeit in allen Sprachen)",
     "memo.quality.standard": "Standard — schnell, etwa 80 MB",
     "memo.quality.high": "Hohe Genauigkeit — etwa 620 MB, am besten auf neueren Geräten",
     "checkin.help": "Ein privater Check-in: Wie ist deine Energie, und was sagt dein Körper? Er markiert den Tag nicht. Über 36 Tage zeigt die Energielinie, ob du dich beim Senden und Empfangen anders fühlst."
@@ -675,9 +677,12 @@ export default {
       { "label": "Wobei es dir hilft.", "text": "Eine Absicht 36 Tage lang halten. Wiederhole sie, bemerke, was sich verändert, und behalte nur, was sich als echt erweist." },
       { "label": "Wie dein Muster beginnt.", "text": "Ein Muster kann nur an Zyklustag 1 oder 18 beginnen, den zwei klaren Einstiegspunkten im Rhythmus. Wenn du zum ersten Mal an einem dieser Tage schreibst, wird er dein Tag 1. Nach deinem Tag 36 beginnt sofort ein neues Muster." },
       { "label": "Die zwei Hälften.", "text": "Die Tage 1–18 sind zum Senden: Sag, was du willst, und wiederhole es. Die Tage 19–36 sind zum Empfangen: Wiederhole weiter und bemerke, was zurückkommt." },
-      { "label": "Besondere Tage.", "text": "Ankertage (3, 6, 9, 12, 15, 18) verlangen einen klaren Schritt. Echotage (21, 24, 27, 30, 33, 36) spiegeln einen früheren Anker: Tag 21 ist das Echo von Tag 3, Tag 24 von Tag 6 und so weiter. Alle anderen sind stete Tage: kleine Wiederholung und durchatmen. Die Tage 1, 18, 19 und 36 sind Meilensteine: Erklären, Wende, Empfangen und Abschluss." },
+      { "label": "◆ Ankertage (3, 6, 9, 12, 15, 18).", "text": "Tage zum Handeln. Jeder verlangt einen klaren Schritt, der deiner Erklärung dient. Schreib ihn in einer Zeile unter „Heutiger Schritt“ und tippe auf Erledigt. Jeder Anker hat 18 Tage später ein Echo." },
+    { "label": "◎ Echotage (21, 24, 27, 30, 33, 36).", "text": "Tage zum Bemerken. Jeder spiegelt den Anker 18 Tage davor: Tag 21 ist das Echo von Tag 3, Tag 24 von Tag 6 und so weiter. Die App zeigt, was du damals getan hast, und fragt: Kam es zurück? Ja, teilweise oder noch nicht." },
+    { "label": "● Stete Tage (alle anderen).", "text": "Tage zum Wiederholen. Mach deine kleine tägliche Wiederholung, tippe auf Wiederholt und atme durch. Ihre ruhige Beständigkeit gibt den Ankern und Echos ihr Gewicht." },
+    { "label": "✦ Meilensteine (1, 18, 19, 36).", "text": "Die vier Wendepunkte, mit einem goldenen Ring markiert. Tag 1, Erklären: schreib deinen einen Satz und hefte ihn an; er bleibt jeden Tag oben. Tag 18, Wende: der letzte Anker; wiederhole alles und lass das Senden los. Tag 19, Empfangen: hör hin, was antwortet. Tag 36, Abschluss: behalte, was sich als echt erwies, und lass den Rest los." },
       { "label": "Wenn du Tage verpasst.", "text": "Nichts geht kaputt. Mach weiter, wann du willst. Wenn du weg warst, kannst du am nächsten Tag 1 oder Tag 18 neu beginnen, und die App bietet es dir an." },
-      { "label": "Deine Privatsphäre.", "text": "Deine Notizen bleiben auf diesem Gerät, außer du entscheidest dich für eine Sicherung." }
+      { "label": "Deine Privatsphäre.", "text": "Deine Notizen, Check-ins und Sprachnotizen bleiben auf diesem Gerät, außer du entscheidest dich für eine Sicherung. Auch die Sprachnotizen werden auf diesem Gerät transkribiert." }
     ]
   },
   quotes: [

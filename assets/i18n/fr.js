@@ -426,6 +426,7 @@ export default {
     "toast.languageChanged": "Langue : {name}",
     "pause.button": "Pause · 1 min",
     "pause.title": "Une minute de pause",
+    "pause.bubbleHint": "Suivez la bulle : inspirez quand elle grandit, expirez quand elle rétrécit. Ne pensez à rien.",
     "pause.skip": "Passer",
     "pause.continue": "Continuer à écrire",
     "pause.done": "Bravo. Écrivez maintenant une ligne honnête.",
@@ -435,7 +436,7 @@ export default {
     "pause.phase.rest": "Retenez",
     "pause.remaining": "Encore {s} s",
     "pause.anchorHint": "Jour d’ancrage — une minute de calme avant aide.",
-    "pause.echoHint": "Jour d’écho : une expiration plus longue aide à écouter.",
+    "pause.echoHint": "Jour d’écho — une minute de calme avant aide à remarquer.",
     "review.pair.echo": "Écho · Jour {day}",
     "review.pair.anchor": "Ancrage · Jour {day}",
     "review.kind.answer": "Est-ce revenu ?",
@@ -603,9 +604,10 @@ export default {
     "memo.hq.title": "Télécharger le modèle haute précision ?",
     "memo.hq.message": "Pour la meilleure transcription, cet appareil télécharge une fois un modèle vocal (environ {mb} Mo). Le Wi-Fi est recommandé. Votre audio ne quitte toujours jamais l’appareil.",
     "memo.hq.ok": "Télécharger et transcrire",
+    "memo.hq.useStandard": "Utiliser le modèle rapide ({mb} Mo)",
     "memo.again": "Transcrire à nouveau",
     "memo.qualityLabel": "Qualité de transcription",
-    "memo.quality.auto": "Automatique (haute précision pour le lituanien)",
+    "memo.quality.auto": "Auto (haute précision dans toutes les langues)",
     "memo.quality.standard": "Standard — rapide, environ 80 Mo",
     "memo.quality.high": "Haute précision — environ 620 Mo, idéal sur les appareils récents",
     "checkin.help": "Un bilan privé : comment est votre énergie, et que dit votre corps ? Il ne marque pas la journée. Sur 36 jours, la courbe d’énergie montre si vous vous sentez différent en émettant et en recevant."
@@ -675,9 +677,12 @@ export default {
       { "label": "À quoi il vous aide.", "text": "À tenir une intention pendant 36 jours. Répétez-la, remarquez ce qui change, et ne gardez que ce qui se révèle réel." },
       { "label": "Comment votre cycle personnel commence.", "text": "Il ne peut commencer qu’au jour 1 ou au jour 18 du cycle, les deux points d’entrée nets du rythme. La première fois que vous écrivez l’un de ces jours, il devient votre Jour 1. Après votre Jour 36, un nouveau cycle personnel commence aussitôt." },
       { "label": "Les deux moitiés.", "text": "Les jours 1–18 servent à émettre : déclarez ce que vous voulez et répétez-le. Les jours 19–36 servent à recevoir : continuez à répéter et remarquez ce qui revient." },
-      { "label": "Les jours particuliers.", "text": "Les jours d’ancrage (3, 6, 9, 12, 15, 18) demandent une action nette. Les jours d’écho (21, 24, 27, 30, 33, 36) reflètent un ancrage précédent : le Jour 21 fait écho au Jour 3, le Jour 24 au Jour 6, et ainsi de suite. Les autres sont des jours réguliers : faites la petite répétition et respirez. Les jours 1, 18, 19 et 36 sont des jalons : déclarer, bascule, recevoir et clôture." },
+      { "label": "◆ Jours d’ancrage (3, 6, 9, 12, 15, 18).", "text": "Des jours pour agir. Chacun demande une action nette au service de votre déclaration. Écrivez-la en une ligne dans « Action du jour » et touchez Fait. Chaque ancrage a son écho 18 jours plus tard." },
+    { "label": "◎ Jours d’écho (21, 24, 27, 30, 33, 36).", "text": "Des jours pour remarquer. Chacun reflète l’ancrage de 18 jours plus tôt : le jour 21 fait écho au jour 3, le 24 au 6, et ainsi de suite. L’app montre ce que vous avez fait alors et demande : est-ce revenu ? Revenu, en partie ou pas encore." },
+    { "label": "● Jours réguliers (tous les autres).", "text": "Des jours pour répéter. Faites votre petite répétition quotidienne, touchez Répété et respirez. Leur constance tranquille donne leur poids aux ancrages et aux échos." },
+    { "label": "✦ Jalons (1, 18, 19, 36).", "text": "Les quatre tournants, marqués d’un anneau doré. Jour 1, Déclarer : écrivez votre phrase et épinglez-la ; elle reste en haut chaque jour. Jour 18, Bascule : le dernier ancrage ; répétez tout et laissez partir l’émission. Jour 19, Recevoir : commencez à écouter ce qui répond. Jour 36, Clôture : gardez ce qui s’est révélé vrai, laissez le reste." },
       { "label": "Si vous manquez des jours.", "text": "Rien ne casse. Reprenez quand vous voulez. Si vous vous êtes absenté, vous pouvez repartir à neuf au prochain Jour 1 ou Jour 18, et l’app vous le proposera." },
-      { "label": "Votre confidentialité.", "text": "Vos notes restent sur cet appareil, sauf si vous choisissez de les sauvegarder." }
+      { "label": "Votre vie privée.", "text": "Vos notes, check-ins et mémos vocaux restent sur cet appareil, sauf si vous choisissez de les sauvegarder. Les mémos vocaux sont aussi transcrits sur cet appareil." }
     ]
   },
   quotes: [

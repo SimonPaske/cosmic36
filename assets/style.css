@@ -2412,35 +2412,81 @@ html[data-atmosphere="on"][data-day-type="waiting"] .aura {
     font-size: 16px;
 }
 
+/* Breathe bubble over a calm sea: the bubble grows on the in-breath and
+   shrinks on the out-breath; a slow swell moves the water underneath. */
 .breathStage {
-    height: 220px;
+    position: relative;
+    height: 240px;
     display: grid;
     place-items: center;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 4px 0 6px;
+    background:
+        radial-gradient(120% 70% at 50% 0%, rgba(186, 230, 253, 0.35), transparent 60%),
+        linear-gradient(180deg, #5fa8c9 0%, #3a86a8 48%, #1f5f80 100%);
+}
+
+.breathStage::before,
+.breathStage::after {
+    content: "";
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    height: 60px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.breathStage::before {
+    bottom: -18px;
+    background: rgba(255, 255, 255, 0.10);
+    animation: seaSwell 10s ease-in-out infinite;
+}
+
+.breathStage::after {
+    bottom: -34px;
+    background: rgba(10, 40, 60, 0.25);
+    animation: seaSwell 10s ease-in-out infinite reverse;
+}
+
+@keyframes seaSwell {
+    0%, 100% { transform: translateX(-6%) translateY(0); }
+    50% { transform: translateX(6%) translateY(-8px); }
 }
 
 .breathCircle {
-    width: 190px;
-    height: 190px;
+    position: relative;
+    z-index: 1;
+    width: 180px;
+    height: 180px;
     border-radius: 999px;
-    background: radial-gradient(circle at 50% 40%, color-mix(in oklab, rgba(129, 140, 248, 0.55), transparent 10%), color-mix(in oklab, rgba(79, 191, 143, 0.30), transparent 20%));
-    box-shadow: 0 0 60px color-mix(in oklab, rgba(129, 140, 248, 0.45), transparent 20%);
-    transform: scale(0.5);
-    transition: transform var(--phase-s, 4s) ease-in-out;
+    background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0 6%, rgba(255, 255, 255, 0.0) 16%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.35) 72%, rgba(186, 230, 253, 0.55) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset -10px -14px 30px rgba(14, 90, 130, 0.35), 0 0 40px rgba(186, 230, 253, 0.35);
+    transform: scale(0.45);
+    transition: transform var(--phase-s, 5s) ease-in-out;
 }
 
-.breathCircle[data-phase="in"],
-.breathCircle[data-phase="hold"] {
+.breathCircle[data-phase="in"] {
     transform: scale(1);
 }
 
 .breathCircle[data-phase="out"],
-.breathCircle[data-phase="rest"],
 .breathCircle[data-phase="start"] {
-    transform: scale(0.5);
+    transform: scale(0.45);
 }
 
 .breathCircle[data-phase="done"] {
-    transform: scale(0.75);
+    transform: scale(0.7);
+}
+
+.breathHint {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--muted);
 }
 
 .breathText {

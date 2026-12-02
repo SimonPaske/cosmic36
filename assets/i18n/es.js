@@ -426,6 +426,7 @@ export default {
     "toast.languageChanged": "Idioma: {name}",
     "pause.button": "Pausa · 1 min",
     "pause.title": "Pausa de un minuto",
+    "pause.bubbleHint": "Sigue la burbuja: inhala cuando crece, exhala cuando se encoge. No pienses en nada.",
     "pause.skip": "Saltar",
     "pause.continue": "Seguir escribiendo",
     "pause.done": "Bien hecho. Ahora escribe una línea honesta.",
@@ -435,7 +436,7 @@ export default {
     "pause.phase.rest": "Mantén",
     "pause.remaining": "Quedan {s} s",
     "pause.anchorHint": "Día ancla: un minuto de calma antes ayuda.",
-    "pause.echoHint": "Día eco: una exhalación más larga te ayuda a escuchar.",
+    "pause.echoHint": "Día eco: un minuto de calma antes te ayuda a notar.",
     "review.pair.echo": "Eco · Día {day}",
     "review.pair.anchor": "Ancla · Día {day}",
     "review.kind.answer": "¿Volvió?",
@@ -603,9 +604,10 @@ export default {
     "memo.hq.title": "¿Descargar el modelo de alta precisión?",
     "memo.hq.message": "Para la mejor transcripción, este dispositivo descarga una vez un modelo de voz (unos {mb} MB). Se recomienda wifi. Tu audio nunca sale del dispositivo.",
     "memo.hq.ok": "Descargar y transcribir",
+    "memo.hq.useStandard": "Usar el modelo rápido ({mb} MB)",
     "memo.again": "Transcribir de nuevo",
     "memo.qualityLabel": "Calidad de transcripción",
-    "memo.quality.auto": "Automática (alta precisión para lituano)",
+    "memo.quality.auto": "Automático (alta precisión en todos los idiomas)",
     "memo.quality.standard": "Estándar — rápida, unos 80 MB",
     "memo.quality.high": "Alta precisión — unos 620 MB, mejor en dispositivos nuevos",
     "checkin.help": "Un registro privado: ¿cómo está tu energía y qué dice tu cuerpo? No marca el día. En 36 días, la línea de energía muestra si te sientes distinto al enviar y al recibir."
@@ -675,9 +677,12 @@ export default {
       { "label": "En qué te ayuda.", "text": "A sostener una intención durante 36 días. Repítela, observa qué cambia y quédate solo con lo que demuestre ser real." },
       { "label": "Cómo empieza tu patrón.", "text": "Un patrón solo puede empezar el Día 1 o el Día 18 del ciclo, los dos puntos de entrada limpios del ritmo. La primera vez que escribes en uno de esos días, se convierte en tu Día 1. Después de tu Día 36, empieza enseguida un patrón nuevo." },
       { "label": "Las dos mitades.", "text": "Los días 1–18 son para enviar: declara lo que quieres y repítelo. Los días 19–36 son para recibir: sigue repitiendo y observa lo que vuelve." },
-      { "label": "Días especiales.", "text": "Los días ancla (3, 6, 9, 12, 15, 18) piden una acción limpia. Los días eco (21, 24, 27, 30, 33, 36) reflejan un ancla anterior: el Día 21 es eco del Día 3, el Día 24 del Día 6, y así sucesivamente. Los demás son días constantes: haz la pequeña repetición y respira. Los días 1, 18, 19 y 36 son hitos: declarar, giro, recibir y cierre." },
+      { "label": "◆ Días ancla (3, 6, 9, 12, 15, 18).", "text": "Días para actuar. Cada uno pide una acción limpia al servicio de tu declaración. Escríbela en una línea en «Acción de hoy» y toca Hecho. Cada ancla tiene su eco 18 días después." },
+    { "label": "◎ Días eco (21, 24, 27, 30, 33, 36).", "text": "Días para observar. Cada uno refleja el ancla de 18 días antes: el día 21 es eco del día 3, el 24 del 6, y así sucesivamente. La app te muestra lo que hiciste entonces y pregunta: ¿volvió? Volvió, en parte o aún no." },
+    { "label": "● Días constantes (todos los demás).", "text": "Días para repetir. Haz tu pequeña repetición diaria, toca Repetido y respira. Su constancia tranquila es lo que da peso a las anclas y los ecos." },
+    { "label": "✦ Hitos (1, 18, 19, 36).", "text": "Los cuatro puntos de giro, marcados con un anillo dorado. Día 1, Declarar: escribe tu frase y fíjala; queda arriba cada día. Día 18, Giro: la última ancla; repite todo y suelta el envío. Día 19, Recibir: empieza a escuchar lo que responde. Día 36, Cierre: quédate con lo que resultó real y suelta el resto." },
       { "label": "Si te saltas días.", "text": "No se rompe nada. Continúa cuando quieras. Si has estado fuera, puedes empezar de nuevo en el próximo Día 1 o Día 18, y la app te lo ofrecerá." },
-      { "label": "Tu privacidad.", "text": "Tus notas se quedan en este dispositivo salvo que decidas hacer una copia." }
+      { "label": "Tu privacidad.", "text": "Tus notas, registros y notas de voz se quedan en este dispositivo salvo que decidas hacer una copia. Las notas de voz también se transcriben en este dispositivo." }
     ]
   },
   quotes: [

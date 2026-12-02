@@ -36,12 +36,12 @@
       Privacy Policy
      </h2>
      <p>
-      Last updated: February 4, 2026
+      Last updated: December 2, 2026
      </p>
     </header>
     <div class="cardBody legal">
      <p>
-      Cosmic 36 is a local-first journaling and rhythm tracker. Your data stays on your device unless you choose Google Drive backup.
+      Cosmic 36 is a local-first journaling and rhythm tracker. Your data stays on your device unless you choose to export a backup file or use Google Drive backup. There is no account, no analytics and no server of our own.
      </p>
      <h3>
       What data is stored on your device
@@ -51,13 +51,19 @@
        Date of birth (used to calculate your 36-day cycle)
       </li>
       <li>
-       Cycle progress and marks (done, anchor, echo, light)
+       Pattern progress and marks (which days are done, your pattern start, and the day types anchor, echo, steady and milestone)
       </li>
       <li>
-       Notes, intentions, reflections, and close-the-cycle notes
+       Notes, intentions, reflections, close-the-cycle notes, your pinned declaration, anchor-day actions and echo-day answers (returned, partly, not yet)
       </li>
       <li>
-       Settings: layout, density, gentle mode, experience, day boundary, progress view, reminder and notification preferences, reminder time and kinds, auto-backup toggle
+       Daily check-ins: energy level (1–5) and one body word. The “How I felt” statistics are calculated from these on your device and are not stored separately
+      </li>
+      <li>
+       Voice memos: the audio recordings (stored in your browser’s IndexedDB) with their length, time and, if you transcribe them, the text
+      </li>
+      <li>
+       Settings: language, theme, layout, density, gentle mode, experience, day boundary, progress view, reminder and notification preferences, reminder time and kinds, breathing sound and vibration, transcription language and quality, backup options
       </li>
       <li>
        Usage stats such as time in app, words written, and notes count
@@ -70,6 +76,18 @@
       </li>
      </ul>
      <h3>
+      Microphone and voice memos
+     </h3>
+     <p>
+      The app uses your microphone only while you are recording a voice memo, after you tap Record and your browser asks for permission. Recordings stay on your device. You can delete any memo at any time.
+     </p>
+     <h3>
+      On-device transcription
+     </h3>
+     <p>
+      When you tap Transcribe, your memo is turned into text on your device by an open speech model (Whisper). Your audio and text are never uploaded. The first time, the app downloads the transcription software from cdn.jsdelivr.net and the speech model files (about 80 MB or about 620 MB) from huggingface.co. These are ordinary file downloads: like any website request, those services can see your IP address and browser type, but they receive none of your notes, recordings or personal data. The files are then kept in your browser’s cache.
+     </p>
+     <h3>
       Notifications
      </h3>
      <p>
@@ -79,7 +97,13 @@
       Google Drive backup (optional)
      </h3>
      <p>
-      If you connect Google Drive, the app uses Google OAuth and the Google Drive API to store a single backup file in your Drive app data folder. The backup includes your settings and cycle data. Data is sent to Google only when you choose to back up or restore.
+      If you connect Google Drive, the app uses Google OAuth and the Google Drive API to store your backup in your Drive app data folder, a private folder only this app can read: the latest backup plus daily snapshots of the last 14 days. The backup includes your settings and pattern data (notes, marks, check-ins, actions, answers and voice memo transcripts). The audio recordings are included only if you turn on “Include voice memos in backups”. With auto-backup on, data is sent to Google shortly after you write; otherwise only when you choose to back up or restore.
+     </p>
+     <h3>
+      Backup files
+     </h3>
+     <p>
+      “Download backup file” saves the same data as a .json file on your device. Where it goes after that is up to you. It includes audio only if you turned on “Include voice memos in backups”.
      </p>
      <h3>
       Data sharing
@@ -91,7 +115,7 @@
       Delete your data
      </h3>
      <p>
-      You can clear cycle data from the Settings dialog. You can also clear all site data from your browser to remove local storage and cached files. If you used Google Drive backup, you can delete the backup from the app, which removes the file from your Drive app data folder.
+      You can clear the current pattern’s data from the Settings dialog and delete voice memos one by one. You can also clear all site data from your browser to remove local storage, voice memos (IndexedDB), downloaded speech models and cached files. If you used Google Drive backup, you can delete the backup from the app, which removes the file from your Drive app data folder.
      </p>
      <h3>
       Contact

@@ -12,7 +12,7 @@ Cosmic 36 is a **repetition-based timing cycle**. It's a calm way to practise on
 
 - Your **date of birth** sets a repeating 36-day **cycle** that's the same for you every time.
 - Inside that cycle, your own **pattern** begins on one of two clean entry points: **cycle Day 1** or **cycle Day 18**. That day becomes **your Day 1**.
-- Every day of the pattern has a role. Some days are for steady repetition, some put pressure on the pattern, and some show you what returned.
+- Every day of the pattern has a role. Most days are for steady repetition, anchor days ask for one clean action, and echo days show you what came back.
 - After Day 36 a new pattern begins at Day 1, so the practice can keep going cycle after cycle.
 
 The core idea fits in one line: **repeat, observe, and carry forward only what proves real.**
@@ -44,11 +44,22 @@ A pattern has two halves of 18 days:
 | 1–18 | **Phase 1: Sending** | Imprint through repetition. Declare what you want on Day 1, repeat it, and add one clean layer of action on each anchor day. |
 | 19–36 | **Phase 2: Receiving** | Keep repeating, and observe what returns. Let life respond instead of chasing outcomes. |
 
-There are three kinds of days:
+There are three kinds of days. Each has its own colour, shape and one small job on the Today card:
 
-- **Anchor days (3, 6, 9, 12, 15, 18):** action-pressure days that strengthen the pattern through repetition.
-- **Echo days (21, 24, 27, 30, 33, 36):** mirror days that reflect an earlier anchor. Day 21 echoes Day 3, Day 24 echoes Day 6, and so on. They show what came back.
-- **Light days (all the others):** do the small repetition and breathe.
+| Type | Days | Look | The day's job |
+|---|---|---|---|
+| **Anchor** — act | 3, 6, 9, 12, 15, 18 | amber ◆ | Write **today's action** in one line and tap **Done**. |
+| **Echo** — notice | 21, 24, 27, 30, 33, 36 | violet ◎ | See the action from your anchor day and answer **Did it come back?** Returned / Partly / Not yet. |
+| **Steady** — repeat | all the others | sage ● | Tap **Repeated** after your small daily repetition. Dots count down to the next anchor or echo. |
+
+Every anchor has an echo exactly 18 days later (3 ↔ 21, 6 ↔ 24 … 18 ↔ 36). Both cards show the partner day and its date, today's partner glows in the 36-day grid, and **Review** shows the two days side by side. On an echo day, the **echo mirror** also shows what you wrote on its anchor day.
+
+Four days are **milestones**, marked with a gold ring:
+
+- **Day 1 — Declare:** write the one sentence you'll repeat and tap **Pin as my declaration**. It stays at the top of every later day.
+- **Day 18 — Turn:** the last anchor. Repeat the full stack, then let the sending go.
+- **Day 19 — Receive:** sending is done. From now on, listen for what answers.
+- **Day 36 — Close:** keep what proved real and release the rest. The Close section (lesson, carry forward, release) is shown on this day in every mode.
 
 Each day also has a short **guidance line**. For example, Day 1 says "Declare what you want, clearly and simply", and Day 36 says "Repeat once more, then choose what you carry forward."
 
@@ -138,7 +149,7 @@ The **Review notes** button opens a dialog where you can:
 
 ### Export options (TXT)
 
-Your implementation can support:
+You can export:
 
 - **Export notes** (daily notes)
 - **Export close notes** (close-the-cycle fields)
@@ -169,11 +180,7 @@ Shows everything Compact shows, plus collapsible sections:
 - **Reflection (evening)** — what returned and what it meant
 - **Close the cycle** — end-of-cycle integration fields
 
-If you choose “Complete” and you don’t see extra sections, ensure:
-
-- your app.js is applying `data-experience="complete"` to `<html>`
-- `extrasWrap` is not forced `hidden` in your HTML
-- your CSS isn’t accidentally hiding the section
+On Day 36 the Close section is shown in Compact mode too.
 
 ---
 
@@ -231,9 +238,9 @@ The **Desktop view** button changes layout:
 
 ---
 
-## Close the cycle (Complete experience)
+## Close the cycle
 
-Near the end of a 36-day run, you can write:
+On Day 36 (and any time in Complete mode) you can write:
 
 - **What did this cycle teach me?**
 - **What stays (carry forward)?**
@@ -257,17 +264,66 @@ It does not affect other saved patterns. Clearing your first pattern also forget
 
 ---
 
+## One-minute pause (breathe bubble)
+
+The **Pause · 1 min** button next to the note opens a short breathing exercise based on the "breathe bubble" ([Calm Sage, *1 Minute Breathing Exercise*](https://www.youtube.com/watch?v=e3T9bkt0-7I)):
+
+- A bubble floats over a calm sea. **Breathe in as it grows, breathe out as it shrinks**, and think nothing.
+- There are no holds and nothing to count: in for 5 seconds, out for 5 seconds, six breaths, one minute.
+- Optional **sound** (a recorded Tibetan singing bowl with soft 285 Hz, 528 Hz and 963 Hz tones) and, on phones that support it, **vibration** follow each breath. Both can be switched off in the pause window.
+- The button is highlighted on anchor and echo days, but the pause never starts by itself. You can skip it at any time.
+
+---
+
+## Check-in and "How I felt"
+
+Under the note there's a private **check-in**: tap an **energy** level (1–5) and a **body** word (tense, calm, open, tired, heavy, light). Each value has its own colour. A check-in doesn't mark the day.
+
+**How I felt** shows statistics from your check-ins:
+
+- **Periods:** this pattern, the last 7 days (Week), 30 days (Month), 365 days (Year), All, or a **Custom** date range.
+- Days checked in, **average energy** and the body word you felt most often.
+- A day-by-day colour view (a calendar for week and month, a compact grid for a year).
+- How often each body word and energy level came up, and how your echo days answered "Did it come back?".
+- Average energy while sending (Days 1–18) and receiving (Days 19–36), and on anchor, echo and steady days.
+
+Averages only count days that have a value; days without a check-in are skipped, never counted as zero. Everything is calculated on your device. The header also shows the current pattern's **average energy** next to the hours lived; tap it to open the statistics.
+
+---
+
+## Voice memos
+
+Instead of typing, you can **record** a voice memo (up to 5 minutes). Memos stay as audio you can play back, and you can **transcribe** any memo to text and add it to the note.
+
+- Transcription runs **on your device** with an open speech model (Whisper). Your audio is never uploaded.
+- It works in all six app languages. **Auto** quality uses the **high-accuracy** model in every language. In tests with real recorded speech it got 95–100 % of words right in English, Spanish, German and Russian, about 88 % in French and about 66 % in Lithuanian.
+- The high-accuracy model is a one-time download of about **620 MB** (Wi-Fi recommended). If you'd rather not download it, choose the **quick model** (about 80 MB) when asked, or set the quality in **Settings**.
+- A voice memo counts as the day's entry, like writing.
+
+---
+
+## More ways to see your pattern
+
+- **36-day circle** (Settings → Progress view): the days on a ring, sending on the right and receiving on the left, with lines joining each anchor to its echo.
+- **Streak + recent history**, including an energy line across the 36 days.
+- **Theme:** Auto, Light or Dark, and an optional soft background that follows the day type.
+- **Welcome:** the first time you open the app, three short steps explain the rhythm, ask for your date of birth and let you write your first sentence.
+
+---
+
 ## Where your data is stored
 
-All data is stored locally in your browser using **localStorage**:
+All data is stored locally in your browser: notes, check-ins and settings in **localStorage**, and voice memo audio in **IndexedDB**.
 
 - No account needed
 - No cloud sync by default
+- The speech model for transcription is downloaded once from public servers (jsDelivr and Hugging Face) and kept in your browser's cache. Only the model is downloaded; nothing about you or your audio is sent
 - If you clear browser storage, notes can be lost (Safari may also clear data for sites you haven't visited in 7 days unless the app is installed to the Home Screen)
 
 ### Backup options (Settings → Backup)
 
 - **Download / Import backup file** — a `.json` file with all notes and settings. Works offline, no account needed.
+- **Include voice memos in backups** (Settings, off by default) — adds your recordings to the backup. Backups get much larger; without it, backups keep notes and transcripts but the audio stays on this device.
 - **Google Drive** — a private copy in your Drive *app data* folder (only this app can read it).
   - **Auto-backup** uploads shortly after you write. Google sessions last about an hour; after that, tap **Reconnect Google** to resume (browsers block sign-in pop-ups that don't come from a tap).
   - **Daily snapshots** of the last 14 days are kept, and **Restore…** lets you pick a version.
@@ -277,52 +333,3 @@ All data is stored locally in your browser using **localStorage**:
 
 ---
 
-## Common troubleshooting
-
-### “Nothing happens when I click the ⓘ button”
-
-Check:
-
-- Your HTML uses `<script type="module" src="./assets/app.js"></script>`
-- You have `infoContent.js` in the same folder as `app.js`
-- `patternInfoBtn` exists in the DOM and the ID matches
-
-### “Complete mode looks the same as Compact”
-
-Check:
-
-- `extrasWrap` exists
-- Your JS sets `state.experience` correctly
-- `<html data-experience="complete">` is being applied
-- CSS isn’t overriding `hidden` or display rules
-
-### “My day number changed”
-
-This can happen if:
-
-- you changed **Day boundary mode**
-- your system clock/timezone changed
-- you switched devices with different date handling
-
----
-
-## Suggested daily ritual (30 seconds)
-
-1. Open the app.
-2. Read the guidance line (or skip if silent).
-3. Write **one honest sentence**.
-4. Mark the day if you completed your intention.
-
-That’s enough. The power comes from repetition.
-
----
-
-## Version notes (optional section you can keep)
-
-- v1: One note/day + mark
-- v2: Review + export
-- v3: Complete experience (Intention/Reflection/Close)
-- v4: Tooltips + density modes + improved desktop layout
-- v5: Personal patterns (your Day 1 starts on the first cycle Day 1 or 18 you write on), backups to file and Google Drive, and a "start fresh or continue" offer when you return after a break
-
----

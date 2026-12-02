@@ -436,6 +436,7 @@ export default {
   "toast.languageChanged": "Language: {name}",
   "pause.button": "Pause · 1 min",
   "pause.title": "One-minute pause",
+  "pause.bubbleHint": "Follow the bubble: in as it grows, out as it shrinks. Think nothing.",
   "pause.skip": "Skip",
   "pause.continue": "Continue writing",
   "pause.done": "Well done. Now write one honest line.",
@@ -445,7 +446,7 @@ export default {
   "pause.phase.rest": "Hold",
   "pause.remaining": "{s} s left",
   "pause.anchorHint": "Anchor day — a minute of stillness first helps.",
-  "pause.echoHint": "Echo day: a longer out-breath helps you listen.",
+  "pause.echoHint": "Echo day — a quiet minute first helps you notice.",
   "review.pair.echo": "Echo · Day {day}",
   "review.pair.anchor": "Anchor · Day {day}",
   "review.kind.answer": "Did it come back?",
@@ -613,9 +614,10 @@ export default {
   "memo.hq.title": "Download the high-accuracy model?",
   "memo.hq.message": "For the best transcription, this device downloads a speech model once (about {mb} MB). Wi-Fi is recommended. Your audio still never leaves the device.",
   "memo.hq.ok": "Download and transcribe",
+  "memo.hq.useStandard": "Use the quick model ({mb} MB)",
   "memo.again": "Transcribe again",
   "memo.qualityLabel": "Transcription quality",
-  "memo.quality.auto": "Auto (high accuracy for Lithuanian)",
+  "memo.quality.auto": "Auto (high accuracy in every language)",
   "memo.quality.standard": "Standard — fast, about 80 MB",
   "memo.quality.high": "High accuracy — about 620 MB, best on newer devices",
   "checkin.help": "A private check-in: how is your energy, and what does your body say? It doesn't mark the day. Over 36 days, the energy line shows whether you feel different while sending and receiving."
@@ -697,17 +699,15 @@ export default {
       "label": "The two halves.",
       "text": "Days 1–18 are for sending: declare what you want and repeat it. Days 19–36 are for receiving: keep repeating and notice what comes back."
     },
-    {
-      "label": "Special days.",
-      "text": "Anchor days (3, 6, 9, 12, 15, 18) ask for one clean action. Echo days (21, 24, 27, 30, 33, 36) mirror an earlier anchor, so Day 21 echoes Day 3, Day 24 echoes Day 6, and so on. All other days are steady days: do the small repetition and breathe. Days 1, 18, 19 and 36 are milestones: declare, turn, receive and close."
-    },
+    { "label": "◆ Anchor days (3, 6, 9, 12, 15, 18).", "text": "Days to act. Each asks for one clean action that serves your declaration. Write it in one line under “Today's action” and tap Done. Every anchor has an echo 18 days later." },
+    { "label": "◎ Echo days (21, 24, 27, 30, 33, 36).", "text": "Days to notice. Each mirrors the anchor 18 days before it: Day 21 echoes Day 3, Day 24 echoes Day 6, and so on. The app shows what you did then and asks: did it come back? Returned, partly, or not yet." },
+    { "label": "● Steady days (all the others).", "text": "Days to repeat. Do your small daily repetition, tap Repeated, and breathe. Their quiet consistency is what gives the anchors and echoes their weight." },
+    { "label": "✦ Milestones (1, 18, 19, 36).", "text": "The four turning points, marked with a gold ring. Day 1, Declare: write your one sentence and pin it; it stays on top of every later day. Day 18, Turn: the last anchor; repeat everything and let the sending go. Day 19, Receive: start listening for what answers. Day 36, Close: keep what proved real and release the rest." },
     {
       "label": "If you miss days.",
       "text": "Nothing breaks. Carry on whenever you like. If you've been away, you can start fresh on the next Day 1 or Day 18, and the app will offer it."
     },
-    {
-      "label": "Your privacy.",
-      "text": "Your notes stay on this device unless you choose to back them up."
+    { "label": "Your privacy.", "text": "Your notes, check-ins and voice memos stay on this device unless you choose to back them up. Voice memos are transcribed on this device too."
     }
   ]
 },

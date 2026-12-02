@@ -61,10 +61,15 @@ export async function decodeTo16kMono(blob) {
 export const MODEL_SIZES_MB = { standard: 80, high: 620 };
 const DOWNLOADED_KEY = "cosmic36_speech_models_v1";
 
-/** Which model to use: "auto" picks high accuracy for Lithuanian, standard otherwise. */
+/**
+ * Which model to use. "auto" picks high accuracy in every app language: on
+ * FLEURS test speech it cut word errors from 7–88 % (standard) to 0–34 %
+ * (en 4.8, es 2.3, de 2.6, fr 11.8, ru 0, lt 34). If the user declines the
+ * one-time download, memos.js falls back to standard.
+ */
 export function resolveModel(quality, language) {
   if (quality === "standard" || quality === "high") return quality;
-  return language === "lt" ? "high" : "standard";
+  return "high";
 }
 
 export function isModelDownloaded(model) {

@@ -426,6 +426,7 @@ export default {
     "toast.languageChanged": "Kalba: {name}",
     "pause.button": "Pauzė · 1 min",
     "pause.title": "Minutės pauzė",
+    "pause.bubbleHint": "Sekite burbulą: įkvėpkite, kai jis didėja, iškvėpkite, kai mažėja. Negalvokite apie nieką.",
     "pause.skip": "Praleisti",
     "pause.continue": "Tęsti rašymą",
     "pause.done": "Puiku. Dabar parašykite vieną sąžiningą eilutę.",
@@ -435,7 +436,7 @@ export default {
     "pause.phase.rest": "Sulaikykite",
     "pause.remaining": "Liko {s} s",
     "pause.anchorHint": "Inkaro diena — minutė ramybės prieš rašant padeda.",
-    "pause.echoHint": "Aido diena: ilgesnis iškvėpimas padeda klausytis.",
+    "pause.echoHint": "Aido diena — tyli minutė prieš rašant padeda pastebėti.",
     "review.pair.echo": "Aidas · {day} diena",
     "review.pair.anchor": "Inkaras · {day} diena",
     "review.kind.answer": "Ar sugrįžo?",
@@ -603,9 +604,10 @@ export default {
     "memo.hq.title": "Atsisiųsti didelio tikslumo modelį?",
     "memo.hq.message": "Geriausiai transkripcijai šis įrenginys vieną kartą atsisiųs kalbos modelį (apie {mb} MB). Rekomenduojamas „Wi-Fi“. Jūsų garsas vis tiek niekur nesiunčiamas.",
     "memo.hq.ok": "Atsisiųsti ir transkribuoti",
+    "memo.hq.useStandard": "Naudoti greitą modelį ({mb} MB)",
     "memo.again": "Transkribuoti dar kartą",
     "memo.qualityLabel": "Transkripcijos kokybė",
-    "memo.quality.auto": "Automatiškai (didelis tikslumas lietuvių kalbai)",
+    "memo.quality.auto": "Automatiškai (didelis tikslumas visomis kalbomis)",
     "memo.quality.standard": "Standartinė — greita, apie 80 MB",
     "memo.quality.high": "Didelis tikslumas — apie 620 MB, geriausia naujesniuose įrenginiuose",
     "checkin.help": "Asmeninė savijauta: kokia jūsų energija ir ką sako kūnas? Diena nepažymima. Per 36 dienas energijos linija parodo, ar jaučiatės kitaip siųsdami ir priimdami."
@@ -675,9 +677,12 @@ export default {
       { "label": "Kuo jis padeda.", "text": "Išlaikyti vieną ketinimą 36 dienas. Kartokite jį, pastebėkite, kas keičiasi, ir pasilikite tik tai, kas pasitvirtina." },
       { "label": "Kaip prasideda jūsų modelis.", "text": "Modelis gali prasidėti tik 1-ąją arba 18-ąją ciklo dieną — tai du aiškūs įėjimo taškai į ritmą. Kai pirmą kartą parašote vieną iš šių dienų, ji tampa jūsų 1-ąja diena. Po jūsų 36-osios dienos iškart prasideda naujas modelis." },
       { "label": "Dvi pusės.", "text": "1–18 dienos skirtos siuntimui: pasakykite, ko norite, ir kartokite. 19–36 dienos skirtos priėmimui: kartokite toliau ir pastebėkite, kas grįžta." },
-      { "label": "Ypatingos dienos.", "text": "Inkaro dienos (3, 6, 9, 12, 15, 18) prašo vieno aiškaus veiksmo. Aido dienos (21, 24, 27, 30, 33, 36) atspindi ankstesnį inkarą: 21-oji diena yra 3-iosios aidas, 24-oji — 6-osios ir taip toliau. Kitos dienos tolygios: mažas pakartojimas ir kvėpavimas. 1, 18, 19 ir 36 dienos yra etapai: deklaruoti, posūkis, priimti ir užbaigimas." },
+      { "label": "◆ Inkaro dienos (3, 6, 9, 12, 15, 18).", "text": "Veikimo dienos. Kiekviena prašo vieno aiškaus veiksmo, tarnaujančio jūsų deklaracijai. Įrašykite jį viena eilute į „Šiandienos veiksmas“ ir paspauskite „Atlikta“. Kiekvienas inkaras po 18 dienų turi savo aidą." },
+    { "label": "◎ Aido dienos (21, 24, 27, 30, 33, 36).", "text": "Pastebėjimo dienos. Kiekviena atspindi inkarą, buvusį 18 dienų anksčiau: 21-oji diena yra 3-iosios aidas, 24-oji — 6-osios ir taip toliau. Programėlė parodo, ką tada padarėte, ir klausia: ar sugrįžo? Sugrįžo, iš dalies ar dar ne." },
+    { "label": "● Tolygios dienos (visos kitos).", "text": "Kartojimo dienos. Atlikite savo mažą kasdienį pakartojimą, paspauskite „Pakartota“ ir kvėpuokite. Jų ramus pastovumas suteikia svorio inkarams ir aidams." },
+    { "label": "✦ Etapai (1, 18, 19, 36).", "text": "Keturi lūžio taškai, pažymėti auksiniu žiedu. 1 diena, „Deklaruoti“: parašykite savo sakinį ir prisekite jį — jis bus viršuje kiekvieną dieną. 18 diena, „Posūkis“: paskutinis inkaras; pakartokite viską ir paleiskite siuntimą. 19 diena, „Priimti“: pradėkite klausytis, kas atsiliepia. 36 diena, „Užbaigimas“: pasilikite tai, kas pasitvirtino, o kita paleiskite." },
       { "label": "Jei praleidžiate dienų.", "text": "Niekas nesugenda. Tęskite, kada norite. Jei ilgai nebuvote, galite pradėti iš naujo artimiausią 1-ąją ar 18-ąją dieną — programėlė tai pasiūlys." },
-      { "label": "Jūsų privatumas.", "text": "Užrašai lieka šiame įrenginyje, nebent patys nuspręsite sukurti atsarginę kopiją." }
+      { "label": "Jūsų privatumas.", "text": "Užrašai, savijautos įrašai ir balso įrašai lieka šiame įrenginyje, nebent patys nuspręsite sukurti atsarginę kopiją. Balso įrašai taip pat transkribuojami šiame įrenginyje." }
     ]
   },
   quotes: [

@@ -193,15 +193,18 @@ export function initMemos(state, { persist, saveSettings, afterChange }) {
         return;
       }
       const lang = voiceLanguage(state);
-      const model = resolveModel(state.transcriptionQuality, lang);
+      const auto = !state.transcriptionQuality || state.transcriptionQuality === "auto";
+      let model = resolveModel(state.transcriptionQuality, lang);
       if (model === "high" && !isModelDownloaded("high")) {
         const ok = await showConfirm({
           title: t("memo.hq.title"),
           message: t("memo.hq.message", { mb: MODEL_SIZES_MB.high }),
           confirmText: t("memo.hq.ok"),
-          cancelText: t("common.cancel")
+          // In Auto, saying no means "use the quick model", not "do nothing".
+          cancelText: auto ? t("memo.hq.useStandard", { mb: MODEL_SIZES_MB.standard }) : t("common.cancel")
         });
-        if (!ok) return;
+        if (!ok && !auto) return;
+        if (!ok) model = "standard";
       }
       transcribing.set(meta.id, t("memo.preparing", { pct: 0 }));
       render();
