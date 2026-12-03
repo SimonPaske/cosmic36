@@ -10,7 +10,9 @@ import { showToast } from "../ui/toast.js";
 import { showConfirm } from "../ui/confirm.js";
 
 export const MAX_SECONDS = 300;
-export const VOICE_LANGUAGES = ["en", "es", "de", "fr", "ru", "lt"];
+// Transcription is English only: the on-device model misses too many words in
+// the other app languages. Recording and playback work in every language.
+export const TRANSCRIBE_LANGUAGE = "en";
 
 export function recordingSupported() {
   return typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
@@ -21,8 +23,8 @@ export function formatDuration(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function voiceLanguage(state) {
-  return VOICE_LANGUAGES.includes(state.voiceLanguage) ? state.voiceLanguage : getLanguage();
+export function voiceLanguage() {
+  return TRANSCRIBE_LANGUAGE;
 }
 
 function pickMime() {
@@ -164,6 +166,13 @@ export function renderMemos(state, api) {
       item.append(text);
     }
     item.append(actions);
+    // Speakers of other languages should know before they wait for a transcript.
+    if (!meta.transcript && getLanguage() !== TRANSCRIBE_LANGUAGE) {
+      const hint = document.createElement("p");
+      hint.className = "memoHint";
+      hint.textContent = t("memo.englishOnly");
+      item.append(hint);
+    }
     list.append(item);
   });
 }
@@ -192,7 +201,7 @@ export function initMemos(state, { persist, saveSettings, afterChange }) {
         showToast(t("memo.missing"), "warn");
         return;
       }
-      const lang = voiceLanguage(state);
+      const lang = voiceLanguage();
       const auto = !state.transcriptionQuality || state.transcriptionQuality === "auto";
       let model = resolveModel(state.transcriptionQuality, lang);
       if (model === "high" && !isModelDownloaded("high")) {

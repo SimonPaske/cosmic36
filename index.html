@@ -701,11 +701,10 @@
       </div>
      </div>
      <div class="field">
-      <label data-i18n="memo.langLabel" for="voiceLanguageSelect">
-       Voice memo language
-      </label>
-      <select id="voiceLanguageSelect">
-      </select>
+      <div class="fixedField">
+       <span data-i18n="memo.langLabel">Transcription language</span>
+       <b data-i18n="memo.langEnglish">English</b>
+      </div>
       <label data-i18n="memo.qualityLabel" for="transcriptionQualitySelect">
        Transcription quality
       </label>
@@ -715,7 +714,7 @@
        <option data-i18n="memo.quality.high" value="high">High accuracy</option>
       </select>
       <div data-i18n="memo.langHelp" class="tiny">
-       Used to turn your voice memos into text. Transcription runs on this device — your audio never leaves it. The speech model downloads once.
+       Voice memos are turned into text in English only: other languages are not transcribed reliably. You can record in any language; the audio is always kept. Transcription runs on this device, your audio never leaves it, and the speech model downloads once.
       </div>
      </div>
     </section>

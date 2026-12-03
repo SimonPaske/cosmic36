@@ -231,7 +231,7 @@ Averages count only days that have a value; days without a check-in are skipped,
 
 Tap **Record** to leave a voice memo (up to 5 minutes) instead of typing. Memos stay as audio you can play back, and you can **transcribe** any memo to text and add it to the note.
 
-> **Note:** transcription works best in **English**. Other languages are often not transcribed correctly, with wrong or missing words (Lithuanian most of all), so always read the text before you add it to your note. Your recording is kept either way, so you can listen to it again.
+> **Note:** transcription is **English only**. Other languages were not transcribed correctly (wrong or missing words), so the app always transcribes in English. You can still record in any language: the audio is kept and you can play it back. Read the text before you add it to your note.
 
 - Transcription runs **on your device** with an open speech model (Whisper). Your audio is never uploaded.
 - **Auto** quality uses the **high-accuracy** model: a one-time download of about **620 MB** (Wi-Fi recommended). If you'd rather not, choose the **quick model** (about 80 MB) when asked, or set the quality in Settings.
@@ -270,7 +270,7 @@ Your personal pattern starts automatically **the first time you write (or mark) 
 - **Appearance:** theme (Auto, Light, Dark), a soft background that follows the day type, and **Layout** (phone or desktop view).
 - **Your date of birth** and the **day boundary**: *UTC-safe* (recommended, stable across travel and time zones) or *local midnight*.
 - **Writing:** **Compact** (the note) or **Complete** (plus Intention, Reflection and Close the cycle; Close always shows on Day 36), **guidance density** and **progress view**, gentle wording (*Not marked* instead of *Not done*).
-- **Voice:** transcription language and quality, and whether backups include recordings.
+- **Voice:** transcription quality (transcription is English only), and whether backups include recordings.
 - **Reminders** for anchor and echo days, at a time you choose.
 - **Backup**, **Start a new pattern** and **Clear current pattern data**.
 

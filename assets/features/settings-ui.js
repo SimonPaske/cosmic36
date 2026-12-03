@@ -38,7 +38,6 @@ export function initSettingsUI(state, store, { render }) {
   const themeSelect = $("themeSelect");
   const atmosphereToggle = $("atmosphereToggle");
   const showWelcomeBtn = $("showWelcomeBtn");
-  const voiceLanguageSelect = $("voiceLanguageSelect");
   const backupAudioToggle = $("backupAudioToggle");
   const qualitySelect = $("transcriptionQualitySelect");
   let openWelcome = null;
@@ -99,20 +98,6 @@ export function initSettingsUI(state, store, { render }) {
       state.atmosphere = atmosphereToggle.checked;
       persistSettings();
       applyAppearance(state);
-    });
-  }
-
-  if (voiceLanguageSelect) {
-    [{ code: "app", name: t("memo.langSameAsApp") }, ...LANGUAGES].forEach(({ code, name }) => {
-      const opt = document.createElement("option");
-      opt.value = code;
-      opt.textContent = name;
-      voiceLanguageSelect.appendChild(opt);
-    });
-    voiceLanguageSelect.value = state.voiceLanguage || "app";
-    voiceLanguageSelect.addEventListener("change", () => {
-      state.voiceLanguage = voiceLanguageSelect.value || "app";
-      persistSettings();
     });
   }
 
