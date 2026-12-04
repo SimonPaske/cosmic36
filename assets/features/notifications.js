@@ -143,14 +143,53 @@ export function initNotifications(state) {
     return null;
   }
 
-  async function tryShowNotification(title, body) {
+  // Android Chrome (and installed PWAs) refuse `new Notification()` with
+  // "Illegal constructor": there, only the service worker may show one.
+  // So we always go through the service worker, and use the page
+  // constructor only as a last resort (desktop without a service worker).
+  async function serviceWorkerRegistration() {
+    if (!("serviceWorker" in navigator)) return null;
     try {
-      if (!("Notification" in window)) return false;
-      if (!state.notificationsEnabled) return false;
-      if (Notification.permission !== "granted") return false;
-      new Notification(title, { body });
-      return true;
+      const existing = await navigator.serviceWorker.getRegistration();
+      if (existing?.active) return existing;
+      if (!existing) await navigator.serviceWorker.register("./service-worker.js");
+      // Wait for it to activate, but never hang the button.
+      return await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 4000))
+      ]);
     } catch {
+      return null;
+    }
+  }
+
+  async function tryShowNotification(title, body, { tag = "cosmic36" } = {}) {
+    if (!("Notification" in window)) return false;
+    if (!state.notificationsEnabled) return false;
+    if (Notification.permission !== "granted") return false;
+    const options = {
+      body,
+      tag,
+      renotify: true,
+      icon: "./icons/icon-192.png",
+      badge: "./icons/icon-192.png",
+      lang: document.documentElement.lang || undefined,
+      data: { url: "./" }
+    };
+    const reg = await serviceWorkerRegistration();
+    if (reg?.showNotification) {
+      try {
+        await reg.showNotification(title, options);
+        return true;
+      } catch (error) {
+        console.warn("showNotification failed", error);
+      }
+    }
+    try {
+      new Notification(title, options);
+      return true;
+    } catch (error) {
+      console.warn("Notification constructor failed", error);
       return false;
     }
   }
