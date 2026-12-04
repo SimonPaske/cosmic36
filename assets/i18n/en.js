@@ -391,6 +391,8 @@ export default {
   "backup.title.backupFailed": "Backup failed",
   "backup.status.offline": "Offline — auto-backup will run when you're back online.",
   "backup.toast.autoPausedReconnect": "Auto-backup paused: reconnect Google in Settings.",
+  "backup.syncNow": "Back up",
+  "backup.syncNowTitle": "Tap to continue your Google Drive backup",
   "backup.status.autoPausedMerge": "Auto-backup paused: Drive has changes from another device. Tap Backup now to merge.",
   "backup.status.autoPausedFewer": "Auto-backup paused: {entries} entries vs {lastCount} in the last backup. Tap Backup now to confirm.",
   "backup.status.autoFailed": "Auto-backup failed: {reason}",

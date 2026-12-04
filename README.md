@@ -284,7 +284,7 @@ Everything is stored on your device: notes, check-ins and settings in **localSto
 
 - **Download / Import backup file:** a `.json` file with all notes and settings. Works offline.
 - **Include voice memos in backups** (off by default): adds your recordings; files get much larger.
-- **Google Drive:** a private copy in your Drive's app data folder (only this app can read it), with auto-backup, daily snapshots of the last 14 days, **Restore…** to pick a version, and a **merge** offer if another device changed it.
+- **Google Drive:** a private copy in your Drive's app data folder (only this app can read it), with auto-backup, daily snapshots of the last 14 days, **Restore…** to pick a version, and a **merge** offer if another device changed it. The connection survives closing the app for about an hour (Google's limit for web apps); after that, a small **☁ Back up** button appears by the note, and one tap signs in again and backs up.
 - **Undo last restore** puts back what this device had before a restore, merge or import.
 
 Read more in the [privacy policy](privacy.html).

@@ -17,6 +17,10 @@ const SNAPSHOT_RE = /^cosmic36-backup-(\d{4}-\d{2}-\d{2})\.json$/;
 const SNAPSHOT_KEEP = 14;
 const GOOGLE_CONNECTED_KEY = "cosmic36_google_connected_v1";
 const GOOGLE_HINT_KEY = "cosmic36_google_hint_v1";
+// The Drive access token (scope: this app's own Drive folder only) lives about
+// an hour. Keeping it here means closing or reloading the app no longer drops
+// the connection; it is removed on sign-out or when Google rejects it.
+const GOOGLE_TOKEN_KEY = "cosmic36_google_token_v1";
 const AUTO_BACKUP_DELAY = 2000;
 const AUTO_BACKUP_MIN_INTERVAL = 30000;
 // Auto-backup refuses to overwrite Drive if the entry count drops below this
@@ -265,8 +269,10 @@ export function initBackup(state) {
 
   const clientId = getClientId();
   let linked = loadJSON(GOOGLE_CONNECTED_KEY, false) === true;
-  let accessToken = "";
-  let tokenExpiry = 0;
+  const savedToken = loadJSON(GOOGLE_TOKEN_KEY, null);
+  let accessToken = linked && savedToken?.token ? String(savedToken.token) : "";
+  let tokenExpiry = accessToken ? Number(savedToken.expiry) || 0 : 0;
+  const syncNowBtn = $("syncNowBtn");
   let tokenClient = null;
   let tokenRequest = null;
   let isBusy = false;
@@ -275,7 +281,6 @@ export function initBackup(state) {
   let autoBackupTimer = null;
   let autoBackupPending = false;
   let lastAutoBackupAt = 0;
-  let reconnectToastShown = false;
   let remoteFiles = [];
   let lastSettingsSig = settingsSignature(loadJSON(SETTINGS_KEY, {}));
   const actionButtons = [backupBtn, restoreBtn, deleteBtn];
@@ -311,6 +316,12 @@ export function initBackup(state) {
       text = t("backup.status.linkedWaiting", { who });
     else text = t("backup.status.linked", { who });
     statusLine.textContent = text;
+    // Google needs a tap to hand out a new token (browsers block sign-in
+    // windows that open by themselves): offer one quiet button by the note.
+    if (syncNowBtn) {
+      syncNowBtn.hidden = !(clientId && linked && state.autoBackupEnabled && autoBackupPending && !isTokenValid());
+      syncNowBtn.disabled = isBusy;
+    }
   }
 
   function setStatus(text, { offline = false } = {}) {
@@ -374,6 +385,7 @@ export function initBackup(state) {
         }
         accessToken = response.access_token;
         tokenExpiry = Date.now() + (Number(response.expires_in) || 3600) * 1000 - 60000;
+        saveJSON(GOOGLE_TOKEN_KEY, { token: accessToken, expiry: tokenExpiry });
         statusOverride = "";
         setLinked(true);
         pending.resolve(accessToken);
@@ -442,6 +454,7 @@ export function initBackup(state) {
   function clearToken() {
     accessToken = "";
     tokenExpiry = 0;
+    localStorage.removeItem(GOOGLE_TOKEN_KEY);
   }
 
   async function rememberAccountHint() {
@@ -701,12 +714,9 @@ export function initBackup(state) {
       return;
     }
     if (!isTokenValid()) {
-      // Never open a popup without a click (browsers block it). Ask instead.
+      // Never open a popup without a click (browsers block it): the changes
+      // wait, and renderStatus shows the "Back up" button by the note.
       renderStatus();
-      if (!reconnectToastShown) {
-        reconnectToastShown = true;
-        showToast(t("backup.toast.autoPausedReconnect"), "warn");
-      }
       return;
     }
 
@@ -902,6 +912,27 @@ export function initBackup(state) {
     showToast(t("backup.toast.signedOut"));
   });
   backupBtn.addEventListener("click", handleBackupClick);
+  syncNowBtn?.addEventListener("click", async () => {
+    if (isBusy) return;
+    // Token request starts inside the tap, so the Google window is allowed.
+    const tokenPromise = ensureAccessToken({ interactive: true });
+    syncNowBtn.disabled = true;
+    try {
+      await tokenPromise;
+    } catch (error) {
+      console.error(error);
+      const blocked = /popup/.test(error?.message || "");
+      showToast(blocked ? t("backup.toast.popupBlocked") : t("backup.toast.signInFailedReason", { reason: describeError(error) }), "warn");
+      renderStatus();
+      return;
+    }
+    autoBackupPending = true;
+    if (autoBackupTimer) window.clearTimeout(autoBackupTimer);
+    autoBackupTimer = null;
+    await runAutoBackup();
+    if (!autoBackupPending && !statusOverride) showToast(t("backup.toast.saved"), "success");
+    else if (statusOverride) showToast(statusOverride, "warn");
+  });
   restoreBtn.addEventListener("click", handleRestoreClick);
 
   deleteBtn.addEventListener("click", () => {

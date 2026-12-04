@@ -381,6 +381,8 @@ export default {
     "backup.title.backupFailed": "La copia falló",
     "backup.status.offline": "Sin conexión: la copia automática se hará cuando vuelvas a estar en línea.",
     "backup.toast.autoPausedReconnect": "Copia automática en pausa: reconecta Google en Ajustes.",
+    "backup.syncNow": "Copiar",
+    "backup.syncNowTitle": "Toca para continuar la copia en Google Drive",
     "backup.status.autoPausedMerge": "Copia automática en pausa: Drive tiene cambios de otro dispositivo. Toca Copiar ahora para combinarlos.",
     "backup.status.autoPausedFewer": "Copia automática en pausa: {entries} entradas frente a {lastCount} en la última copia. Toca Copiar ahora para confirmar.",
     "backup.status.autoFailed": "La copia automática falló: {reason}",

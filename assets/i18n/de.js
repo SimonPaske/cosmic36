@@ -381,6 +381,8 @@ export default {
     "backup.title.backupFailed": "Sicherung fehlgeschlagen",
     "backup.status.offline": "Offline — die automatische Sicherung läuft, sobald du wieder online bist.",
     "backup.toast.autoPausedReconnect": "Automatische Sicherung pausiert: Verbinde Google in den Einstellungen neu.",
+    "backup.syncNow": "Sichern",
+    "backup.syncNowTitle": "Tippe, um die Sicherung in Google Drive fortzusetzen",
     "backup.status.autoPausedMerge": "Automatische Sicherung pausiert: Drive enthält Änderungen von einem anderen Gerät. Tippe auf „Jetzt sichern“, um zusammenzuführen.",
     "backup.status.autoPausedFewer": "Automatische Sicherung pausiert: {entries} Einträge gegenüber {lastCount} bei der letzten Sicherung. Tippe auf „Jetzt sichern“, um zu bestätigen.",
     "backup.status.autoFailed": "Automatische Sicherung fehlgeschlagen: {reason}",

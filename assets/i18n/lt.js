@@ -381,6 +381,8 @@ export default {
     "backup.title.backupFailed": "Kopijos sukurti nepavyko",
     "backup.status.offline": "Nėra interneto — automatinė kopija bus sukurta, kai vėl prisijungsite.",
     "backup.toast.autoPausedReconnect": "Automatinė kopija sustabdyta: iš naujo prijunkite „Google“ Nustatymuose.",
+    "backup.syncNow": "Kopijuoti",
+    "backup.syncNowTitle": "Bakstelėkite, kad tęstumėte kopijavimą į „Google“ diską",
     "backup.status.autoPausedMerge": "Automatinė kopija sustabdyta: „Drive“ yra pakeitimų iš kito įrenginio. Bakstelėkite „Kurti kopiją dabar“, kad sujungtumėte.",
     "backup.status.autoPausedFewer": "Automatinė kopija sustabdyta: {entries} įrašų, o paskutinėje kopijoje {lastCount}. Bakstelėkite „Kurti kopiją dabar“, kad patvirtintumėte.",
     "backup.status.autoFailed": "Automatinė kopija nepavyko: {reason}",

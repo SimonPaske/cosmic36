@@ -381,6 +381,8 @@ export default {
     "backup.title.backupFailed": "Копия не сохранена",
     "backup.status.offline": "Нет сети — автокопия сохранится, когда вы снова будете онлайн.",
     "backup.toast.autoPausedReconnect": "Автокопия на паузе: переподключите Google в Настройках.",
+    "backup.syncNow": "Сохранить",
+    "backup.syncNowTitle": "Нажмите, чтобы продолжить копирование в Google Диск",
     "backup.status.autoPausedMerge": "Автокопия на паузе: в Drive есть изменения с другого устройства. Нажмите «Сохранить копию», чтобы объединить.",
     "backup.status.autoPausedFewer": "Автокопия на паузе: {entries} записей против {lastCount} в последней копии. Нажмите «Сохранить копию», чтобы подтвердить.",
     "backup.status.autoFailed": "Автокопия не удалась: {reason}",

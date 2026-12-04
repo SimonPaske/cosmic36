@@ -381,6 +381,8 @@ export default {
     "backup.title.backupFailed": "Échec de la sauvegarde",
     "backup.status.offline": "Hors ligne — la sauvegarde automatique se fera dès votre retour en ligne.",
     "backup.toast.autoPausedReconnect": "Sauvegarde automatique en pause : reconnectez Google dans les Réglages.",
+    "backup.syncNow": "Sauvegarder",
+    "backup.syncNowTitle": "Touchez pour poursuivre la sauvegarde Google Drive",
     "backup.status.autoPausedMerge": "Sauvegarde automatique en pause : Drive contient des changements d’un autre appareil. Touchez Sauvegarder pour fusionner.",
     "backup.status.autoPausedFewer": "Sauvegarde automatique en pause : {entries} entrées contre {lastCount} lors de la dernière sauvegarde. Touchez Sauvegarder pour confirmer.",
     "backup.status.autoFailed": "Échec de la sauvegarde automatique : {reason}",
