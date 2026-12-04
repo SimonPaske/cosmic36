@@ -147,52 +147,77 @@ export function initNotifications(state) {
   // "Illegal constructor": there, only the service worker may show one.
   // So we always go through the service worker, and use the page
   // constructor only as a last resort (desktop without a service worker).
+  let lastNotifyError = "";
+
   async function serviceWorkerRegistration() {
     if (!("serviceWorker" in navigator)) return null;
     try {
-      const existing = await navigator.serviceWorker.getRegistration();
-      if (existing?.active) return existing;
-      if (!existing) await navigator.serviceWorker.register("./service-worker.js");
-      // Wait for it to activate, but never hang the button.
+      let reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) reg = await navigator.serviceWorker.register("./service-worker.js");
+      if (reg.active) return reg;
+      // First visit: wait for it to activate, but never hang the button.
       return await Promise.race([
         navigator.serviceWorker.ready,
-        new Promise((resolve) => setTimeout(() => resolve(null), 4000))
+        new Promise((resolve) => setTimeout(() => resolve(null), 10000))
       ]);
-    } catch {
+    } catch (error) {
+      lastNotifyError = `service worker: ${error?.message || error}`;
       return null;
     }
   }
 
   async function tryShowNotification(title, body, { tag = "cosmic36" } = {}) {
+    lastNotifyError = "";
     if (!("Notification" in window)) return false;
     if (!state.notificationsEnabled) return false;
     if (Notification.permission !== "granted") return false;
-    const options = {
+    const full = {
       body,
       tag,
-      renotify: true,
       icon: "./icons/icon-192.png",
       badge: "./icons/icon-192.png",
-      lang: document.documentElement.lang || undefined,
       data: { url: "./" }
     };
     const reg = await serviceWorkerRegistration();
     if (reg?.showNotification) {
-      try {
-        await reg.showNotification(title, options);
-        return true;
-      } catch (error) {
-        console.warn("showNotification failed", error);
+      // Some Android builds reject optional fields; the plain form is the fallback.
+      for (const options of [full, { body }]) {
+        try {
+          await reg.showNotification(title, options);
+          return true;
+        } catch (error) {
+          lastNotifyError = error?.message || String(error);
+          console.warn("showNotification failed", error);
+        }
       }
+    } else if (!lastNotifyError) {
+      lastNotifyError = "no active service worker";
     }
     try {
-      new Notification(title, options);
+      new Notification(title, full);
       return true;
     } catch (error) {
+      if (!lastNotifyError) lastNotifyError = error?.message || String(error);
       console.warn("Notification constructor failed", error);
       return false;
     }
   }
+
+  // Which build this device runs (the active offline cache name), so a stale
+  // copy is easy to spot.
+  async function showAppVersion() {
+    const el = $("appVersion");
+    if (!el || !("caches" in window)) return;
+    try {
+      const keys = await caches.keys();
+      const v = keys.filter((k) => k.startsWith("cosmic36-")).map((k) => k.slice(9)).sort().pop();
+      if (v) el.textContent = t("app.version", { version: v });
+    } catch {
+      /* private mode: no version line */
+    }
+  }
+  showAppVersion();
+  navigator.serviceWorker?.addEventListener?.("controllerchange", showAppVersion);
 
   function updateNextReminderUI() {
     const next = computeNextReminder();
@@ -312,7 +337,8 @@ export function initNotifications(state) {
         t("notif.test.title"),
         t("notif.test.body")
       );
-      showToast(ok ? t("notif.toast.testSent") : t("notif.toast.testFailed"), ok ? "success" : "warn");
+      if (ok) showToast(t("notif.toast.testSent"), "success");
+      else showToast(lastNotifyError ? `${t("notif.toast.testFailed")}: ${lastNotifyError}` : t("notif.toast.testFailed"), "warn");
     });
   }
 

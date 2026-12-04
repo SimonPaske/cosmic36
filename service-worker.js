@@ -1,6 +1,6 @@
 // Cosmic36 PWA Service Worker
 
-const CACHE_VERSION = "v46"; // bump when the ASSETS list changes
+const CACHE_VERSION = "v47"; // bump when the ASSETS list changes
 const CACHE_NAME = `cosmic36-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -115,7 +115,12 @@ self.addEventListener("message", (event) => {
 // offline or on a very slow connection.
 async function networkFirst(req, fallbackUrl) {
     const cache = await caches.open(CACHE_NAME);
-    const network = fetch(req).then((res) => {
+    // Always ask the server (it answers 304 when nothing changed). Without
+    // this, the browser's own 10-minute HTTP cache could hand back old code.
+    const fresh = req.mode === "navigate"
+        ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+        : fetch(req, { cache: "no-cache" });
+    const network = fresh.then((res) => {
         if (res && res.ok) cache.put(req, res.clone());
         return res;
     });
